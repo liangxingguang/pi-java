@@ -116,6 +116,9 @@ class ContextFileDiscoveryTest {
             // symlinks unsupported (e.g. Windows without privilege) — skip
             return;
         }
+        if (!Files.isDirectory(link)) {
+            return; // created but not traversable (Windows file-symlink / sandbox)
+        }
         // walk from link dir; the two walk positions resolve to the same real path
         var files = ContextFileDiscovery.discover(link, null);
         assertThat(files).hasSize(1);
@@ -203,6 +206,9 @@ class ContextFileDiscoveryTest {
             Files.createSymbolicLink(link, main);
         } catch (Exception | LinkageError e) {
             return; // symlinks unsupported (e.g. Windows without privilege)
+        }
+        if (!Files.isDirectory(link)) {
+            return; // created but not traversable (Windows file-symlink / sandbox)
         }
 
         var files = ContextFileDiscovery.discover(link.resolve("feat"), null);
