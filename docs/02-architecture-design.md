@@ -111,6 +111,8 @@ pi-java/
 | examples | `packages/coding-agent/examples` | Java 验收规格 |
 | dist | — | fat jar 打包 |
 
+> `pi-java-coding-agent` 的 HTML 导出随 B294 vendor pi 锚点的 `highlight.js 11.9.0`（`src/main/resources/export/highlight.min.js`，BSD-3-Clause 见同目录 `LICENSE.highlightjs`），经 `pi-java-codemode` 的 `JsEngine` 在 QuickJS 内执行；无新增 Maven 依赖。
+
 ---
 
 ## 3. 技术选型总览

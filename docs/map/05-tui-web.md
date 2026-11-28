@@ -1,8 +1,8 @@
 # 05 用户界面层（pi-java-tui / pi-java-web）
 
-> 【背景摘要】读数：加权 **241.0/252＝95.6%**（未加权 **142/153＝92.8%**）；已对齐项不再逐条列出。
+> 【背景摘要】读数：加权 **241.5/252＝95.8%**（未加权 **143/153＝93.5%**）；已对齐项不再逐条列出。
 > 范围：用户界面层（pi-java-tui / pi-java-web）的屏幕、渲染、键绑定、TUI 组件、主题、web 面；已对齐证据见 git 历史。
-> 差异结论：仅保留差异/窄差/出分母/web 面差异；剩余部分对齐（形状差）按权重为 S2(2)、T6(2)、S28(1)、T11(1)，开放缺口以 [`../04-open-items-register.md`](../04-open-items-register.md) 为准。
+> 差异结论：仅保留差异/窄差/出分母/web 面差异；剩余部分对齐（形状差）按权重为 S2(2)、T6(2)、T11(1)，开放缺口以 [`../04-open-items-register.md`](../04-open-items-register.md) 为准。
 > 开放缺口收口（2026-11-26）：B38／B39／B46 已对齐；E5-31 余 7 个无 TUI 面的成员登记窄差 D323（权重 0）。
 
 
@@ -47,7 +47,7 @@
 | # | 屏幕 | pi 有 | java 有 | 判定 | 权重 | 证据（pi 侧均对 `a00a5048d` 取数） |
 |---|---|---|---|---|---|---|
 | S2 | 全屏 alt-screen 模式（**默认模式**） | ✓ `tui/src/tui-alt-screen.ts:202 class TuiAltScreen`（1787 行） | ✓ `PiTuiLauncher.java:61 runFullscreen`（TamboUI ToolkitRunner） | **部分对齐（形状差）** | 2 | 已修：搜索条动态键位提示（`TranscriptSearchBar.hintText` 走 `KeybindingsManager.strokeFor`）、flash 栈式多条（`FlashNotice.messagesAt`）、SGR 5 blink（`ThemeColorMath.TextAttr.BLINK`）、双击选词/三击行选/拖选边缘自动滚动（`WordSegments.java:42` 分段与 joiner 合并、`TranscriptSelection` 点击计数/粒度/反向扩展、`ViewportInteraction` 50ms 自动滚动、X10 按钮无关 MOVE 释放与点击优先卡片切换）。残余：终端图像协议仍为 Kitty/iTerm2 子集（无 Kitty placement 元数据/全量清理、滚动裁剪 `cropKittyImageLine` 与离屏图片缓存上限，D299–D301 中②）；CJK 选词按单字分段（上游 `Intl.Segmenter` 词典不可复现）。默认模式两侧一致 |
-| S28 | `/export`（HTML 导出） | ✓ `core/export-html/index.ts:236 exportSessionToHtml`＋`template.js:1716-1795`（marked.use breaks/gfm、hljs、scheme 白名单 `:692-701`） | ✓ `export/HtmlExporter.java:21`＋`MarkdownToHtml.java`（333 行） | **部分对齐（形状差）** | 1 | 已修：GFM 表格（`emitTable`/`isTableDelimiter`）、URL scheme 白名单（`sanitizeHref` 放行 http/https/mailto/tel/ftp＋相对路径、拦 javascript/data）、代码块固定 `class="hljs"`（去 `language-*`）。残余：pi 的 hljs 实际高亮 span 未产出，java 仍只转义代码块文本（TUI 侧 `SyntaxHighlighter` 九类着色属另一消费点）（D-W8-3） |
+| S28 | `/export`（HTML 导出） | ✓ `core/export-html/index.ts:236 exportSessionToHtml`＋`template.js:1768-1788`（marked.use breaks/gfm、hljs、scheme 白名单 `:692-701`） | ✓ `export/HtmlExporter.java`＋`MarkdownToHtml.java`＋`HljsHighlighter.java`（vendor highlight.js 11.9.0，QuickJS 求值） | **对齐** | 1 | 2026-11-28 收口（B294）：GFM 表格、URL scheme 白名单、代码块 `class="hljs"` 之外，补齐 pi vendor highlight.js 11.9.0 的 `hljs-*` span（含 v11 复合类）、`.hljs*` CSS 与 9 个 `--syntax*` 变量；`HljsHighlighterTest` golden 对拍 java/python/json 与 `highlightAuto` 全过。原 D-W8-3 已关闭 |
 | S32 | 登录 URL 复制＋Radius 登录入口 | ✓ `components/auth-url.ts:7-34`（`copy()` 复制 URL＋`Copied URL to clipboard` 提示）＋Radius 登录/MCP | ✓ `LoginFlow`＋`LoginDialogScreen`（`authUrl`/`authUrlStatus`）＋Radius OAuth/MCP | **对齐** | 1 | 2026-11-26 修复：`notify(AuthUrl)` 以 `WebUrl.displayUrl` 保存可复制 URL，Ctrl+X 复制并渲染 `Copied URL to clipboard`／`Copy URL manually`；设备码路径按 pi 清空 URL 不提供复制。`LoginDialogDeviceCodeTest` 3 条新测试全过 |
 
 > ~~S31 实验性 micro TUI~~ —— **作废**（pi `7fd478a2e` 删 `experimental/{micro,mini}`，裁决 R1：参照物被删即移出分母）。
@@ -155,19 +155,19 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 
 | 域 | Σ权重 | Σ(w×系数) | 加权完成度 | 未加权完成度 |
 |---|---:|---:|---:|---:|
-| 屏幕/面板（35 单元） | 47 | 45.5 | **96.8%** | 94.3%（33/35） |
+| 屏幕/面板（35 单元） | 47 | 46.0 | **97.9%** | 97.1%（34/35） |
 | 渲染特性（R1–R33，31 计分单元；R21 权重 0 已剔；R29 出分母） | 45 | 39.0 | **86.7%** | 83.9%（26/31） |
 | 键绑定/交互（K1–K41，39 计分单元；K36 权重 0 已剔） | 67 | 66.0 | **98.5%** | 97.4%（38/39） |
 | TUI 组件（C1–C21，21 单元） | 42 | 41.0 | **97.6%** | 95.2%（20/21） |
 | 主题/样式（T1–T11，11 单元） | 18 | 16.5 | **91.7%** | 81.8%（9/11） |
 | web 对齐面（W1–W16，16 单元） | 33 | 33.0 | **100%** | 100%（16/16） |
-| **合计** | **252** | **241.0** | **95.6%** | **92.8%（142/153）** |
+| **合计** | **252** | **241.5** | **95.8%** | **93.5%（143/153）** |
 
 **权重 3 子集（26 条）**：Σ权重 **78** ／ Σ(w×c) **78.0** ／ **100%**（对齐 26 条＝78.0）。
 
 > 2026-11-26 逐行复算：C16／T2／W16 部分对齐（形状差）→对齐（＋3.5）；同日 §3.1 修复批次 K5／S32／R12／R13／R28 翻正（＋4.0），六域之和＝合计＝239.5。旧发布读数 232.5/252 与逐行不自洽——逐行 232.0、逐域行合计 231.5，已按每行权重×系数重算。未加权旧值「渲染 22/31」同属误记。
 >
-> 2026-11-28：K19 按 pi 模型移植（速度加速 ≤6、macOS/SSH 平台分支、Alt×5、数字臂固定），部分对齐（形状差）→对齐（＋1.5）；六域之和＝合计＝241.0。
+> 2026-11-28：K19 按 pi 模型移植（速度加速 ≤6、macOS/SSH 平台分支、Alt×5、数字臂固定），部分对齐（形状差）→对齐（＋1.5）；六域之和＝合计＝241.0。同日 S28 按 pi vendor highlight.js 11.9.0 收口（＋0.5）；六域之和＝合计＝241.5。
 
 **读数口径**：未加权百分比的分母是计分单元数（153）；S31 作废、R21/R29/K36 出分母。
 
