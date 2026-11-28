@@ -26,6 +26,11 @@
             <groupId>com.pi-java</groupId>
             <artifactId>pi-java-coding-agent</artifactId>
         </dependency>
+        <!-- B295 T6: TUI syntax highlighting runs the narrow JS engine directly. -->
+        <dependency>
+            <groupId>com.pi-java</groupId>
+            <artifactId>pi-java-codemode</artifactId>
+        </dependency>
         <dependency>
             <groupId>org.slf4j</groupId>
             <artifactId>slf4j-api</artifactId>

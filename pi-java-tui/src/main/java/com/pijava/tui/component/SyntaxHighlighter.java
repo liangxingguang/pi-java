@@ -4,9 +4,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import com.pijava.coding.agent.theme.ThemeToken;
-import com.pijava.tui.theme.TuiThemeBridge;
-
 import dev.tamboui.style.Color;
 import dev.tamboui.style.Style;
 
@@ -41,49 +38,54 @@ public final class SyntaxHighlighter {
 
     private SyntaxHighlighter() {}
 
+    /** B295 T6：九类色统一经 27 scope 映射解析，词法切分逻辑保持不变。 */
+    private static Color scopeColor(String scope) {
+        return CliHighlightTheme.styleFor(scope).fg().orElseThrow();
+    }
+
     /** 关键字色（{@code syntaxKeyword}，活跃主题现读）。 */
     public static Color keywordColor() {
-        return TuiThemeBridge.tokenColor(ThemeToken.SYNTAX_KEYWORD);
+        return scopeColor("keyword");
     }
 
     /** 字符串色（{@code syntaxString}）。 */
     public static Color stringColor() {
-        return TuiThemeBridge.tokenColor(ThemeToken.SYNTAX_STRING);
+        return scopeColor("string");
     }
 
     /** 数字色（{@code syntaxNumber}）。 */
     public static Color numberColor() {
-        return TuiThemeBridge.tokenColor(ThemeToken.SYNTAX_NUMBER);
+        return scopeColor("number");
     }
 
     /** 注释色（{@code syntaxComment}）。 */
     public static Color commentColor() {
-        return TuiThemeBridge.tokenColor(ThemeToken.SYNTAX_COMMENT);
+        return scopeColor("comment");
     }
 
     /** 函数名色（{@code syntaxFunction}）。 */
     public static Color functionColor() {
-        return TuiThemeBridge.tokenColor(ThemeToken.SYNTAX_FUNCTION);
+        return scopeColor("function");
     }
 
     /** 变量名色（{@code syntaxVariable}）。 */
     public static Color variableColor() {
-        return TuiThemeBridge.tokenColor(ThemeToken.SYNTAX_VARIABLE);
+        return scopeColor("variable");
     }
 
     /** 类型名色（{@code syntaxType}）。 */
     public static Color typeColor() {
-        return TuiThemeBridge.tokenColor(ThemeToken.SYNTAX_TYPE);
+        return scopeColor("type");
     }
 
     /** 操作符色（{@code syntaxOperator}）。 */
     public static Color operatorColor() {
-        return TuiThemeBridge.tokenColor(ThemeToken.SYNTAX_OPERATOR);
+        return scopeColor("operator");
     }
 
     /** 标点色（{@code syntaxPunctuation}）。 */
     public static Color punctuationColor() {
-        return TuiThemeBridge.tokenColor(ThemeToken.SYNTAX_PUNCTUATION);
+        return scopeColor("punctuation");
     }
 
     /**

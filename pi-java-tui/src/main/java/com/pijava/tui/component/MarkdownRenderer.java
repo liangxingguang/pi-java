@@ -47,8 +47,9 @@ public final class MarkdownRenderer {
             // pi render(): return result.length > 0 ? result : [""]
             return List.of(blank());
         }
+        var highlighterCache = new CodeHighlighterCache();
         return assemble(blocks, theme, defaultStyle,
-            block -> emitBlock(block, theme, defaultStyle));
+            block -> emitBlock(block, theme, defaultStyle, highlighterCache));
     }
 
     /**
@@ -90,6 +91,12 @@ public final class MarkdownRenderer {
 
     static List<LogicalLine> emitBlock(MarkdownBlocks.Block block, MarkdownTheme theme,
                                        Style defaultStyle) {
+        return emitBlock(block, theme, defaultStyle, new CodeHighlighterCache());
+    }
+
+    /** B295 T6：带 owner 级高亮缓存的块排放口（缓存随 owner 存活）。 */
+    static List<LogicalLine> emitBlock(MarkdownBlocks.Block block, MarkdownTheme theme,
+                                       Style defaultStyle, CodeHighlighterCache highlighterCache) {
         var out = new ArrayList<LogicalLine>();
         switch (block) {
             case MarkdownBlocks.Block.Heading h -> emitHeading(h, theme, defaultStyle, out);
@@ -109,7 +116,7 @@ public final class MarkdownRenderer {
                     }
                 }
             }
-            case MarkdownBlocks.Block.Code c -> emitCode(c, theme, out);
+            case MarkdownBlocks.Block.Code c -> emitCode(c, theme, highlighterCache, out);
             case MarkdownBlocks.Block.ListBlock l -> emitList(l, theme, defaultStyle, out);
             case MarkdownBlocks.Block.Quote q -> emitQuote(q, theme, out);
             case MarkdownBlocks.Block.Image img -> out.add(new LogicalLine(
@@ -138,18 +145,18 @@ public final class MarkdownRenderer {
     // ── 代码（pi :530-549：围栏行可见＋codeBlockIndent 缩进＋高亮门） ──
 
     private static void emitCode(MarkdownBlocks.Block.Code c, MarkdownTheme theme,
-                                 List<LogicalLine> out) {
+                                 CodeHighlighterCache highlighterCache, List<LogicalLine> out) {
         var borderStyle = fg(theme.codeBlockBorder());
         out.add(new LogicalLine("```" + TextLayout.escapeMarkup(c.language()),
             0, 0, true, borderStyle));
-        // 高亮门（裁决 D-new4）：lang 非空 ⇒ 语法高亮（pi 是 supportsLanguage 白名单）；
-        // 否则整行 mdCodeBlock 色（pi theme.ts:1053-1055 对位——自动侦测不可靠）。
-        boolean highlight = !c.language().isEmpty();
         var indent = theme.codeBlockIndent();
-        for (var line : c.code().split("\n", -1)) {
-            if (highlight) {
-                out.add(new LogicalLine(indent + highlightLine(line), 0, 0, true, Style.EMPTY));
-            } else {
+        // B295 T6：白名单门；未命中不自动侦测，整行 codeBlock 色。
+        if (TuiSyntaxHighlighter.supportsLanguage(c.language())) {
+            for (var markup : highlightLines(highlighterCache.get(c.code(), c.language()))) {
+                out.add(new LogicalLine(indent + markup, 0, 0, true, Style.EMPTY));
+            }
+        } else {
+            for (var line : c.code().split("\n", -1)) {
                 out.add(new LogicalLine(indent + TextLayout.escapeMarkup(line),
                     0, 0, true, fg(theme.codeBlock())));
             }
@@ -159,17 +166,46 @@ public final class MarkdownRenderer {
 
     /** SyntaxHighlighter 行内分段 → markup（{@code [#hex]…[/]}；文本转义）。 */
     static String highlightLine(String line) {
-        var sb = new StringBuilder();
-        for (var segment : SyntaxHighlighter.highlight(line, Style.EMPTY)) {
-            var hex = segment.style().fg().map(c -> MarkdownTheme.toHex(c)).orElse(null);
-            var text = TextLayout.escapeMarkup(segment.text());
-            if (hex == null) {
-                sb.append(text);
-            } else {
-                sb.append('[').append(hex).append(']').append(text).append("[/]");
+        return highlightMarkup(SyntaxHighlighter.highlight(line, Style.EMPTY));
+    }
+
+    /** B295 T6：grammar 片段 → 逐行 markup；跨行片段按换行切开，换行本身不染色。 */
+    static List<String> highlightLines(List<SyntaxHighlighter.Segment> segments) {
+        var lines = new ArrayList<String>();
+        var current = new StringBuilder();
+        for (var segment : segments) {
+            var parts = segment.text().split("\n", -1);
+            for (int i = 0; i < parts.length; i++) {
+                if (i > 0) {
+                    lines.add(current.toString());
+                    current.setLength(0);
+                }
+                if (!parts[i].isEmpty()) {
+                    appendSegment(current,
+                        new SyntaxHighlighter.Segment(parts[i], segment.style()));
+                }
             }
         }
+        lines.add(current.toString());
+        return lines;
+    }
+
+    private static String highlightMarkup(List<SyntaxHighlighter.Segment> segments) {
+        var sb = new StringBuilder();
+        for (var segment : segments) {
+            appendSegment(sb, segment);
+        }
         return sb.toString();
+    }
+
+    private static void appendSegment(StringBuilder sb, SyntaxHighlighter.Segment segment) {
+        var hex = segment.style().fg().map(MarkdownTheme::toHex).orElse(null);
+        var text = TextLayout.escapeMarkup(segment.text());
+        if (hex == null) {
+            sb.append(text);
+        } else {
+            sb.append('[').append(hex).append(']').append(text).append("[/]");
+        }
     }
 
     // ── 列表（pi :766-816：marker 整段 listBullet 色；悬垂缩进＝marker 显示宽） ──

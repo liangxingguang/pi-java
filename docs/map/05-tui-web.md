@@ -1,8 +1,8 @@
 # 05 用户界面层（pi-java-tui / pi-java-web）
 
-> 【背景摘要】读数：加权 **241.5/252＝95.8%**（未加权 **143/153＝93.5%**）；已对齐项不再逐条列出。
+> 【背景摘要】读数：加权 **242.5/252＝96.2%**（未加权 **144/153＝94.1%**）；已对齐项不再逐条列出。
 > 范围：用户界面层（pi-java-tui / pi-java-web）的屏幕、渲染、键绑定、TUI 组件、主题、web 面；已对齐证据见 git 历史。
-> 差异结论：仅保留差异/窄差/出分母/web 面差异；剩余部分对齐（形状差）按权重为 S2(2)、T6(2)、T11(1)，开放缺口以 [`../04-open-items-register.md`](../04-open-items-register.md) 为准。
+> 差异结论：仅保留差异/窄差/出分母/web 面差异；剩余部分对齐（形状差）按权重为 S2(2)、T11(1)，开放缺口以 [`../04-open-items-register.md`](../04-open-items-register.md) 为准。
 > 开放缺口收口（2026-11-26）：B38／B39／B46 已对齐；E5-31 余 7 个无 TUI 面的成员登记窄差 D323（权重 0）。
 
 
@@ -103,7 +103,7 @@ TUI 组件：已对齐且无差异 14 条（逐条证据见 git 历史）；差�
 | # | 能力单元 | 类别 | pi 侧证据 | pi-java 侧证据 | 判定 | 权重 | 台账条目 |
 |---|---|---|---|---|---|---|---|
 | T2 | 主题 token 覆盖（56 个语义色） | 主题 | `theme-tokens.ts:24-101` 的 56 键＋`dark.json:15-72` 的 56 色 | `ThemeToken.java:10-122` 的 56 enum＋`fromPiName:165-226`／`piName:228-288` 双向映射 | **对齐** | 3 | 2026-11-26 锚点复核翻正：pi 与 java 的 token 名集合、顺序、槽位、5 个 fallback 全量逐键相等（脚本比对 pi-only=[]／java-only=[]／顺序一致）；旧「约 70 个」与 java 注释「57 个」均为误记，实际两侧各 56。消费层裁剪（`SemanticColors` 现读 10 键）属另立窄差，不折入 token 表覆盖 |
-| T6 | 语法高亮色板（10 token） | 主题 | `dark.json:55-63` 的 9 个 syntax token＋`theme.ts:892-918` 的 hljs 20+ 类映射 | `MarkdownTheme.java` 10 md* 键一致；`SyntaxHighlighter.java`（187 行）九类 accessor＋type/function/operator/punctuation 词法分支 | **部分对齐（形状差）** | 2 | 2026-11-26 修复：五个新 accessor 现读主题令牌，词法器识别类型（缺口已补）、函数名（后随 `(`）、操作符与标点；`SyntaxHighlighterTest` 7 条全过。残余：保守配色下未识别标识符保持 plain（不染 variable 色），无 hljs 20+ 类按语言 grammar 映射 |
+| T6 | 语法高亮色板（27 scope＋grammar） | 主题 | `theme-tokens.ts:80-88` 的 9 个 syntax token＋`theme.ts:887-955` 的 27 scope/`hljs` 映射与白名单门 | `CliHighlightTheme.java` 27 scope→token/style 映射；`TuiSyntaxHighlighter.java` vendor highlight.js 10.7.3（eager 白名单、无 auto）；`CodeHighlighterCache.java` 四元组 owner 缓存；`MarkdownRenderer` 白名单门 | **对齐** | 2 | 2026-11-29 随 B295 收口：`TuiSyntaxHighlighterTest`（eager/实体/复合 scope/diff/多行）与 `CodeHighlighterCacheTest` 全过；编辑器词法器保留，九类 accessor 统一读 27 scope 色板 |
 | T11 | system 主题（由终端调色板派生，多层 fallback） | 主题 | `tui/src/terminal-colors.ts:11-15,38-49` OSC 10/11/4 解析＋`theme-controller.ts:20-39` 查询/超时/回落 | `SystemTheme`＋`SystemThemeRecipe` 算法层逐项对位；`TerminalColors.parseOscReply`＋`ThemeController` 注入缝 | **部分对齐（形状差）** | 1 | 2026-11-26 修复半面：`parseOscReply` 解析 OSC 10/11/4 回复（BEL/ST、hex6/12、rgb/rgba），`ThemeController.setTerminalColorsSource`/`queryTerminalColors` 提供注入缝。残余：TamboUI 0.4 后端无 OSC 查询发送与 stdin reply 队列，仍走 COLORFGBG／tier-3（D123） |
 
 ### web 面（对齐相关部分）
@@ -159,15 +159,17 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 | 渲染特性（R1–R33，31 计分单元；R21 权重 0 已剔；R29 出分母） | 45 | 39.0 | **86.7%** | 83.9%（26/31） |
 | 键绑定/交互（K1–K41，39 计分单元；K36 权重 0 已剔） | 67 | 66.0 | **98.5%** | 97.4%（38/39） |
 | TUI 组件（C1–C21，21 单元） | 42 | 41.0 | **97.6%** | 95.2%（20/21） |
-| 主题/样式（T1–T11，11 单元） | 18 | 16.5 | **91.7%** | 81.8%（9/11） |
+| 主题/样式（T1–T11，11 单元） | 18 | 17.5 | **97.2%** | 90.9%（10/11） |
 | web 对齐面（W1–W16，16 单元） | 33 | 33.0 | **100%** | 100%（16/16） |
-| **合计** | **252** | **241.5** | **95.8%** | **93.5%（143/153）** |
+| **合计** | **252** | **242.5** | **96.2%** | **94.1%（144/153）** |
 
 **权重 3 子集（26 条）**：Σ权重 **78** ／ Σ(w×c) **78.0** ／ **100%**（对齐 26 条＝78.0）。
 
 > 2026-11-26 逐行复算：C16／T2／W16 部分对齐（形状差）→对齐（＋3.5）；同日 §3.1 修复批次 K5／S32／R12／R13／R28 翻正（＋4.0），六域之和＝合计＝239.5。旧发布读数 232.5/252 与逐行不自洽——逐行 232.0、逐域行合计 231.5，已按每行权重×系数重算。未加权旧值「渲染 22/31」同属误记。
 >
 > 2026-11-28：K19 按 pi 模型移植（速度加速 ≤6、macOS/SSH 平台分支、Alt×5、数字臂固定），部分对齐（形状差）→对齐（＋1.5）；六域之和＝合计＝241.0。同日 S28 按 pi vendor highlight.js 11.9.0 收口（＋0.5）；六域之和＝合计＝241.5。
+>
+> 2026-11-29：B295 T6 按 27 scope 映射＋highlight.js 10.7.3 grammar＋白名单/owner 缓存收口，部分对齐（形状差）→对齐（＋1.0）；六域之和＝合计＝242.5（未加权 144/153＝94.1%）。
 
 **读数口径**：未加权百分比的分母是计分单元数（153）；S31 作废、R21/R29/K36 出分母。
 

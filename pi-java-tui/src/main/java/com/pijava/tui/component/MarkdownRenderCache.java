@@ -30,6 +30,7 @@ public final class MarkdownRenderCache {
 
     private final Map<String, List<MarkdownBlocks.Spaced>> parsed = new HashMap<>();
     private final Map<MarkdownBlocks.Block, Entry> rendered = new HashMap<>();
+    private final CodeHighlighterCache highlighterCache = new CodeHighlighterCache();
     private final Set<String> usedSources = new HashSet<>();
     private final Set<MarkdownBlocks.Block> usedBlocks = new HashSet<>();
     private int renderedBlocks;
@@ -69,7 +70,7 @@ public final class MarkdownRenderCache {
             hits++;
             return entry.lines();
         }
-        var lines = MarkdownRenderer.emitBlock(block, theme, defaultStyle);
+        var lines = MarkdownRenderer.emitBlock(block, theme, defaultStyle, highlighterCache);
         rendered.put(block, new Entry(lines, theme, defaultStyle));
         renderedBlocks++;
         return lines;
