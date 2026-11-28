@@ -57,6 +57,19 @@ public final class HtmlExporter {
         code { font-family: ui-monospace, Consolas, monospace; }
         :not(pre) > code { background: var(--card); padding: 1px 5px; border-radius: 4px;
                            color: var(--code); }
+        /* Syntax highlighting */
+        .hljs { background: transparent; color: var(--text); }
+        .hljs-comment, .hljs-quote { color: var(--syntaxComment); }
+        .hljs-keyword, .hljs-selector-tag { color: var(--syntaxKeyword); }
+        .hljs-number, .hljs-literal { color: var(--syntaxNumber); }
+        .hljs-string, .hljs-doctag { color: var(--syntaxString); }
+        .hljs-function, .hljs-title, .hljs-title.function_, .hljs-section, .hljs-name { color: var(--syntaxFunction); }
+        .hljs-type, .hljs-class, .hljs-title.class_, .hljs-built_in { color: var(--syntaxType); }
+        .hljs-attr, .hljs-variable, .hljs-variable.language_, .hljs-params, .hljs-property { color: var(--syntaxVariable); }
+        .hljs-meta, .hljs-meta .hljs-keyword, .hljs-meta .hljs-string { color: var(--syntaxKeyword); }
+        .hljs-operator { color: var(--syntaxOperator); }
+        .hljs-punctuation { color: var(--syntaxPunctuation); }
+        .hljs-subst { color: var(--text); }
         a { color: var(--accent); }
         blockquote { border-left: 3px solid var(--border); margin-left: 0; padding-left: 12px;
                      color: var(--muted); }

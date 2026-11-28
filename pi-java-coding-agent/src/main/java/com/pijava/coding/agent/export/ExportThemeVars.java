@@ -47,6 +47,9 @@ final class ExportThemeVars {
               --accent: %s; --text: %s; --muted: %s;
               --error: %s; --success: %s; --border: %s;
               --code: %s; --heading: %s;
+              --syntaxComment: %s; --syntaxKeyword: %s; --syntaxFunction: %s;
+              --syntaxVariable: %s; --syntaxString: %s; --syntaxNumber: %s;
+              --syntaxType: %s; --syntaxOperator: %s; --syntaxPunctuation: %s;
             }""".formatted(
             export.pageBg() instanceof String page ? page : derived.pageBg(),
             export.cardBg() instanceof String card ? card : derived.cardBg(),
@@ -58,7 +61,16 @@ final class ExportThemeVars {
             colors.getOrDefault("success", "#b5bd68"),
             colors.getOrDefault("border", "#505050"),
             colors.getOrDefault("mdCode", "#b5bd68"),
-            colors.getOrDefault("mdHeading", "#f0c674"));
+            colors.getOrDefault("mdHeading", "#f0c674"),
+            colors.getOrDefault("syntaxComment", "#808080"),
+            colors.getOrDefault("syntaxKeyword", "#8abeb7"),
+            colors.getOrDefault("syntaxFunction", "#f0c674"),
+            colors.getOrDefault("syntaxVariable", "#83a8b8"),
+            colors.getOrDefault("syntaxString", "#d7d787"),
+            colors.getOrDefault("syntaxNumber", "#b5bd68"),
+            colors.getOrDefault("syntaxType", "#c8a8d8"),
+            colors.getOrDefault("syntaxOperator", "#808080"),
+            colors.getOrDefault("syntaxPunctuation", "#808080"));
     }
 
     /** pi 的 RGB 三元组（parseColor 返回形）。 */

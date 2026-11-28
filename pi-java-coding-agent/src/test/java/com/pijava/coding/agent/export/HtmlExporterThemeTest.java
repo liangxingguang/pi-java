@@ -38,6 +38,15 @@ class HtmlExporterThemeTest {
     }
 
     @Test
+    void syntaxThemeVarsAndCssAreExported() throws Exception {
+        var out = exportWithTheme("dark");
+        assertThat(out).contains("--syntaxComment:", "--syntaxKeyword:", "--syntaxFunction:")
+            .contains("--syntaxVariable:", "--syntaxString:", "--syntaxNumber:")
+            .contains("--syntaxType:", "--syntaxOperator:", "--syntaxPunctuation:")
+            .contains(".hljs-title.function_", ".hljs-title.class_", ".hljs-variable.language_");
+    }
+
+    @Test
     void explicitExportSectionWins() throws Exception {
         // 自定义主题带显式 export.pageBg ⇒ 优先于派生链。
         var themeFile = dir.resolve("my-theme.json");

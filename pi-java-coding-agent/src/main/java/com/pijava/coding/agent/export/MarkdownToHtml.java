@@ -208,8 +208,10 @@ public final class MarkdownToHtml {
     }
 
     private static void emitCodeBlock(StringBuilder out, StringBuilder code, StringBuilder lang) {
+        String text = stripTrailingNewline(code.toString());
+        String language = lang.length() == 0 ? null : lang.toString();
         out.append("<pre><code class=\"hljs\">")
-            .append(escape(stripTrailingNewline(code.toString())))
+            .append(HljsHighlighter.highlight(text, language))
             .append("</code></pre>\n");
         code.setLength(0);
         lang.setLength(0);

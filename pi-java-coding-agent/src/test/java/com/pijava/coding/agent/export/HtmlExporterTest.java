@@ -48,7 +48,9 @@ class HtmlExporterTest {
             .contains("class=\"msg user\"")
             .contains("<strong>Hello</strong>")
             .contains("class=\"hljs\"")
-            .contains("int x = 1 &lt; 2;")
+            .contains("<span class=\"hljs-type\">int</span> "
+                + "<span class=\"hljs-variable\">x</span> <span class=\"hljs-operator\">=</span> "
+                + "<span class=\"hljs-number\">1</span> &lt; <span class=\"hljs-number\">2</span>;")
             .contains("class=\"tool\"")
             .contains("bash")
             .contains("main.java")

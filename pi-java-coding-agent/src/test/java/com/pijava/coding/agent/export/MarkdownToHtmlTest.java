@@ -18,7 +18,10 @@ class MarkdownToHtmlTest {
     @Test
     void rendersFencedCodeBlockWithLanguage() {
         var html = MarkdownToHtml.render("```java\nint x = 1 < 2;\n```");
-        assertThat(html).contains("<pre><code class=\"hljs\">int x = 1 &lt; 2;")
+        assertThat(html).contains("<pre><code class=\"hljs\">"
+                + "<span class=\"hljs-type\">int</span> "
+                + "<span class=\"hljs-variable\">x</span> <span class=\"hljs-operator\">=</span> "
+                + "<span class=\"hljs-number\">1</span> &lt; <span class=\"hljs-number\">2</span>;")
             .doesNotContain("language-java")
             .contains("</code></pre>");
     }
