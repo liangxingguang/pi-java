@@ -12,7 +12,7 @@ import dev.tamboui.style.Style;
  * <p><b>批 21（docs/32 T10，裁决⑨）</b>：常量字段 ⇒ 静态访问器，委托
  * {@link Themes#current()} 的活跃主题（原 TamboUI 近似色常量——cyan/gray 等——
  * 由真主题色取代；主题切换即时生效，无须重启）。访问器现读不缓存；
- * 主题未初始化时 {@code Themes.current()} 懒回落内建 dark（裁决⑤，窄差 D126）。
+ * 主题未初始化时 {@code Themes.current()} 懒回落内建 dark（裁决⑤，窄差 D126） 。
  * </p>
  */
 public final class SemanticColors {
