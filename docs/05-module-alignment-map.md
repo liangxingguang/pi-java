@@ -20,7 +20,7 @@
 
 ## 1. 发布读数（目标锚点 `a00a5048d`）
 
-> 各层读数取自对应地图的「加权汇总」段，本文只做汇总，不改写任何层内判定。2026-11-29 B301 回填后的全仓在线 `mvn clean verify -Dfrontend.skip=true` **14/14 模块 SUCCESS**（含 TUI/Web/Evals/Examples 与 `pi-java-dist` 的 4 个进程级 IT）；B301 定向 29 测试与干净 reactor 全绿。原先 dist 离线 failsafe 缓存阻塞与在线 GBK stderr 解码失败均已消除（见 `docs/04` §0；B300 仍为未审设计稿）。L8 按件计（88/88），不进加权合计。
+> 各层读数取自对应地图的「加权汇总」段，本文只做汇总，不改写任何层内判定。2026-11-30 B300／B301 回填后的全仓在线 `mvn clean verify -Dfrontend.skip=true` **14/14 模块 SUCCESS**（含 TUI/Web/Evals/Examples 与 `pi-java-dist` 的 4 个进程级 IT）；B300 定向 12 测试、B301 定向 29 测试与干净 reactor 全绿。原先 dist 离线 failsafe 缓存阻塞与在线 GBK stderr 解码失败均已消除（见 `docs/04` §0；B300 属 R5 口径外流程工具，读数不变）。L8 按件计（88/88），不进加权合计。
 
 | 模块 | Σ权重 | Σ(w×c) | 加权完成度 | 结论（层内状态） |
 |---|---:|---:|---:|---|
