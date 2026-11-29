@@ -20,6 +20,7 @@ import com.pijava.coding.agent.core.slash.SkillCommandItems;
 import com.pijava.coding.agent.core.slash.SlashContext;
 import com.pijava.coding.agent.modes.InteractiveMode;
 import com.pijava.tui.component.SlashCompleter;
+import com.pijava.tui.screen.BrandLogoOverlay;
 import com.pijava.tui.screen.ChatScreen;
 import com.pijava.tui.screen.LoginFlow;
 import com.pijava.tui.screen.ModelSelectorScreen;
@@ -76,6 +77,13 @@ final class SlashFlowRouter {
     void submit() {
         var text = chatScreen.inputText();
         if (text.isBlank()) {
+            return;
+        }
+        // B301（R22/R27）：隐藏品牌命令先于 slash 注册表分派。
+        if (BrandCommandRouter.tryHandle(text, chatScreen::appendSystemText,
+                () -> app.openOverlay(new BrandLogoOverlay()),
+                () -> app.inlineShell == null)) {
+            chatScreen.clearInput();
             return;
         }
         var slashContext = new SlashContext(

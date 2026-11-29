@@ -8,11 +8,11 @@
 
 ## 0. 口径与读数
 
-- **B**：功能或行为缺口。编号已用到 **B299**（R30 行缓存已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B300** 起。
+- **B**：功能或行为缺口。编号已用到 **B301**（R30 行缓存 B299 已闭环；B300 发布基线仍为设计稿；B301 pi-java 自有品牌面已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B302** 起。
 - **D**：已登记的窄差。编号已用到 **D326**；新窄差从 **D327** 起，明细存于对应 `docs/map/`。
-- **当前读数（2026-11-29）**：L0–L6 ＝ **100%**；L7 未收口（§1.2 开放缺口已清；余计分单元见 `docs/09` §3.1）；L8 按件 **88/88**。发布读数 **1,381.5/1,386＝99.7%**（L7 复核：C16／T2／W16 与修复批次 K5／S32／R12／R13／R28 部分对齐（形状差）→对齐；K19 滚轮归一化按 pi 模型移植后同批翻正；S28 按 11.9.0、T6 按 10.7.3＋27 scope 映射、R7 按 vendor `lovely-mermaid@0.3.3`、K12 按 B297 挂起、S2 按 B298 图像协议、R30 按 B299 行缓存收口，逐行复算见 `map/05`）。
+- **当前读数（2026-11-29）**：L0–L6 ＝ **100%**；L7 未收口（§1.2 开放缺口已清；余计分单元见 `docs/09` §3.1）；L8 按件 **88/88**。发布读数 **1,381.5/1,384＝99.8%**（L7 复核：C16／T2／W16 与修复批次 K5／S32／R12／R13／R28 部分对齐（形状差）→对齐；K19 滚轮归一化按 pi 模型移植后同批翻正；S28 按 11.9.0、T6 按 10.7.3＋27 scope 映射、R7 按 vendor `lovely-mermaid@0.3.3`、K12 按 B297 挂起、S2 按 B298 图像协议、R30 按 B299 行缓存收口；B301 后 R22/R27 按 pi 自身品牌面出分母，逐行复算见 `map/05`）。
 - **为什么还有 D/B 条目却仍是 100%**：`100%` 按加权单元计；权重 0 的已裁决窄差、R5 面外项与持续约束不进分母。未结项只列在 §1。
-- **验证状态（2026-11-29）**：B299 R30 定向测试（`ChatViewportRowCacheTest` 5、`ChatViewportElementTest` 23、`ChatPanelTest`、`ImageRenderSupportCropTest`、`MarkdownRenderCacheTest`、`PiTuiAppScrollTest` 6）全过；`mvn -pl pi-java-tui -am test` 全绿（coding-agent 2264、TUI 1014，0 失败 0 错误）。上一轮全仓 `mvn verify` 14 个模块全绿（Web/Evals/Examples/Dist 均 SUCCESS）。
+- **验证状态（2026-11-29）**：B301 定向 29 测试（品牌资产 3／公告 1／隐藏命令 4／logo overlay 2／header 3／widget 高度 13／挂起回归 3）与干净 reactor 全绿；全仓在线 `mvn clean verify -Dfrontend.skip=true` **14/14 模块 SUCCESS**（含 `pi-java-dist` 的 4 个进程级 IT）。离线 failsafe 插件缺失已通过在线下载解除；在线首跑暴露的 Windows GBK stderr 严格 UTF-8 解码失败，已在 dist 冒烟 helper 固定子进程 `stdout.encoding`／`stderr.encoding` 后消除（非 B301 代码缺陷；B300 仍为未审设计稿）。
 
 ## 1. 未结项
 
@@ -22,7 +22,7 @@
 
 ### 1.2 L7 TUI（开放缺口已清）
 
-无。E5-31、B38、B39、B46、B145 已对齐（证据见 `docs/map/05`、`docs/map/04`）；E5-31 余 7 个成员无 TUI 面或由设置驱动，登记窄差 **D323**（权重 0）。B296 R7 收口后，背景填充与极端 ZWJ emoji 分段残差登记 **D324**（权重 0，见 `docs/map/05`）；B297 K12 收口后，外部 `kill -TSTP`（非 `Ctrl+Z` 入口）无 Java 公开 signal handler 可挂接，登记 **D325**（权重 0，见 `docs/map/05`）；B298 S2 收口后，CJK 选词词典差异（`BreakIterator` vs `Intl.Segmenter`）与 iTerm2 部分滚动整图重绘近似登记 **D326**（权重 0，见 `docs/map/05`）。
+无。E5-31、B38、B39、B46、B145 已对齐（证据见 `docs/map/05`、`docs/map/04`）；E5-31 余 7 个成员无 TUI 面或由设置驱动，登记窄差 **D323**（权重 0）。B296 R7 收口后，背景填充与极端 ZWJ emoji 分段残差登记 **D324**（权重 0，见 `docs/map/05`）；B297 K12 收口后，外部 `kill -TSTP`（非 `Ctrl+Z` 入口）无 Java 公开 signal handler 可挂接，登记 **D325**（权重 0，见 `docs/map/05`）；B298 S2 收口后，CJK 选词词典差异（`BreakIterator` vs `Intl.Segmenter`）与 iTerm2 部分滚动整图重绘近似登记 **D326**（权重 0，见 `docs/map/05`）。B301 把 R22/R27 裁决为 pi 自身品牌/彩蛋面：pi-java 以自有公告、header logo 与隐藏命令闭环，两项出分母、不登记 D。
 
 R29 安装变更重启警告维持不做；若新的 `selfUpdateCommand` 形成真实安装变更通道，再重新裁决。
 

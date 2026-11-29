@@ -1,9 +1,9 @@
 # 05 用户界面层（pi-java-tui / pi-java-web）
 
-> 【背景摘要】读数：加权 **247.5/252＝98.2%**（未加权 **148/153＝96.7%**）；已对齐项不再逐条列出。
+> 【背景摘要】读数：加权 **247.5/250＝99.0%**（未加权 **148/151＝98.0%**）；R22/R27 为 pi 品牌面、B301 后出分母；已对齐项不再逐条列出。
 > 范围：用户界面层（pi-java-tui / pi-java-web）的屏幕、渲染、键绑定、TUI 组件、主题、web 面；已对齐证据见 git 历史。
 > 差异结论：仅保留差异/窄差/出分母/web 面差异；剩余部分对齐（形状差）按权重为 T11(1)，开放缺口以 [`../04-open-items-register.md`](../04-open-items-register.md) 为准。
-> 开放缺口收口（2026-11-26）：B38／B39／B46 已对齐；E5-31 余 7 个无 TUI 面的成员登记窄差 D323（权重 0）。B296 R7 于 2026-11-29 随 vendor `lovely-mermaid@0.3.3` 收口，背景填充与极端 ZWJ emoji 分段残差登记 D324（权重 0）。B297 K12 于 2026-11-29 收口（D316 关闭），外部 `kill -TSTP` 自动恢复登记 D325（权重 0）。B298 S2 图像协议于 2026-11-29 收口（Kitty 传输复用/滚动裁剪/离屏预算/退出清理），残余 CJK 选词词典差异与 iTerm2 部分滚动重绘近似登记 D326（权重 0）。
+> 开放缺口收口（2026-11-26）：B38／B39／B46 已对齐；E5-31 余 7 个无 TUI 面的成员登记窄差 D323（权重 0）。B296 R7 于 2026-11-29 随 vendor `lovely-mermaid@0.3.3` 收口，背景填充与极端 ZWJ emoji 分段残差登记 D324（权重 0）。B297 K12 于 2026-11-29 收口（D316 关闭），外部 `kill -TSTP` 自动恢复登记 D325（权重 0）。B298 S2 图像协议于 2026-11-29 收口（Kitty 传输复用/滚动裁剪/离屏预算/退出清理），残余 CJK 选词词典差异与 iTerm2 部分滚动重绘近似登记 D326（权重 0）。B301 R22/R27 于 2026-11-29 按 pi 自身品牌面出分母，pi-java 自有公告/header/彩蛋实现不计对齐。
 
 
 > 只保留差异：判定为「对齐」的单元不逐条列，逐条证据见 git 历史；窄差 D 项见 `docs/04` §6.5。
@@ -56,7 +56,7 @@
 
 ## 渲染特性对齐
 
-渲染特性：已对齐且无差异 10 条（逐条证据见 git 历史）；差异 23 条见下。
+渲染特性：已对齐且无差异 10 条（逐条证据见 git 历史）；差异 21 条见下（R22/R27 品牌面出分母）。
 
 | # | 特性 | pi 有 | java 有 | 判定 | 权重 | 证据（pi 侧均对 `a00a5048d` 取数） |
 |---|---|---|---|---|---|---|
@@ -64,8 +64,8 @@
 | R12 | 工具执行卡：可折叠＋流式部分结果 | ✓ `tool-execution.ts` 的展开态与折叠提示 | ✓ `ChatMessage.ToolRunning`＋`SessionEventRouter` liveTools 原地 replaceAt＋`MessageBubble` 流中 `Elapsed X.Ys`／终态 `Took X.Ys`（`ToolDurations`）；折叠预览行＋省略行＋三态 bg 同前 | **对齐** | 2 | 2026-11-26 修复：`ToolRunning` 增 `startNanos`，update 事件在保留时刻下原地换部分结果卡，End 收口为终态卡无重复；`ToolExecutionStreamingTest` 7 条全过。窄差：Java 逻辑行模型无 pi 的 1Hz `invalidate` 重绘（计时仅事件到达时刷新），文本级 bg 只铺文本格 |
 | R13 | bash 执行组件（实时增量输出 + 宽度自适应） | ✓ `components/bash-execution.ts:21`（**223 行**；`!!` 命令 dim 边框、`outputPad` 可配）+ `test/bash-execution-width.test.ts` | ✓ `ChatMessage.BashCard`＋`ChatMessage.BashRunning`＋`MessageCards.bash` | **对齐** | 2 | 2026-11-26 修复：`SessionMessagingLifecycle.executeBash` 传 `ShellOptions.outputSink`，每 chunk 发 `BashExecutionUpdate`（删除终局一次性事件）；TUI `SessionEventRouter.handleBashUpdate` 原地累积成 `BashRunning` 卡，`finalizeBash` 收终态；生产 `onEntry`（id 随机 UUID）与 `EntryAppended` 两条路径均经 `finalizedBashIds`/`liveCompletedToolCalls` 去重。`SessionLifecycleEventsTest`＋`ChatScreenSessionEventTest` 全过 |
 | R21 | 回合分隔条（`Worked for Ns • Local tools: N calls`） | ✗（pi 无此构造） | ✓ `ChatScreen.java:170-181` | **非对齐项**（java 独有，Codex 风格） | 0 | 见「pi-java 独有」，**排除出分母** |
-| R22 | 启动公告组件（`earendil-announcement`、`armin`） | ✓ `components/earendil-announcement.ts:27`、`armin.ts:62 class ArminComponent`（384 行） | ✗ | **缺失** | 1 | 旧的 `daxnuts.ts` 已删，彩蛋迁到 R27；**W8 复核维持缺失**（D-W8-2：无 Java 消费面，不移植） |
-| R27 | **3D 彩蛋（pi logo / Armin）+ header logo**（全屏 overlay，惰性加载） | ✓ `components/easter-egg-3d.ts`（**1292 行**）+ `easter-egg-3d.lazy.ts` + `pi-logo.ts:15 piLogoLines`（40 行） | ✗ | **缺失** | 1 | java 无任何彩蛋/logo 动画；取代旧的 daxnuts（R22）；**W8 复核维持缺失**（D-W8-2：1292 行 3D 渲染器无 Java 等价/消费面） |
+| R22 | 启动公告组件（`earendil-announcement`、`armin`） | ✓ `components/earendil-announcement.ts:27`、`armin.ts:62 class ArminComponent`（384 行） | ✓ `brand/PiJavaBrand.java`＋`screen/BrandAnnouncement.java`＋`app/BrandCommandRouter.java`（隐藏 `/pijavahi`） | **面外项**（pi 品牌面；pi-java 自有公告） | — | 2026-11-29 B301：只借鉴隐藏命令/公告卡生命周期，不复制 pi 文案与字形；按 pi 自身品牌面出分母、不登记 D 窄差 |
+| R27 | **3D 彩蛋（pi logo / Armin）+ header logo**（全屏 overlay，惰性加载） | ✓ `components/easter-egg-3d.ts`（**1292 行**）+ `easter-egg-3d.lazy.ts` + `pi-logo.ts:15 piLogoLines`（40 行） | ✓ `brand/PiJavaBrand.java`＋`screen/BrandLogoOverlay.java`＋`ExtensionInjectionLayer.headerRows()`（隐藏 `/pijavalogo`，inline 文本回落） | **面外项**（pi 品牌面；pi-java 自有 logo/彩蛋） | — | 2026-11-29 B301：两行自有 header、窄终端 wordmark 回落、全屏轻量 overlay；不移植 1292 行 3D 渲染器，按 pi 自身品牌面出分母、不登记 D 窄差 |
 | R28 | **排队消息区（streaming 时聊天区与编辑器之间的 dim `Steering:`/`Follow-up:` 行）** | ✓ `interactive-mode.ts:461 pendingMessagesContainer`、`:4724 updatePendingMessagesDisplay`；流式期间 bash/工具组件也挂该区 | ✓ `PendingQueueView.runningCards`＋`ChatScreen` | **对齐** | 1 | 2026-11-26 修复：`PendingQueueView` 增 `List<Element> runningCards` 槽与 add/remove/clear API，`SessionEventRouter.handleBashUpdate` 流式期间挂卡、`finalizeBash` 终局移出；dequeue hint 与取回编辑同前。`ChatScreenSessionEventTest` 排队区交叉驱动断言通过 |
 | ~~R29~~ | ~~安装变更警告（会话运行中 pi 被升级/替换 → 错误时提示重启命令）~~ | ✓ `interactive-mode.ts:2193 maybeShowInstallChangeWarning`＋`config.ts detectInstallChange` | ✗ | **出分母（不做）** | — | java 无 package.json 安装形态且无自更新通道（E6-10 终裁联动）⇒ 检测前提不成立；`maybeSuggestBugReport` 的恒 false 门即终局；docs/04 §4 C 类登记，触发条件＝分发通道落地 |
 | R30 | 全屏滚动帧 O(viewport)（内容未变时复用 `LayoutFrame.renderCache`） | ✓ `tui.ts:613,1163`；`layout.ts:398 renderLayoutFrame(reusableOutput)`、`:84 renderCached` | ✓ `ViewportRowCache.java`＋`ChatViewportElement.flatten`（按消息/draft 引用、宽度、per-card 展开态、图片设置缓存 flatten 产物） | **对齐** | 2 | 2026-11-29 收口（B299）：内容未变帧直接复用行数组／消息行区间／图片锚点，跳过 `MessageBubble.lines`＋`TextLayout.wrap`，逐帧仅写视口行（O(viewport)）；`ChatViewportRowCacheTest` 5 条（同帧复用、纯滚动复用、draft/宽度/消息替换失效）与既有 Markdown 缓存用例全过 |
@@ -156,12 +156,12 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 | 域 | Σ权重 | Σ(w×系数) | 加权完成度 | 未加权完成度 |
 |---|---:|---:|---:|---:|
 | 屏幕/面板（35 单元） | 47 | 47.0 | **100%** | 100%（35/35） |
-| 渲染特性（R1–R33，31 计分单元；R21 权重 0 已剔；R29 出分母） | 46 | 42.0 | **91.3%** | 90.3%（28/31） |
+| 渲染特性（R1–R33，29 计分单元；R21 权重 0 已剔；R22/R27 品牌面、R29 出分母） | 44 | 42.0 | **95.5%** | 96.6%（28/29） |
 | 键绑定/交互（K1–K41，39 计分单元；K36 权重 0 已剔） | 67 | 67.0 | **100%** | 100%（39/39） |
 | TUI 组件（C1–C21，21 单元） | 42 | 41.0 | **97.6%** | 95.2%（20/21） |
 | 主题/样式（T1–T11，11 单元） | 18 | 17.5 | **97.2%** | 90.9%（10/11） |
 | web 对齐面（W1–W16，16 单元） | 33 | 33.0 | **100%** | 100%（16/16） |
-| **合计** | **252** | **247.5** | **98.2%** | **96.7%（148/153）** |
+| **合计** | **250** | **247.5** | **99.0%** | **98.0%（148/151）** |
 
 **权重 3 子集（26 条）**：Σ权重 **78** ／ Σ(w×c) **78.0** ／ **100%**（对齐 26 条＝78.0）。
 
@@ -178,7 +178,9 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 > 2026-11-29：B298 S2 图像协议收口——Kitty 传输一次＋placement-only、`y/h/r` 滚动裁剪、每帧清 placement、离屏三档预算淘汰、退出 `d=A` 清理；屏幕/面板域 47.0（35/35），部分对齐（形状差）→对齐（＋1.0），六域之和＝合计＝245.5（未加权 147/153＝96.1%）。
 >
 > 2026-11-29：B299 R30 应用层行缓存收口——`ViewportRowCache` 按消息/draft 引用、宽度、per-card 展开态与图片设置复用 flatten 产物，内容未变帧跳过 `TextLayout.wrap`；渲染特性域 42.0（91.3%）、缺失（窄差 D）→对齐（＋2.0），六域之和＝合计＝247.5（未加权 148/153＝96.7%）。
+>
+> 2026-11-29：B301 R22/R27 按 pi 自身品牌面出分母——pi-java 以 `PiJavaBrand`／`BrandAnnouncement`／`BrandLogoOverlay` 实现自有公告、header 与隐藏彩蛋，不复制 pi 品牌；分母 252→250、分子 247.5 不变，六域之和＝合计＝247.5/250（未加权 148/151＝98.0%）。
 
-**读数口径**：未加权百分比的分母是计分单元数（153）；S31 作废、R21/R29/K36 出分母。
+**读数口径**：未加权百分比的分母是计分单元数（151）；S31 作废、R21/R22/R27/R29/K36 出分母。
 
 **权重 3 的差异项与剩余差距**：无（26 条权重 3 单元全部对齐）；K19（滚轮/触控板归一化）于 2026-11-28 收口，C16／T2 于 2026-11-26 锚点复核收口；逐条证据见 git 历史。

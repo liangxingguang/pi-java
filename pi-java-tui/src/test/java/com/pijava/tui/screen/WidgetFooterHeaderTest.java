@@ -119,17 +119,18 @@ class WidgetFooterHeaderTest {
 
     @Test
     void spacerRulesDriveInlineHeight() {
+        // B301：内置品牌 header 占 2 行（docs/13 §3.2/§4），与下面 widget spacer 规则叠加。
         // 上区空＝Spacer(1)；下区空＝无 Spacer（pi spacerWhenEmpty/leadingSpacer 逐字）。
-        assertThat(chat.extensionAreaLineCount()).isEqualTo(1);
+        assertThat(chat.extensionAreaLineCount()).isEqualTo(3);
 
         // 上区有内容：前导 Spacer(1)＋行数。
         chat.setExtensionWidget("a", lines("r1", "r2"), null, ENV);
-        assertThat(chat.extensionAreaLineCount()).isEqualTo(3);
+        assertThat(chat.extensionAreaLineCount()).isEqualTo(5);
 
         // 下区有内容：无前导 Spacer。
         chat.setExtensionWidget("b", lines("r3"),
             new ExtensionWidgetOptions(ExtensionWidgetOptions.BELOW_EDITOR), ENV);
-        assertThat(chat.extensionAreaLineCount()).isEqualTo(4);
+        assertThat(chat.extensionAreaLineCount()).isEqualTo(6);
     }
 
     // ── setFooter / setHeader（pi :2524-2595）──

@@ -2,6 +2,8 @@ package com.pijava.tui.screen;
 
 import java.util.ArrayList;
 
+import com.pijava.coding.agent.cli.Version;
+import com.pijava.tui.brand.PiJavaBrand;
 import com.pijava.tui.util.TamboUIAdapter;
 
 import dev.tamboui.toolkit.element.Element;
@@ -104,8 +106,8 @@ final class ExtensionInjectionLayer {
     }
 
     /**
-     * pi {@code setExtensionHeader}（:2551-2595）：java 无常驻内置 header
-     * （WelcomeOverlay 是转录消息）⇒ 内置臂＝空，set(null)＝清槽（窄差 D100 族注记）；
+     * pi {@code setExtensionHeader}（:2551-2595）：扩展 header 优先，
+     * set(null)＝清槽并回落 B301 自有品牌 header（WelcomeOverlay 仍是转录消息）；
      * dispose 旧 custom 逐字。
      */
     void setExtensionHeader(
@@ -245,10 +247,18 @@ final class ExtensionInjectionLayer {
         return rows;
     }
 
-    /** header 槽行集（null/空 ⇒ 无行）。 */
+    /** header 槽行集（扩展优先；无扩展时回落 B301 自有品牌 logo）。 */
     java.util.List<Element> headerRows() {
         if (customHeader == null) {
-            return java.util.List.of();
+            var width = Math.max(1, terminalWidth.getAsInt());
+            var lines = width < 24
+                ? java.util.List.of(PiJavaBrand.fallbackWordmark(Version.VERSION))
+                : PiJavaBrand.logoLines(Version.VERSION);
+            var builtIn = new ArrayList<Element>();
+            for (var line : lines) {
+                builtIn.add(TamboUIAdapter.markupText(line));
+            }
+            return builtIn;
         }
         var rows = new ArrayList<Element>();
         for (var line : customHeader.render(Math.max(1, terminalWidth.getAsInt()))) {

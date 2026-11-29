@@ -47,6 +47,7 @@
         <!-- Plugin versions -->
         <version.maven-compiler-plugin>3.14.0</version.maven-compiler-plugin>
         <version.maven-surefire-plugin>3.5.3</version.maven-surefire-plugin>
+        <version.maven-failsafe-plugin>3.5.3</version.maven-failsafe-plugin>
         <version.maven-enforcer-plugin>3.6.1</version.maven-enforcer-plugin>
         <version.maven-checkstyle-plugin>3.6.0</version.maven-checkstyle-plugin>
         <version.maven-checkstyle>10.21.4</version.maven-checkstyle>
@@ -62,6 +63,10 @@
         <version.frontend-maven-plugin>1.15.1</version.frontend-maven-plugin>
         <version.slf4j>2.0.16</version.slf4j>
         <version.logback>1.5.16</version.logback>
+
+        <!-- 发布基线（docs/04 §0）：真实 provider 集成测试默认关闭，必须显式
+             -Dpi.eval.smoke=true 才执行；默认保持离线。 -->
+        <pi.eval.smoke>false</pi.eval.smoke>
     </properties>
 
     <dependencyManagement>
@@ -107,8 +112,18 @@
                         <systemPropertyVariables>
                             <pi-java.traces.dir>${project.build.directory}/test-artifacts/traces</pi-java.traces.dir>
                             <PI_JAVA_LOG_DIR>${project.build.directory}/test-artifacts/logs</PI_JAVA_LOG_DIR>
+                            <!-- 发布基线：真实 provider 用例读此属性；默认 false ⇒ 全部 skip。 -->
+                            <pi.eval.smoke>${pi.eval.smoke}</pi.eval.smoke>
                         </systemPropertyVariables>
                     </configuration>
+                </plugin>
+
+                <!-- Failsafe: 进程级产物冒烟（pi-java-dist）。在 package 之后运行，
+                     看到的是已 shade 的 fat jar；`*IT.java` 不会被 surefire 重复执行。 -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-failsafe-plugin</artifactId>
+                    <version>${version.maven-failsafe-plugin}</version>
                 </plugin>
 
                 <!-- Enforcer: dependency convergence + JDK version -->

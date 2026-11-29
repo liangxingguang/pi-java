@@ -39,6 +39,18 @@
             <artifactId>pi-java-web</artifactId>
             <scope>runtime</scope>
         </dependency>
+
+        <!-- 发布基线：进程级 CLI 冒烟（failsafe，package 之后运行）。 -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.assertj</groupId>
+            <artifactId>assertj-core</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -79,6 +91,26 @@
                         </configuration>
                     </execution>
                 </executions>
+            </plugin>
+            <!-- 发布基线：真正 spawn `java -jar pi-java.jar` 校验 version/help/
+                 list-models 与最小 RPC JSONL 往返。绑定在 package 之后，fat jar 已就绪。 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>cli-process-smoke</id>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <configuration>
+                    <systemPropertyVariables>
+                        <pi.dist.jar>${project.build.directory}/${project.build.finalName}.jar</pi.dist.jar>
+                    </systemPropertyVariables>
+                </configuration>
             </plugin>
         </plugins>
     </build>
