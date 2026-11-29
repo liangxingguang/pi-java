@@ -84,6 +84,52 @@ public final class TerminalImage {
         return "\u001b_Ga=d,d=I,i=" + imageId + ",q=2\u001b\\";
     }
 
+    /** 删除全部 Kitty 图片与 placement（pi {@code deleteAllKittyImages}，退出清理）。 */
+    public static String deleteAllKittyImages() {
+        return "\u001b_Ga=d,d=A,q=2\u001b\\";
+    }
+
+    /** 只删 placement、保留已上传数据（pi {@code deleteAllKittyPlacements}）。 */
+    public static String deleteAllKittyPlacements() {
+        return "\u001b_Ga=d,d=a,q=2\u001b\\";
+    }
+
+    /** 仅传输不显示（Kitty {@code a=t}；供 placement-only 重绘复用数据）。 */
+    public static String transmitKitty(String base64, int imageId) {
+        String params = "a=t,f=100,q=2,i=" + imageId;
+        if (base64.length() <= KITTY_CHUNK) {
+            return "\u001b_G" + params + ";" + base64 + "\u001b\\";
+        }
+        var out = new StringBuilder();
+        for (int offset = 0; offset < base64.length(); offset += KITTY_CHUNK) {
+            String chunk = base64.substring(offset, Math.min(base64.length(), offset + KITTY_CHUNK));
+            boolean last = offset + KITTY_CHUNK >= base64.length();
+            String controls = offset == 0 ? params + ",m=1" : (last ? "m=0" : "m=1");
+            out.append("\u001b_G").append(controls).append(';').append(chunk).append("\u001b\\");
+        }
+        return out.toString();
+    }
+
+    /**
+     * Kitty 仅摆放（{@code a=p}）：{@code sourceY/sourceHeight} 为源像素裁剪窗口
+     * （0 ⇒ 整图），{@code rows} 为终端目标行数（pi {@code getKittyImagePlacement}
+     * ＋{@code cropKittyImageLine} 的 {@code y/h/r} 对位）。
+     */
+    public static String placeKitty(int imageId, int columns, int rows,
+                                    int sourceY, int sourceHeight) {
+        var params = new StringBuilder("a=p,q=2,i=").append(imageId);
+        if (columns > 0) {
+            params.append(",c=").append(columns);
+        }
+        if (rows > 0) {
+            params.append(",r=").append(rows);
+        }
+        if (sourceHeight > 0) {
+            params.append(",y=").append(sourceY).append(",h=").append(sourceHeight);
+        }
+        return "\u001b_G" + params + "\u001b\\";
+    }
+
     /** 是否图片行（Kitty/iTerm2 序列出现在行内）。 */
     public static boolean isImageLine(String line) {
         return line != null && (line.contains("\u001b_G") || line.contains("\u001b]1337;File="));

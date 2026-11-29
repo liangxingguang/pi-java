@@ -1,9 +1,9 @@
 # 05 用户界面层（pi-java-tui / pi-java-web）
 
-> 【背景摘要】读数：加权 **244.5/252＝97.0%**（未加权 **146/153＝95.4%**）；已对齐项不再逐条列出。
+> 【背景摘要】读数：加权 **245.5/252＝97.4%**（未加权 **147/153＝96.1%**）；已对齐项不再逐条列出。
 > 范围：用户界面层（pi-java-tui / pi-java-web）的屏幕、渲染、键绑定、TUI 组件、主题、web 面；已对齐证据见 git 历史。
-> 差异结论：仅保留差异/窄差/出分母/web 面差异；剩余部分对齐（形状差）按权重为 S2(2)、T11(1)，开放缺口以 [`../04-open-items-register.md`](../04-open-items-register.md) 为准。
-> 开放缺口收口（2026-11-26）：B38／B39／B46 已对齐；E5-31 余 7 个无 TUI 面的成员登记窄差 D323（权重 0）。B296 R7 于 2026-11-29 随 vendor `lovely-mermaid@0.3.3` 收口，背景填充与极端 ZWJ emoji 分段残差登记 D324（权重 0）。B297 K12 于 2026-11-29 收口（D316 关闭），外部 `kill -TSTP` 自动恢复登记 D325（权重 0）。
+> 差异结论：仅保留差异/窄差/出分母/web 面差异；剩余部分对齐（形状差）按权重为 T11(1)，开放缺口以 [`../04-open-items-register.md`](../04-open-items-register.md) 为准。
+> 开放缺口收口（2026-11-26）：B38／B39／B46 已对齐；E5-31 余 7 个无 TUI 面的成员登记窄差 D323（权重 0）。B296 R7 于 2026-11-29 随 vendor `lovely-mermaid@0.3.3` 收口，背景填充与极端 ZWJ emoji 分段残差登记 D324（权重 0）。B297 K12 于 2026-11-29 收口（D316 关闭），外部 `kill -TSTP` 自动恢复登记 D325（权重 0）。B298 S2 图像协议于 2026-11-29 收口（Kitty 传输复用/滚动裁剪/离屏预算/退出清理），残余 CJK 选词词典差异与 iTerm2 部分滚动重绘近似登记 D326（权重 0）。
 
 
 > 只保留差异：判定为「对齐」的单元不逐条列，逐条证据见 git 历史；窄差 D 项见 `docs/04` §6.5。
@@ -46,7 +46,7 @@
 
 | # | 屏幕 | pi 有 | java 有 | 判定 | 权重 | 证据（pi 侧均对 `a00a5048d` 取数） |
 |---|---|---|---|---|---|---|
-| S2 | 全屏 alt-screen 模式（**默认模式**） | ✓ `tui/src/tui-alt-screen.ts:202 class TuiAltScreen`（1787 行） | ✓ `PiTuiLauncher.java:61 runFullscreen`（TamboUI ToolkitRunner） | **部分对齐（形状差）** | 2 | 已修：搜索条动态键位提示（`TranscriptSearchBar.hintText` 走 `KeybindingsManager.strokeFor`）、flash 栈式多条（`FlashNotice.messagesAt`）、SGR 5 blink（`ThemeColorMath.TextAttr.BLINK`）、双击选词/三击行选/拖选边缘自动滚动（`WordSegments.java:42` 分段与 joiner 合并、`TranscriptSelection` 点击计数/粒度/反向扩展、`ViewportInteraction` 50ms 自动滚动、X10 按钮无关 MOVE 释放与点击优先卡片切换）。残余：终端图像协议仍为 Kitty/iTerm2 子集（无 Kitty placement 元数据/全量清理、滚动裁剪 `cropKittyImageLine` 与离屏图片缓存上限，D299–D301 中②）；CJK 选词按单字分段（上游 `Intl.Segmenter` 词典不可复现）。默认模式两侧一致 |
+| S2 | 全屏 alt-screen 模式（**默认模式**） | ✓ `tui/src/tui-alt-screen.ts:202 class TuiAltScreen`（1787 行） | ✓ `PiTuiLauncher.java:61 runFullscreen`（TamboUI ToolkitRunner）＋`KittyImageRegistry`／`ImageRenderSupport` | **对齐** | 2 | 已修：搜索条动态键位提示、flash 栈式多条、SGR 5 blink、双击选词/三击行选/拖选边缘自动滚动。B298 收口图像协议：Kitty `a=t` 传输一次＋`a=p` placement-only 重绘、`crop` 按 `y/h/r` 源窗裁剪（`ImageRenderSupport.crop`）、每帧 `deleteAllKittyPlacements`、离屏 16 张/32MB/64MB 预算淘汰（`KittyImageRegistry`）、退出 `deleteAllKittyImages`；iTerm2 内联路径保留。残余：CJK 选词用 `BreakIterator` 词典（与 `Intl.Segmenter` 非逐字一致）与 iTerm2 部分滚动仍整图重绘（pi 该臂依赖终端自身滚动）登记 D326（权重 0）。默认模式两侧一致 |
 | S28 | `/export`（HTML 导出） | ✓ `core/export-html/index.ts:236 exportSessionToHtml`＋`template.js:1768-1788`（marked.use breaks/gfm、hljs、scheme 白名单 `:692-701`） | ✓ `export/HtmlExporter.java`＋`MarkdownToHtml.java`＋`HljsHighlighter.java`（vendor highlight.js 11.9.0，QuickJS 求值） | **对齐** | 1 | 2026-11-28 收口（B294）：GFM 表格、URL scheme 白名单、代码块 `class="hljs"` 之外，补齐 pi vendor highlight.js 11.9.0 的 `hljs-*` span（含 v11 复合类）、`.hljs*` CSS 与 9 个 `--syntax*` 变量；`HljsHighlighterTest` golden 对拍 java/python/json 与 `highlightAuto` 全过。原 D-W8-3 已关闭 |
 | S32 | 登录 URL 复制＋Radius 登录入口 | ✓ `components/auth-url.ts:7-34`（`copy()` 复制 URL＋`Copied URL to clipboard` 提示）＋Radius 登录/MCP | ✓ `LoginFlow`＋`LoginDialogScreen`（`authUrl`/`authUrlStatus`）＋Radius OAuth/MCP | **对齐** | 1 | 2026-11-26 修复：`notify(AuthUrl)` 以 `WebUrl.displayUrl` 保存可复制 URL，Ctrl+X 复制并渲染 `Copied URL to clipboard`／`Copy URL manually`；设备码路径按 pi 清空 URL 不提供复制。`LoginDialogDeviceCodeTest` 3 条新测试全过 |
 
@@ -155,13 +155,13 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 
 | 域 | Σ权重 | Σ(w×系数) | 加权完成度 | 未加权完成度 |
 |---|---:|---:|---:|---:|
-| 屏幕/面板（35 单元） | 47 | 46.0 | **97.9%** | 97.1%（34/35） |
+| 屏幕/面板（35 单元） | 47 | 47.0 | **100%** | 100%（35/35） |
 | 渲染特性（R1–R33，31 计分单元；R21 权重 0 已剔；R29 出分母） | 46 | 40.0 | **88.9%** | 87.1%（27/31） |
 | 键绑定/交互（K1–K41，39 计分单元；K36 权重 0 已剔） | 67 | 67.0 | **100%** | 100%（39/39） |
 | TUI 组件（C1–C21，21 单元） | 42 | 41.0 | **97.6%** | 95.2%（20/21） |
 | 主题/样式（T1–T11，11 单元） | 18 | 17.5 | **97.2%** | 90.9%（10/11） |
 | web 对齐面（W1–W16，16 单元） | 33 | 33.0 | **100%** | 100%（16/16） |
-| **合计** | **252** | **244.5** | **97.0%** | **95.4%（146/153）** |
+| **合计** | **252** | **245.5** | **97.4%** | **96.1%（147/153）** |
 
 **权重 3 子集（26 条）**：Σ权重 **78** ／ Σ(w×c) **78.0** ／ **100%**（对齐 26 条＝78.0）。
 
@@ -174,6 +174,8 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 > 2026-11-29：B296 R7 vendor `lovely-mermaid@0.3.3` IIFE＋`Intl.Segmenter` shim，补会话级内置 transformer、现读模式/宽度、流式半图与警告回退、角色/class 主题色及 `[link=]` 能力门控；缺失→对齐（＋1.0），六域之和＝合计＝243.5（未加权 145/153＝94.8%）。
 >
 > 2026-11-29：B297 K12 `Ctrl+Z` 挂起收口——OS 原生 win32 门默认键、`SuspendController` 编排（保活/`SIGINT` ignore/终端 restore→`kill(0,SIGTSTP)`→resume→restore）、FFM 绑定；缺失→对齐（＋1.0），键绑定/交互域 67.0（39/39），六域之和＝合计＝244.5（未加权 146/153＝95.4%）。
+>
+> 2026-11-29：B298 S2 图像协议收口——Kitty 传输一次＋placement-only、`y/h/r` 滚动裁剪、每帧清 placement、离屏三档预算淘汰、退出 `d=A` 清理；屏幕/面板域 47.0（35/35），部分对齐（形状差）→对齐（＋1.0），六域之和＝合计＝245.5（未加权 147/153＝96.1%）。
 
 **读数口径**：未加权百分比的分母是计分单元数（153）；S31 作废、R21/R29/K36 出分母。
 

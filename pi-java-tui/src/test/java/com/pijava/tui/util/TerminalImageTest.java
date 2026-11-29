@@ -60,6 +60,31 @@ class TerminalImageTest {
     }
 
     @Test
+    void transmitKittyOnlyUploadsWithoutPlacementControls() {
+        String encoded = TerminalImage.transmitKitty("QUJD", 7);
+        assertThat(encoded).startsWith("\u001b_G").contains("a=t,f=100,q=2,i=7")
+            .doesNotContain("c=").doesNotContain("r=").endsWith("\u001b\\");
+
+        String chunked = TerminalImage.transmitKitty("A".repeat(9000), 9);
+        assertThat(chunked).contains("a=t,f=100,q=2,i=9,m=1;").contains("\u001b_Gm=0;");
+    }
+
+    @Test
+    void placeKittyCarriesCropWindow() {
+        assertThat(TerminalImage.placeKitty(3, 10, 5, 0, 0))
+            .isEqualTo("\u001b_Ga=p,q=2,i=3,c=10,r=5\u001b\\");
+        assertThat(TerminalImage.placeKitty(3, 10, 2, 120, 60))
+            .contains("a=p,q=2,i=3,c=10,r=2,y=120,h=60");
+    }
+
+    @Test
+    void deleteAllVariantsMatchKittyProtocol() {
+        assertThat(TerminalImage.deleteAllKittyImages()).isEqualTo("\u001b_Ga=d,d=A,q=2\u001b\\");
+        assertThat(TerminalImage.deleteAllKittyPlacements())
+            .isEqualTo("\u001b_Ga=d,d=a,q=2\u001b\\");
+    }
+
+    @Test
     void cellSizeKeepsAspectRatioWithinWidthCap() {
         var size = TerminalImage.cellSize(new TerminalImage.Dimensions(800, 600),
             60, 0, 9, 18, false);

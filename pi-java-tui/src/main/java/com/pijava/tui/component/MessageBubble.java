@@ -419,7 +419,7 @@ public final class MessageBubble {
         int imageId = protocol == TerminalCapabilities.ImageProtocol.KITTY
             ? (data.hashCode() & 0x7fffffff) % 0xfffffffe + 1 : 0;
         var placement = new ImagePlacement(data, mediaType, filename,
-            cell.columns(), cell.rows(), imageId);
+            cell.columns(), cell.rows(), imageId, dims.widthPx(), dims.heightPx());
         return List.of(new LogicalLine("", indent, indent, true, Style.EMPTY, placement));
     }
 

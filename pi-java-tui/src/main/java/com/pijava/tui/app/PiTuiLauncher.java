@@ -6,8 +6,11 @@ import com.pijava.coding.agent.core.KeybindingsManager;
 import com.pijava.coding.agent.modes.InteractiveMode;
 import com.pijava.tui.screen.ChatScreen;
 import com.pijava.tui.util.InlineTuiShell;
+import com.pijava.tui.util.KittyImageRegistry;
 import com.pijava.tui.util.ScrollConfig;
 import com.pijava.tui.util.TamboUIAdapter;
+import com.pijava.tui.util.TerminalCapabilities;
+import com.pijava.tui.util.TerminalImage;
 import com.pijava.tui.util.TuiEventDispatcher;
 
 /**
@@ -354,6 +357,7 @@ public final class PiTuiLauncher {
             }
             // 批 12 T10：regular 无 alt 屏——transcript 本就在主屏滚动回退里，
             // 两臂都不动；恢复提示同样接上（pi 非 fullscreen 也只打提示）。
+            clearKittyImages(System.out);
             printResumeHint(session, System.out);
             return 0;
         } catch (Exception e) {
@@ -363,6 +367,15 @@ public final class PiTuiLauncher {
         }
     }
 
+    /** S2：退出时释放 Kitty 图片数据并清空登记（pi {@code deleteAllKittyImages}）。 */
+    private static void clearKittyImages(java.io.PrintStream out) {
+        if (TerminalCapabilities.get().images() == TerminalCapabilities.ImageProtocol.KITTY) {
+            out.print(TerminalImage.deleteAllKittyImages());
+            out.flush();
+        }
+        KittyImageRegistry.get().clear();
+    }
+
     /**
      * 批 12 T10（docs/23 §3；pi :881-887＋:4322-4328 对位）：fullscreen 正常
      * 退出两臂——resume-hint 只留提示行；transcript（默认）把对话滚动回退
@@ -370,6 +383,7 @@ public final class PiTuiLauncher {
      */
     static void afterFullscreenExit(AgentSession session, int terminalCols,
                                     java.io.PrintStream out) {
+        clearKittyImages(out);
         var uiPrefs = session.services().settings().uiPrefs();
         if (!"resume-hint".equals(uiPrefs.getFullscreenExitOutput())) {
             com.pijava.tui.util.TranscriptDump.print(

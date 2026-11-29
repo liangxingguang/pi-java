@@ -22,9 +22,16 @@ import dev.tamboui.widget.Widget;
 public final class ImageElement implements Widget, RawOutputCapable {
 
     private final ImagePlacement placement;
+    private final String preparedSequence;
 
     public ImageElement(ImagePlacement placement) {
+        this(placement, null);
+    }
+
+    /** S2：预计算序列（Kitty 传输一次＋placement 裁剪）；null ⇒ 旧整图编码。 */
+    public ImageElement(ImagePlacement placement, String preparedSequence) {
         this.placement = placement;
+        this.preparedSequence = preparedSequence;
     }
 
     @Override
@@ -38,11 +45,14 @@ public final class ImageElement implements Widget, RawOutputCapable {
         if (TerminalCapabilities.get().images() == null || area.width() <= 0 || area.height() <= 0) {
             return;
         }
-        var size = new TerminalImage.CellSize(
-            Math.min(placement.columns(), area.width()),
-            Math.min(placement.rows(), area.height()));
-        String sequence = TerminalImage.sequence(placement.base64(), placement.mimeType(), size,
-            placement.imageId() > 0 ? placement.imageId() : null, placement.filename());
+        String sequence = preparedSequence;
+        if (sequence == null) {
+            var size = new TerminalImage.CellSize(
+                Math.min(placement.columns(), area.width()),
+                Math.min(placement.rows(), area.height()));
+            sequence = TerminalImage.sequence(placement.base64(), placement.mimeType(), size,
+                placement.imageId() > 0 ? placement.imageId() : null, placement.filename());
+        }
         if (sequence == null) {
             return;
         }

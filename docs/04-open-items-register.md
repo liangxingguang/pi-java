@@ -8,11 +8,11 @@
 
 ## 0. 口径与读数
 
-- **B**：功能或行为缺口。编号已用到 **B297**（K12 `Ctrl+Z` 挂起已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B298** 起。
-- **D**：已登记的窄差。编号已用到 **D325**；新窄差从 **D326** 起，明细存于对应 `docs/map/`。
-- **当前读数（2026-11-29）**：L0–L6 ＝ **100%**；L7 未收口（§1.2 开放缺口已清；余计分单元见 `docs/09` §3.1）；L8 按件 **88/88**。发布读数 **1,378.5/1,386＝99.5%**（L7 复核：C16／T2／W16 与修复批次 K5／S32／R12／R13／R28 部分对齐（形状差）→对齐；K19 滚轮归一化按 pi 模型移植后同批翻正；S28 按 11.9.0、T6 按 10.7.3＋27 scope 映射、R7 按 vendor `lovely-mermaid@0.3.3`、K12 按 B297 挂起收口，逐行复算见 `map/05`）。
+- **B**：功能或行为缺口。编号已用到 **B298**（S2 图像协议已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B299** 起。
+- **D**：已登记的窄差。编号已用到 **D326**；新窄差从 **D327** 起，明细存于对应 `docs/map/`。
+- **当前读数（2026-11-29）**：L0–L6 ＝ **100%**；L7 未收口（§1.2 开放缺口已清；余计分单元见 `docs/09` §3.1）；L8 按件 **88/88**。发布读数 **1,379.5/1,386＝99.5%**（L7 复核：C16／T2／W16 与修复批次 K5／S32／R12／R13／R28 部分对齐（形状差）→对齐；K19 滚轮归一化按 pi 模型移植后同批翻正；S28 按 11.9.0、T6 按 10.7.3＋27 scope 映射、R7 按 vendor `lovely-mermaid@0.3.3`、K12 按 B297 挂起、S2 按 B298 图像协议收口，逐行复算见 `map/05`）。
 - **为什么还有 D/B 条目却仍是 100%**：`100%` 按加权单元计；权重 0 的已裁决窄差、R5 面外项与持续约束不进分母。未结项只列在 §1。
-- **验证状态（2026-11-29）**：B297 定向测试（`KeybindingsManagerTest` 20、`SuspendControllerTest` 5、`PiTuiAppSuspendTest` 3）全过；`mvn -pl pi-java-tui -am test` 全绿（coding-agent 2108、TUI 997，0 失败 0 错误 1 跳过）；全仓 `mvn clean verify -Dfrontend.skip=true` 待发布前复跑。
+- **验证状态（2026-11-29）**：B298 S2 定向测试（`TerminalImageTest` 13、`KittyImageRegistryTest` 5、`ImageRenderSupportCropTest` 4、`ImageRowsTest` 3）全过；`mvn -pl pi-java-tui -am test` 全绿（coding-agent 2108、TUI 1009，0 失败 0 错误 1 跳过）；全仓 `mvn clean verify -Dfrontend.skip=true` 待发布前复跑。
 
 ## 1. 未结项
 
@@ -22,7 +22,7 @@
 
 ### 1.2 L7 TUI（开放缺口已清）
 
-无。E5-31、B38、B39、B46、B145 已对齐（证据见 `docs/map/05`、`docs/map/04`）；E5-31 余 7 个成员无 TUI 面或由设置驱动，登记窄差 **D323**（权重 0）。B296 R7 收口后，背景填充与极端 ZWJ emoji 分段残差登记 **D324**（权重 0，见 `docs/map/05`）；B297 K12 收口后，外部 `kill -TSTP`（非 `Ctrl+Z` 入口）无 Java 公开 signal handler 可挂接，登记 **D325**（权重 0，见 `docs/map/05`）。
+无。E5-31、B38、B39、B46、B145 已对齐（证据见 `docs/map/05`、`docs/map/04`）；E5-31 余 7 个成员无 TUI 面或由设置驱动，登记窄差 **D323**（权重 0）。B296 R7 收口后，背景填充与极端 ZWJ emoji 分段残差登记 **D324**（权重 0，见 `docs/map/05`）；B297 K12 收口后，外部 `kill -TSTP`（非 `Ctrl+Z` 入口）无 Java 公开 signal handler 可挂接，登记 **D325**（权重 0，见 `docs/map/05`）；B298 S2 收口后，CJK 选词词典差异（`BreakIterator` vs `Intl.Segmenter`）与 iTerm2 部分滚动整图重绘近似登记 **D326**（权重 0，见 `docs/map/05`）。
 
 R29 安装变更重启警告维持不做；若新的 `selfUpdateCommand` 形成真实安装变更通道，再重新裁决。
 
@@ -37,7 +37,7 @@ R29 安装变更重启警告维持不做；若新的 `selfUpdateCommand` 形成�
 - **R5**：codemode 能力版已按 B161/B177 落地（仍不进对齐分母）；durable、chord、pico3、micro 等面外子系统不做对齐、不进分母；新锚点 telemetry 的 links/propagation、TelemetryStore、renderTrace 同属面外。共享主流行为不能随 R5 跳过。
 - **模型可见面**：模型能读到的提示、工具声明、参数、结果和错误文本，优先逐字对齐。
 - **MCP 持续约束**（B185 SpotBugs 排除、B205 适配层位置、B208 参数序、B219 排序）与跨层转出清单见 `docs/map/07-mcp.md`；改动对应代码时必须回归。
-- **D 窄差总账**：122 条已裁决窄差按层见各层 `docs/map/` 的 D 节（L1 AI/协议 25、L6 评测 8＋产物 8、L8 examples 18、L5 4、L7 TUI 58，含 D323／D324／D325；D316 随 B297 关闭、D325 新增，L7 总数不变；S28 的 D-W8-3 随 B294 关闭，原 W8 草稿标签不另改总数口径），本表不复写。
+- **D 窄差总账**：122 条已裁决窄差按层见各层 `docs/map/` 的 D 节（L1 AI/协议 25、L6 评测 8＋产物 8、L8 examples 18、L5 4、L7 TUI 58，含 D323／D324／D325／D326；D316 随 B297 关闭、D325 新增；B298 关闭 S2 图像协议残差、D326 新增，L7 总数不变；S28 的 D-W8-3 随 B294 关闭，原 W8 草稿标签不另改总数口径），本表不复写。
 
 ## 3. 维护规则
 
