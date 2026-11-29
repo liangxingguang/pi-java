@@ -1,6 +1,6 @@
 # 05 用户界面层（pi-java-tui / pi-java-web）
 
-> 【背景摘要】读数：加权 **245.5/252＝97.4%**（未加权 **147/153＝96.1%**）；已对齐项不再逐条列出。
+> 【背景摘要】读数：加权 **247.5/252＝98.2%**（未加权 **148/153＝96.7%**）；已对齐项不再逐条列出。
 > 范围：用户界面层（pi-java-tui / pi-java-web）的屏幕、渲染、键绑定、TUI 组件、主题、web 面；已对齐证据见 git 历史。
 > 差异结论：仅保留差异/窄差/出分母/web 面差异；剩余部分对齐（形状差）按权重为 T11(1)，开放缺口以 [`../04-open-items-register.md`](../04-open-items-register.md) 为准。
 > 开放缺口收口（2026-11-26）：B38／B39／B46 已对齐；E5-31 余 7 个无 TUI 面的成员登记窄差 D323（权重 0）。B296 R7 于 2026-11-29 随 vendor `lovely-mermaid@0.3.3` 收口，背景填充与极端 ZWJ emoji 分段残差登记 D324（权重 0）。B297 K12 于 2026-11-29 收口（D316 关闭），外部 `kill -TSTP` 自动恢复登记 D325（权重 0）。B298 S2 图像协议于 2026-11-29 收口（Kitty 传输复用/滚动裁剪/离屏预算/退出清理），残余 CJK 选词词典差异与 iTerm2 部分滚动重绘近似登记 D326（权重 0）。
@@ -68,7 +68,7 @@
 | R27 | **3D 彩蛋（pi logo / Armin）+ header logo**（全屏 overlay，惰性加载） | ✓ `components/easter-egg-3d.ts`（**1292 行**）+ `easter-egg-3d.lazy.ts` + `pi-logo.ts:15 piLogoLines`（40 行） | ✗ | **缺失** | 1 | java 无任何彩蛋/logo 动画；取代旧的 daxnuts（R22）；**W8 复核维持缺失**（D-W8-2：1292 行 3D 渲染器无 Java 等价/消费面） |
 | R28 | **排队消息区（streaming 时聊天区与编辑器之间的 dim `Steering:`/`Follow-up:` 行）** | ✓ `interactive-mode.ts:461 pendingMessagesContainer`、`:4724 updatePendingMessagesDisplay`；流式期间 bash/工具组件也挂该区 | ✓ `PendingQueueView.runningCards`＋`ChatScreen` | **对齐** | 1 | 2026-11-26 修复：`PendingQueueView` 增 `List<Element> runningCards` 槽与 add/remove/clear API，`SessionEventRouter.handleBashUpdate` 流式期间挂卡、`finalizeBash` 终局移出；dequeue hint 与取回编辑同前。`ChatScreenSessionEventTest` 排队区交叉驱动断言通过 |
 | ~~R29~~ | ~~安装变更警告（会话运行中 pi 被升级/替换 → 错误时提示重启命令）~~ | ✓ `interactive-mode.ts:2193 maybeShowInstallChangeWarning`＋`config.ts detectInstallChange` | ✗ | **出分母（不做）** | — | java 无 package.json 安装形态且无自更新通道（E6-10 终裁联动）⇒ 检测前提不成立；`maybeSuggestBugReport` 的恒 false 门即终局；docs/04 §4 C 类登记，触发条件＝分发通道落地 |
-| R30 | 全屏滚动帧 O(viewport)（内容未变时复用 `LayoutFrame.renderCache`） | ✓ `tui.ts:613,1163`；`layout.ts:398 renderLayoutFrame(reusableOutput)`、`:84 renderCached` | ✗（TamboUI 布局内部不可达） | **缺失（窄差 D）** | 2 | Java 侧视口每帧 `TextLayout.wrap` 全量派生；TamboUI 为外部库，布局帧缓存无应用层等价接缝 ⇒ 登记窄差 D，不进分子 |
+| R30 | 全屏滚动帧 O(viewport)（内容未变时复用 `LayoutFrame.renderCache`） | ✓ `tui.ts:613,1163`；`layout.ts:398 renderLayoutFrame(reusableOutput)`、`:84 renderCached` | ✓ `ViewportRowCache.java`＋`ChatViewportElement.flatten`（按消息/draft 引用、宽度、per-card 展开态、图片设置缓存 flatten 产物） | **对齐** | 2 | 2026-11-29 收口（B299）：内容未变帧直接复用行数组／消息行区间／图片锚点，跳过 `MessageBubble.lines`＋`TextLayout.wrap`，逐帧仅写视口行（O(viewport)）；`ChatViewportRowCacheTest` 5 条（同帧复用、纯滚动复用、draft/宽度/消息替换失效）与既有 Markdown 缓存用例全过 |
 | R33 | ASCII/字素快路径＋`Text.setText` 相同文本保留换行 | ✓ `utils.ts:177-241 isStandaloneGraphemeUnit/graphemesOf`、`:251-262` 宽度缓存；`components/text.ts:25-32` | 部分：`TextLayout` 按码点处理（功能等价） | **缺失（窄差 D）** | 1 | Java 无 `Intl.Segmenter` 等价性能诉求、无 pi `Text` 组件；纯性能契约，R31 的源级解析缓存已承担「同源不重渲染」收益 ⇒ 登记窄差 D，不进分子 |
 
 ---
@@ -156,12 +156,12 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 | 域 | Σ权重 | Σ(w×系数) | 加权完成度 | 未加权完成度 |
 |---|---:|---:|---:|---:|
 | 屏幕/面板（35 单元） | 47 | 47.0 | **100%** | 100%（35/35） |
-| 渲染特性（R1–R33，31 计分单元；R21 权重 0 已剔；R29 出分母） | 46 | 40.0 | **88.9%** | 87.1%（27/31） |
+| 渲染特性（R1–R33，31 计分单元；R21 权重 0 已剔；R29 出分母） | 46 | 42.0 | **91.3%** | 90.3%（28/31） |
 | 键绑定/交互（K1–K41，39 计分单元；K36 权重 0 已剔） | 67 | 67.0 | **100%** | 100%（39/39） |
 | TUI 组件（C1–C21，21 单元） | 42 | 41.0 | **97.6%** | 95.2%（20/21） |
 | 主题/样式（T1–T11，11 单元） | 18 | 17.5 | **97.2%** | 90.9%（10/11） |
 | web 对齐面（W1–W16，16 单元） | 33 | 33.0 | **100%** | 100%（16/16） |
-| **合计** | **252** | **245.5** | **97.4%** | **96.1%（147/153）** |
+| **合计** | **252** | **247.5** | **98.2%** | **96.7%（148/153）** |
 
 **权重 3 子集（26 条）**：Σ权重 **78** ／ Σ(w×c) **78.0** ／ **100%**（对齐 26 条＝78.0）。
 
@@ -176,6 +176,8 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 > 2026-11-29：B297 K12 `Ctrl+Z` 挂起收口——OS 原生 win32 门默认键、`SuspendController` 编排（保活/`SIGINT` ignore/终端 restore→`kill(0,SIGTSTP)`→resume→restore）、FFM 绑定；缺失→对齐（＋1.0），键绑定/交互域 67.0（39/39），六域之和＝合计＝244.5（未加权 146/153＝95.4%）。
 >
 > 2026-11-29：B298 S2 图像协议收口——Kitty 传输一次＋placement-only、`y/h/r` 滚动裁剪、每帧清 placement、离屏三档预算淘汰、退出 `d=A` 清理；屏幕/面板域 47.0（35/35），部分对齐（形状差）→对齐（＋1.0），六域之和＝合计＝245.5（未加权 147/153＝96.1%）。
+>
+> 2026-11-29：B299 R30 应用层行缓存收口——`ViewportRowCache` 按消息/draft 引用、宽度、per-card 展开态与图片设置复用 flatten 产物，内容未变帧跳过 `TextLayout.wrap`；渲染特性域 42.0（91.3%）、缺失（窄差 D）→对齐（＋2.0），六域之和＝合计＝247.5（未加权 148/153＝96.7%）。
 
 **读数口径**：未加权百分比的分母是计分单元数（153）；S31 作废、R21/R29/K36 出分母。
 

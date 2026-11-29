@@ -461,8 +461,9 @@ class ChatViewportElementTest {
 
         render(element, 20, 6);
 
+        // R30：同内容帧命中整帧行缓存，不再进入 Markdown 块缓存。
+        assertThat(element.flattenCount).isEqualTo(1);
         assertThat(element.markdownCache().renderedBlockCount()).isEqualTo(rendered);
-        assertThat(element.markdownCache().cacheHitCount()).isGreaterThanOrEqualTo(2);
     }
 
     @Test

@@ -8,11 +8,11 @@
 
 ## 0. 口径与读数
 
-- **B**：功能或行为缺口。编号已用到 **B298**（S2 图像协议已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B299** 起。
+- **B**：功能或行为缺口。编号已用到 **B299**（R30 行缓存已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B300** 起。
 - **D**：已登记的窄差。编号已用到 **D326**；新窄差从 **D327** 起，明细存于对应 `docs/map/`。
-- **当前读数（2026-11-29）**：L0–L6 ＝ **100%**；L7 未收口（§1.2 开放缺口已清；余计分单元见 `docs/09` §3.1）；L8 按件 **88/88**。发布读数 **1,379.5/1,386＝99.5%**（L7 复核：C16／T2／W16 与修复批次 K5／S32／R12／R13／R28 部分对齐（形状差）→对齐；K19 滚轮归一化按 pi 模型移植后同批翻正；S28 按 11.9.0、T6 按 10.7.3＋27 scope 映射、R7 按 vendor `lovely-mermaid@0.3.3`、K12 按 B297 挂起、S2 按 B298 图像协议收口，逐行复算见 `map/05`）。
+- **当前读数（2026-11-29）**：L0–L6 ＝ **100%**；L7 未收口（§1.2 开放缺口已清；余计分单元见 `docs/09` §3.1）；L8 按件 **88/88**。发布读数 **1,381.5/1,386＝99.7%**（L7 复核：C16／T2／W16 与修复批次 K5／S32／R12／R13／R28 部分对齐（形状差）→对齐；K19 滚轮归一化按 pi 模型移植后同批翻正；S28 按 11.9.0、T6 按 10.7.3＋27 scope 映射、R7 按 vendor `lovely-mermaid@0.3.3`、K12 按 B297 挂起、S2 按 B298 图像协议、R30 按 B299 行缓存收口，逐行复算见 `map/05`）。
 - **为什么还有 D/B 条目却仍是 100%**：`100%` 按加权单元计；权重 0 的已裁决窄差、R5 面外项与持续约束不进分母。未结项只列在 §1。
-- **验证状态（2026-11-29）**：B298 S2 定向测试（`TerminalImageTest` 13、`KittyImageRegistryTest` 5、`ImageRenderSupportCropTest` 4、`ImageRowsTest` 3）全过；全仓 `mvn verify` 14 个模块全绿（coding-agent 2108、TUI 1013，0 失败 0 错误；Web/Evals/Examples/Dist 均 SUCCESS）。`clean verify` 首轮仅在 TUI SpotBugs `SING_SINGLETON_HAS_NONPRIVATE_CONSTRUCTOR` 中断，已改私有构造＋包内 `newInstance()` 后复跑通过。
+- **验证状态（2026-11-29）**：B299 R30 定向测试（`ChatViewportRowCacheTest` 5、`ChatViewportElementTest` 23、`ChatPanelTest`、`ImageRenderSupportCropTest`、`MarkdownRenderCacheTest`、`PiTuiAppScrollTest` 6）全过；`mvn -pl pi-java-tui -am test` 全绿（coding-agent 2264、TUI 1014，0 失败 0 错误）。上一轮全仓 `mvn verify` 14 个模块全绿（Web/Evals/Examples/Dist 均 SUCCESS）。
 
 ## 1. 未结项
 

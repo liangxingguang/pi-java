@@ -136,6 +136,9 @@ public final class ChatViewportElement extends StyledElement<ChatViewportElement
     private java.util.function.IntConsumer cardToggler;
     /** L7 W3（R31）：Markdown 顶层块缓存（视口独占，帧界裁剪）。 */
     private final MarkdownRenderCache markdownCache = new MarkdownRenderCache();
+    /** R30：纯滚动帧的行缓存（命中 ⇒ 跳过 flatten/TextLayout.wrap）。 */
+    private final ViewportRowCache rowCache = new ViewportRowCache();
+    int flattenCount = 0;   // R30 测试观察点：实际执行 flatten 次数
     /** L7 W7（R14）：本帧图片锚点（绝对行 + 载荷）。 */
     private List<ImageRenderSupport.Anchor> imageRows = List.of();
     /** L7 W6（S2a）：搜索/选区高亮（显示列区间；本帧渲染时应用）。 */
@@ -397,6 +400,16 @@ public final class ChatViewportElement extends StyledElement<ChatViewportElement
     }
 
     private List<RenderRow> flatten(int contentWidth) {
+        var key = new ViewportRowCache.Key(messages, draft, contentWidth,
+            new java.util.HashMap<>(cardExpanded), MessageBubbleVisibility.hiddenThinking(),
+            MessageBubbleVisibility.toolsExpanded(), MessageBubbleVisibility.showImages(), MessageBubbleVisibility.imageWidthCells());
+        if (rowCache.valid(key)) {
+            var hit = rowCache.get();
+            messageRowRanges = hit.ranges();
+            imageRows = hit.anchors();
+            return hit.rows();
+        }
+        flattenCount++;
         // B296 R7：把本帧内容宽交给 markdown 变换链（Mermaid 的过宽回退门）。
         MarkdownTransformers.installWidth(() -> contentWidth);
         markdownCache.beginFrame();
@@ -423,6 +436,7 @@ public final class ChatViewportElement extends StyledElement<ChatViewportElement
                 rows.addAll(TextLayout.wrap(
                     MessageBubble.lines(draft, -1, cardExpanded::get, markdownCache), contentWidth));
             }
+            rowCache.put(key, new ViewportRowCache.Rows(rows, messageRowRanges, imageRows));
             return rows;
         } finally {
             markdownCache.endFrame();   // R31：只保留本帧用到的源与块
