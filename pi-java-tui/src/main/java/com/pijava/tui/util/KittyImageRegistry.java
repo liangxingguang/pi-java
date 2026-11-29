@@ -31,6 +31,13 @@ public final class KittyImageRegistry {
     private int maxRows;
     private int lastVisibleCount;
 
+    private KittyImageRegistry() {}
+
+    /** 测试隔离用独立实例（生产共用 {@link #get()}）。 */
+    static KittyImageRegistry newInstance() {
+        return new KittyImageRegistry();
+    }
+
     public static KittyImageRegistry get() {
         return INSTANCE;
     }

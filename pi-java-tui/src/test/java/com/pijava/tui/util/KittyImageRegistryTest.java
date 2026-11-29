@@ -15,7 +15,7 @@ class KittyImageRegistryTest {
 
     @BeforeEach
     void setUp() {
-        registry = new KittyImageRegistry();
+        registry = KittyImageRegistry.newInstance();
     }
 
     private static KittyImageRegistry.Entry entry(int rows) {
