@@ -118,7 +118,7 @@ public final class PiTuiApp {
         com.pijava.tui.component.CustomRenderers.install(
             session::messageRendererFor, session::entryRendererFor);
         // 批 26（docs/37 T11）：markdown 变换链随会话注入（现读供应器）。
-        com.pijava.tui.component.MarkdownTransformers.install(session::markdownTransformers);
+        com.pijava.tui.component.MarkdownTransformers.installSession(session);
         // 批 26（docs/37 T9）：扩展快捷键随会话解析（pi setupExtensionShortcuts 对位）。
         resolveExtensionShortcuts(session);
         // 批 25（docs/36 T7）：markdown.codeBlockIndent 现读缝（switchSession 后自然生效）。
@@ -441,8 +441,7 @@ public final class PiTuiApp {
         com.pijava.tui.component.CustomRenderers.install(
             newSession::messageRendererFor, newSession::entryRendererFor);
         // 批 26（docs/37 T11）：markdown 变换链随会话重装。
-        com.pijava.tui.component.MarkdownTransformers.install(
-            newSession::markdownTransformers);
+        com.pijava.tui.component.MarkdownTransformers.installSession(newSession);
         // 批 26（docs/37 T9）：扩展快捷键随会话重解析。
         resolveExtensionShortcuts(newSession);
         mode.switchSession(newSession);

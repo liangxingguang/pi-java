@@ -71,7 +71,7 @@
 | # | 键 | 处置 | 依据 |
 |---|---|---|---|
 | E2-32 | `terminal` | **对齐** | 设置侧能力覆盖（hyperlinks/images/trueColor）叠进 `TerminalCapabilities`（`PiTuiLauncher:101-104`）；OSC 9;4 进度接 turn/agent/compaction 事件（`SessionEventRouter:69/86/122/131`）。`clearOnShrink` 两臂在 pi 终态均逐行清空缩短行，Java `InlineDisplay.deleteLines` 同终态，设置只影响重绘策略 ⇒ 无行为差。 |
-| E2-43 | `markdown` | **对齐（重判）** | `codeBlockIndent` 已消费；mermaid 渲染缺口已由 L7 R7／D309 单计，按「整块与细单元不重复扣分」不在 settings 键重复扣分。 |
+| E2-43 | `markdown` | **对齐（重判）** | `codeBlockIndent` 已消费；`markdown.mermaid` 三态由 B296 R7 现读，缺口已随 L7 R7／D309 关闭，按「整块与细单元不重复扣分」不在 settings 键重复扣分。 |
 | E2-50 | `websocketConnectTimeoutMs` | **出分母（R5/R2）** | 唯一消费链是 codex WebSocket 车道（`openai-codex-responses`），本仓无该车道；与 E2-45 codemode 同口径 weight 0。 |
 | E2-54 | `fullscreenCopyOnSelect` | **对齐** | 拖拽释放按开关复制（`ViewportInteraction.finish`＋`ChatViewportElement` 现读源）；Ctrl+X 优先选区分支已对位（`GlobalKeyRouter:320-326`）。 |
 

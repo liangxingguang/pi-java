@@ -172,7 +172,8 @@ public final class MessageBubble {
                     // 的 createMarkdownTransform("assistant", ...) 对位）。
                     var rendered = markdownLines(cache,
                         MarkdownTransformers.applyForEntry(text.trim(),
-                            MarkdownMessageType.ASSISTANT, messageId, timestamp),
+                            MarkdownMessageType.ASSISTANT, messageId, timestamp,
+                            messageId == null, MarkdownTransformers.currentWidth()),
                         Style.EMPTY);
                     if (!prefixed && !rendered.isEmpty()) {
                         // The bullet belongs to the assistant prose, not to a
@@ -194,7 +195,8 @@ public final class MessageBubble {
                     // 批 26（docs/37 T11）："assistant-thinking" 型变换缝。
                     yield markdownLines(cache,
                         MarkdownTransformers.apply(text,
-                            MarkdownMessageType.ASSISTANT_THINKING),
+                            MarkdownMessageType.ASSISTANT_THINKING, false,
+                            MarkdownTransformers.currentWidth()),
                         TuiThemeBridge.fg(ThemeToken.THINKING_TEXT).italic());
                 }
                 // 批 16（T4d）：渲染器责任链优先（扩展/MCP resolver），未命中 ⇒

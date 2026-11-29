@@ -1,0 +1,16 @@
+lovely-mermaid 0.3.3
+https://www.npmjs.com/package/lovely-mermaid
+
+Copyright 2026 Alexey Zaytsev
+Licensed under the Apache License, Version 2.0 (see LICENSE.lovely-mermaid).
+
+This package began as a TypeScript port of the terminal Mermaid renderer in
+xai-org/grok-build, crates/codegen/xai-grok-markdown/src/mermaid.rs.
+
+  Copyright 2023-2026 SpaceXAI
+  Licensed under the Apache License, Version 2.0.
+
+The layout algorithms, glyph tables, parser behavior and test corpus are derived
+from that work. The vendored file is a one-time esbuild IIFE bundle of the pinned
+npm dist artifacts, with a minimal Intl.Segmenter compatibility shim prepended for
+the Project's QuickJS engine. No network access occurs at runtime.

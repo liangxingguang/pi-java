@@ -1,8 +1,10 @@
 package com.pijava.tui.component;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.pijava.ai.message.ContentBlock;
+import com.pijava.coding.agent.extension.MarkdownTransformContext;
 import com.pijava.coding.agent.extension.MarkdownTransformContext.MarkdownMessageType;
 
 import org.junit.jupiter.api.AfterEach;
@@ -62,12 +64,26 @@ class MarkdownTransformersTest {
     }
 
     @Test
+    void sessionInstallPlacesMermaidBeforeExtensions() {
+        var seenByExtension = new AtomicReference<String>();
+        MarkdownTransformers.install(() -> List.of((md, ctx) -> {
+            seenByExtension.set(md);
+            return md;
+        }), () -> "streaming");
+
+        var fence = "```mermaid\nflowchart LR\n  A --> B\n```";
+        MarkdownTransformers.apply(fence, MarkdownMessageType.ASSISTANT, false, 100);
+
+        assertThat(seenByExtension.get()).contains("```mermaid-art");
+    }
+
+    @Test
     void assistantArmAppliesTransformer() {
         MarkdownTransformers.install(() -> List.of((md, ctx) -> {
-            // context 三参钉：型真实、流式恒 false、宽恒 -1（裁决④）。
+            // B296 R7：live assistant（messageId==null）带 streaming=true，宽度回落 80。
             assertThat(ctx.messageType()).isEqualTo(MarkdownMessageType.ASSISTANT);
-            assertThat(ctx.isStreaming()).isFalse();
-            assertThat(ctx.availableWidth()).isEqualTo(-1);
+            assertThat(ctx.isStreaming()).isTrue();
+            assertThat(ctx.availableWidth()).isEqualTo(80);
             return md.replace("hello", "goodbye");
         }));
 
@@ -77,6 +93,22 @@ class MarkdownTransformersTest {
         var joined = String.join("\n", lines.stream().map(LogicalLine::markup).toList());
         assertThat(joined).contains("goodbye world");
         assertThat(joined).doesNotContain("hello");
+    }
+
+    @Test
+    void persistedAssistantIsFinalAndCarriesIdentity() {
+        var seen = new AtomicReference<MarkdownTransformContext>();
+        MarkdownTransformers.install(() -> List.of((md, ctx) -> {
+            seen.set(ctx);
+            return md;
+        }));
+
+        MessageBubble.lines(new ChatMessage.Assistant(
+            List.of(new ContentBlock.TextContent("hello")), "a1", "2026-11-29T10:00:00Z"));
+
+        assertThat(seen.get().isStreaming()).isFalse();
+        assertThat(seen.get().messageId()).isEqualTo("a1");
+        assertThat(seen.get().timestamp()).isEqualTo("2026-11-29T10:00:00Z");
     }
 
     @Test

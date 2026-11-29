@@ -2,10 +2,14 @@ package com.pijava.tui.component;
 
 import java.util.List;
 
+import com.pijava.coding.agent.extension.MarkdownTransformContext.MarkdownMessageType;
+import com.pijava.coding.agent.theme.Themes;
 import com.pijava.tui.component.MarkdownBlocks.Block;
 
 import dev.tamboui.style.Style;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -27,8 +31,26 @@ class MarkdownRendererTest {
         dev.tamboui.style.Color.hex("#FF00FF"), // listBullet
         "  ");
 
+    @BeforeEach
+    void installMermaidTransformer() {
+        Themes.initTheme("dark", false);
+        MarkdownTransformers.install(() -> List.of(new MermaidMarkdownTransformer(
+            () -> "streaming", () -> 100, () -> false)));
+    }
+
+    @AfterEach
+    void clearTransformers() {
+        MarkdownTransformers.install(List::of);
+        Themes.resetForTests();
+    }
+
+    private static String visible(String markup) {
+        return markup.replaceAll("\\[[^\\]]*\\]", "");
+    }
+
     private static List<LogicalLine> lines(String markdown) {
-        return MarkdownRenderer.toLogicalLines(markdown, THEME, Style.EMPTY);
+        var transformed = MarkdownTransformers.apply(markdown, MarkdownMessageType.ASSISTANT);
+        return MarkdownRenderer.toLogicalLines(transformed, THEME, Style.EMPTY);
     }
 
     // ── 块 parser ─────────────────────────────────────────
@@ -251,11 +273,12 @@ class MarkdownRendererTest {
     }
 
     @Test
-    void mermaidFenceRendersAsPlainCodeBlock() {
-        // 裁决⑩：mermaid 围栏按普通代码块（pi 无 transformer 时同形）
-        var out = lines("```mermaid\ngraph TD\n```");
-        assertThat(out.get(0).markup()).isEqualTo("```mermaid");
-        assertThat(out.get(1).markup()).isEqualTo("  graph TD");
+    void mermaidFenceRendersAsDiagram() {
+        var out = lines("```mermaid\nflowchart LR\n  A[Start] --> B[Done]\n```");
+
+        assertThat(out).anyMatch(line -> visible(line.markup()).contains("┌───────"));
+        assertThat(out).anyMatch(line -> visible(line.markup()).contains("│ Start ├───▶│ Done │"));
+        assertThat(out).noneMatch(line -> line.markup().contains("```mermaid"));
     }
 
     @Test

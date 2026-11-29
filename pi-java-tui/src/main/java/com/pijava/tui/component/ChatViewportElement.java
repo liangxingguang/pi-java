@@ -397,6 +397,8 @@ public final class ChatViewportElement extends StyledElement<ChatViewportElement
     }
 
     private List<RenderRow> flatten(int contentWidth) {
+        // B296 R7：把本帧内容宽交给 markdown 变换链（Mermaid 的过宽回退门）。
+        MarkdownTransformers.installWidth(() -> contentWidth);
         markdownCache.beginFrame();
         try {
             var rows = new ArrayList<RenderRow>();
@@ -419,11 +421,12 @@ public final class ChatViewportElement extends StyledElement<ChatViewportElement
             imageRows = ImageRenderSupport.collect(rows);
             if (draft != null) {
                 rows.addAll(TextLayout.wrap(
-                    MessageBubble.lines(draft, -1, index -> null, markdownCache), contentWidth));
+                    MessageBubble.lines(draft, -1, cardExpanded::get, markdownCache), contentWidth));
             }
             return rows;
         } finally {
             markdownCache.endFrame();   // R31：只保留本帧用到的源与块
+            MarkdownTransformers.installWidth(null);  // 帧外回落 80
         }
     }
 

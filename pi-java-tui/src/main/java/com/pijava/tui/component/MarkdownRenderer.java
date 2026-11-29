@@ -146,6 +146,14 @@ public final class MarkdownRenderer {
 
     private static void emitCode(MarkdownBlocks.Block.Code c, MarkdownTheme theme,
                                  CodeHighlighterCache highlighterCache, List<LogicalLine> out) {
+        // B296 R7：内部图块已由 MermaidTheme 转义并序列化，直接排放不渲染围栏。
+        if ("mermaid-art".equals(c.language())) {
+            var artIndent = theme.codeBlockIndent();
+            for (var line : c.code().split("\n", -1)) {
+                out.add(new LogicalLine(artIndent + line, 0, 0, true, Style.EMPTY));
+            }
+            return;
+        }
         var borderStyle = fg(theme.codeBlockBorder());
         out.add(new LogicalLine("```" + TextLayout.escapeMarkup(c.language()),
             0, 0, true, borderStyle));

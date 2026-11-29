@@ -10,8 +10,8 @@
 
 | 层 | 发布读数 | 未对齐项 |
 |---|---:|---|
-| L7 TUI/web（map/05） | **242.5/252＝96.2%** | 9 个非对齐计分单元（§3.1）；§3.2 开放缺口已清 |
-| **全仓 L0–L7** | **1,376.5/1,386＝99.3%** | 仅 L7 |
+| L7 TUI/web（map/05） | **243.5/252＝96.6%** | 8 个非对齐计分单元（§3.1）；§3.2 开放缺口已清 |
+| **全仓 L0–L7** | **1,377.5/1,386＝99.4%** | 仅 L7 |
 
 ## 2. L5 coding-agent（458/458＝100%）
 
@@ -21,15 +21,17 @@ settings 四条已清：E2-32／E2-54 对齐、E2-43 重判、E2-50 按 R5 出�
 
 无。
 
-## 3. L7 TUI/web 未对齐（9.5 分）
+## 3. L7 TUI/web 未对齐（8.5 分）
 
-> 153 个计分单元中 9 个非对齐（对齐 144，未加权 144/153＝94.1%）。逐行证据与 D 账见 `map/05`。
+> 153 个计分单元中 8 个非对齐（对齐 145，未加权 145/153＝94.8%）。逐行证据与 D 账见 `map/05`。
 >
 > 锚点 `a00a5048d` 逐项复核后，本轮对 §3.1 可修项实施修复：K5／S32／R12／R13／R28 翻正为对齐（平台键位与 newline 分流、登录 URL 复制、工具卡流式计时、bash 增量与排队区、生产 onEntry 终态去重均已落地并有定向测试），S2／S28／T11 维持部分对齐（形状差）。读数按逐行复算 239.5/252（＋4.0）。
 >
 > 2026-11-28：K19 滚轮归一化按 pi `wheel-scroll.ts` 模型移植（速度加速 ≤6 行、macOS/SSH 平台分支、Alt+wheel×5、数字臂固定行数），部分对齐（形状差）→对齐；读数 241.0/252（＋1.5）。同日 S2 补齐双击选词/三击行选/拖选边缘自动滚动，残余收窄为图像协议子集，维持部分对齐（读数不变）；S28 按 pi vendor highlight.js 11.9.0 收口（＋0.5），读数 241.5/252。
 >
 > 2026-11-29：B295 T6 vendor highlight.js 10.7.3，补 27 scope→ThemeToken/Style 映射、eager 语言白名单（无自动侦测）与 owner 级四元组缓存；部分对齐（形状差）→对齐，读数 242.5/252（＋1.0）。
+>
+> 2026-11-29：B296 R7 vendor `lovely-mermaid@0.3.3` IIFE＋`Intl.Segmenter` shim，补会话级内置 transformer、现读模式/宽度、流式半图与警告回退、角色/class 主题色及 `[link=]` 能力门控；缺失→对齐，读数 243.5/252（＋1.0），D309 关闭，背景填充与极端 ZWJ emoji 分段残差登记 D324（权重 0）。
 
 ### 3.1 非对齐计分单元
 
@@ -38,7 +40,7 @@ settings 四条已清：E2-32／E2-54 对齐、E2-43 重判、E2-50 按 R5 出�
 | 屏幕/面板 | S2 | 部分对齐（形状差） | 2 | 已修：搜索条动态键位提示、flash 栈式多条、SGR 5 blink 属性、双击选词/三击行选/拖选边缘自动滚动（`WordSegments`＋`TranscriptSelection` 粒度/点击计数＋`ViewportInteraction` 50ms tick；X10 释放与点击优先卡片切换）。残余：终端图像协议为 Kitty/iTerm2 子集（无 Kitty placement 元数据/全量清理、滚动裁剪与离屏图片缓存上限，D299–D301 中②）；CJK 选词单字分段（`Intl.Segmenter` 词典不可复现）。 |
 | 屏幕/面板 | S28 | 对齐 | 1 | 2026-11-28 随 B294 收口：vendor highlight.js 11.9.0 经 `HljsHighlighter`/QuickJS 产出 `hljs-*` span（含 v11 复合类），补 `.hljs*` CSS 与 9 个 `--syntax*` 变量；golden 对拍 java/python/json 与 `highlightAuto` 全过。原 D-W8-3 关闭。 |
 | 屏幕/面板 | S32 | 对齐 | 1 | `LoginDialogScreen` 已保存 `authUrl`，Ctrl+X 复制完整 URL 并渲染 `Copied URL to clipboard`／失败提示；设备码路径按 pi 不提供 URL 复制。 |
-| 渲染特性 | R7 | 缺失 | 1 | Mermaid 渲染：pi 依赖 `lovely-mermaid`，Java 无等价库（D309；围栏按代码块渲染）。 |
+| 渲染特性 | R7 | 对齐 | 1 | 2026-11-29 随 B296 收口：vendor `lovely-mermaid@0.3.3` IIFE＋`Intl.Segmenter` shim，`TuiMermaidRenderer`／`MermaidTheme`／`MermaidMarkdownTransformer` 覆盖模式/宽度/流式/警告回退/主题色/hyperlink 门控，内置 transformer 随会话前置且现读 `markdown.mermaid`；D309 关闭，残余 D324（权重 0）。 |
 | 渲染特性 | R12 | 对齐 | 2 | `ToolRunning` 实时卡原地更新＋`Elapsed X.Ys` 计时，终态转 `Took X.Ys` 无重复；事件级对位 pi `isPartial`。窄差：无 1Hz 定时重绘（仅事件到达时刷新）。 |
 | 渲染特性 | R13 | 对齐 | 2 | `executeBash` 传 `outputSink` 每 chunk 发 `BashExecutionUpdate`；TUI `BashRunning` 卡原地累积、挂排队区，`EntryAppended` 与生产 `onEntry` 两条终态路径均去重收口。 |
 | 渲染特性 | R22 | 缺失 | 1 | 启动公告组件无 Java 消费面，不移植（D-W8-2）。 |

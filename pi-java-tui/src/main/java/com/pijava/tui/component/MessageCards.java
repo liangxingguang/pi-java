@@ -56,7 +56,8 @@ final class MessageCards {
         if (expanded) {
             out.add(labelLine("skill"));
             var transformed = MarkdownTransformers.applyForEntry(content,
-                MarkdownMessageType.CUSTOM, messageId, timestamp);
+                MarkdownMessageType.CUSTOM, messageId, timestamp, false,
+                MarkdownTransformers.currentWidth());
             out.addAll(MarkdownRenderer.toLogicalLines("**" + name + "**\n\n" + transformed,
                 MarkdownTheme.current(), customText()));
         } else {
@@ -130,7 +131,8 @@ final class MessageCards {
         out.add(labelLine(label));
         if (expanded) {
             // pi：变换链只见正文，头在变换结果前拼（transform(markdown) 前置 header）。
-            var transformed = MarkdownTransformers.applyForEntry(body, messageType, messageId, timestamp);
+            var transformed = MarkdownTransformers.applyForEntry(body, messageType,
+                messageId, timestamp, false, MarkdownTransformers.currentWidth());
             out.addAll(MarkdownRenderer.toLogicalLines(markdownHeader + transformed,
                 MarkdownTheme.current(), customText()));
         } else {
