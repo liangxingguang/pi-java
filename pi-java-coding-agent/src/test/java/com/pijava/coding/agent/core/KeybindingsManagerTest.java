@@ -47,8 +47,8 @@ class KeybindingsManagerTest {
         // 11 实键全局＋4 空绑定 session＋12 tree/copy＋6 选择器 session
         // ＋5 扩展对话框＋6 scoped-models（批 31）＋1 thinking-save（批 34）
         // ＋2 选择器翻页（docs/22）＋4 转录搜索（L7 W6，均 overlay 表）
-        // ＋pasteImage（L7 W7）；copy 在两表各注册一次 ⇒ 并集 53 项。
-        assertThat(keys.actionIds()).hasSize(53);
+        // ＋pasteImage（L7 W7）；copy 在两表各注册一次 ⇒ 并集 54 项（B297 增 suspend）。
+        assertThat(keys.actionIds()).hasSize(54);
         assertThat(keys.actionIds()).contains(KeybindingsManager.INTERRUPT);
     }
 
@@ -254,6 +254,44 @@ class KeybindingsManagerTest {
         assertThat(keys.resolve(KeybindingsManager.KeyStroke.of("esc", false, false, false))).isNull();
         assertThat(keys.strokeFor(KeybindingsManager.INTERRUPT)).isNull();
         assertThat(keys.actionIds()).contains(KeybindingsManager.INTERRUPT);
+    }
+
+    /** B297（K12；pi keybindings.ts:29-32）：suspend 默认键只看 OS 原生 win32。 */
+    @Test
+    void suspendBindsCtrlZOnlyOutsideNativeWindows() {
+        String previous = System.getProperty("os.name");
+        try {
+            System.setProperty("os.name", "Linux");
+            var linux = new KeybindingsManager();
+            assertThat(linux.resolve(KeybindingsManager.KeyStroke.of("z", true, false, false)))
+                .isEqualTo(KeybindingsManager.SUSPEND);
+
+            System.setProperty("os.name", "Windows 11");
+            var windows = new KeybindingsManager();
+            assertThat(windows.resolve(KeybindingsManager.KeyStroke.of("z", true, false, false)))
+                .isNull();
+            assertThat(windows.strokeFor(KeybindingsManager.SUSPEND)).isNull();
+
+            // WSL 的 os.name 是 Linux，仍可挂起；平台门不复用 windowsKeybindings。
+            assertThat(KeybindingsManager.isWindowsOs("Linux")).isFalse();
+            assertThat(KeybindingsManager.isWindowsOs("Windows 11")).isTrue();
+        } finally {
+            if (previous == null) {
+                System.clearProperty("os.name");
+            } else {
+                System.setProperty("os.name", previous);
+            }
+        }
+    }
+
+    /** B297：`suspend` 配置别名仍可绑定（KeybindingsNames 既有映射）。 */
+    @Test
+    void suspendAliasBindsThroughConfig(@TempDir Path dir) throws IOException {
+        writeBindings(dir, "{\"suspend\": [\"ctrl+shift+z\"]}");
+        var keys = KeybindingsManager.create(dir);
+
+        assertThat(keys.resolve(KeybindingsManager.KeyStroke.of("z", true, false, true)))
+            .isEqualTo(KeybindingsManager.SUSPEND);
     }
 
     /** 非法值/未知键名整项丢弃；文件损坏 ⇒ 零覆盖。 */

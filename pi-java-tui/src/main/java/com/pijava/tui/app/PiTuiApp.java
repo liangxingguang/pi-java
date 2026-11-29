@@ -44,6 +44,8 @@ public final class PiTuiApp {
     private final ScrollInputNormalizer normalizer;
     volatile WheelScrollAccelerator wheelScroll;
     final boolean scrollInvert;
+    /** B297（K12）：Ctrl+Z 挂起动作（控制台/测试可替换）。 */
+    volatile Runnable suspendAction = () -> { };
     // 会话事件通道（pi subscribeToAgent）：唯一一处结构性接线，见 SessionEventChannel。
     private final SessionEventChannel sessionEvents;
     // 批 29（E1）：责任件（构造期仅持引用、不回调——原构造体语句序不变）。
@@ -60,9 +62,8 @@ public final class PiTuiApp {
     // 批 29：包私有缝（GlobalKeyRouter/ExtensionHostWiring 读 alt 屏在否）。
     ToolkitRunner runner;
     private WatchHandle<com.pijava.agent.harness.SessionSnapshot> snapshotHandle;
-    // docs/19 §3.10（裁决⑧）：树选择器的 maxVisibleLines/水平视口数据源
-    // （pi ui.terminal.rows/cols 对位）；初值 80×24，随 ResizeEvent 跟踪。
-    // 批 29：包私有缝（GlobalKeyRouter 的 ResizeEvent 臂写）。
+    // docs/19 §3.10（裁决⑧）：树选择器 maxVisibleLines/水平视口源（pi ui.terminal.rows/cols
+    // 对位；初值 80×24）；批 29 包私有缝：GlobalKeyRouter 的 ResizeEvent 臂写。
     volatile int lastTerminalRows = 24;
     volatile int lastTerminalCols = 80;
     private volatile boolean running = true;
@@ -73,8 +74,7 @@ public final class PiTuiApp {
     private ScrollbackTranscript transcript;
     private final InlineRenderContext renderContext = new InlineRenderContext();
     private static final int MAX_EDITOR_LINES = 6;
-    // 批 15（T2c）：fatal marker 臂置位——launcher 退出码改 1（pi exit(1)）。
-    // 批 29：包私有缝（SlashFlowRouter 的 fatal 臂置位）。
+    // 批 15（T2c）fatal marker；批 29 包私有缝：SlashFlowRouter 的 fatal 臂置位。
     volatile boolean fatalExit;
     // 批 34（K8；pi toolOutputExpanded :4561）：Ctrl+O 驱动的全局工具输出展开态。
     volatile boolean toolOutputExpanded;
@@ -103,6 +103,7 @@ public final class PiTuiApp {
         this.dispatcher = dispatcher;
         this.normalizer = new ScrollInputNormalizer(scrollConfig);
         this.scrollInvert = scrollConfig != null && scrollConfig.invert();
+        this.suspendAction = SuspendController.create(chatScreen, () -> runner);
         this.session = mode.session();
         this.slashFlow = new SlashFlowRouter(this, chatScreen, mode, dispatcher, keys);
         this.overlayManager = new OverlayManager(this, chatScreen, slashFlow);

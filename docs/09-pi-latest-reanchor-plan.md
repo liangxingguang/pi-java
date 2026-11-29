@@ -10,8 +10,8 @@
 
 | 层 | 发布读数 | 未对齐项 |
 |---|---:|---|
-| L7 TUI/web（map/05） | **243.5/252＝96.6%** | 8 个非对齐计分单元（§3.1）；§3.2 开放缺口已清 |
-| **全仓 L0–L7** | **1,377.5/1,386＝99.4%** | 仅 L7 |
+| L7 TUI/web（map/05） | **244.5/252＝97.0%** | 7 个非对齐计分单元（§3.1）；§3.2 开放缺口已清 |
+| **全仓 L0–L7** | **1,378.5/1,386＝99.5%** | 仅 L7 |
 
 ## 2. L5 coding-agent（458/458＝100%）
 
@@ -21,9 +21,9 @@ settings 四条已清：E2-32／E2-54 对齐、E2-43 重判、E2-50 按 R5 出�
 
 无。
 
-## 3. L7 TUI/web 未对齐（8.5 分）
+## 3. L7 TUI/web 未对齐（7.5 分）
 
-> 153 个计分单元中 8 个非对齐（对齐 145，未加权 145/153＝94.8%）。逐行证据与 D 账见 `map/05`。
+> 153 个计分单元中 7 个非对齐（对齐 146，未加权 146/153＝95.4%）。逐行证据与 D 账见 `map/05`。
 >
 > 锚点 `a00a5048d` 逐项复核后，本轮对 §3.1 可修项实施修复：K5／S32／R12／R13／R28 翻正为对齐（平台键位与 newline 分流、登录 URL 复制、工具卡流式计时、bash 增量与排队区、生产 onEntry 终态去重均已落地并有定向测试），S2／S28／T11 维持部分对齐（形状差）。读数按逐行复算 239.5/252（＋4.0）。
 >
@@ -32,6 +32,8 @@ settings 四条已清：E2-32／E2-54 对齐、E2-43 重判、E2-50 按 R5 出�
 > 2026-11-29：B295 T6 vendor highlight.js 10.7.3，补 27 scope→ThemeToken/Style 映射、eager 语言白名单（无自动侦测）与 owner 级四元组缓存；部分对齐（形状差）→对齐，读数 242.5/252（＋1.0）。
 >
 > 2026-11-29：B296 R7 vendor `lovely-mermaid@0.3.3` IIFE＋`Intl.Segmenter` shim，补会话级内置 transformer、现读模式/宽度、流式半图与警告回退、角色/class 主题色及 `[link=]` 能力门控；缺失→对齐，读数 243.5/252（＋1.0），D309 关闭，背景填充与极端 ZWJ emoji 分段残差登记 D324（权重 0）。
+>
+> 2026-11-29：B297 K12 `Ctrl+Z` 挂起收口——OS 原生 win32 门默认键、`SuspendController` 编排（非守护保活、`SIGINT` ignore/restore、终端 restore→`kill(0,SIGTSTP)`→resume）、FFM `kill`/`signal` 绑定；缺失→对齐（＋1.0），读数 244.5/252，D316 关闭、外部 `kill -TSTP` 自动恢复登记 D325（权重 0）。
 
 ### 3.1 非对齐计分单元
 
@@ -49,7 +51,7 @@ settings 四条已清：E2-32／E2-54 对齐、E2-43 重判、E2-50 按 R5 出�
 | 渲染特性 | R30 | 缺失（窄差 D） | 2 | 全屏滚动帧 O(viewport)：TamboUI 布局内部无应用层接缝（D286–D288）。 |
 | 渲染特性 | R33 | 缺失（窄差 D） | 1 | ASCII/字素快路径与 `Text.setText` 性能契约无 Java 等价（D286–D288）。 |
 | 键绑定/交互 | K5 | 对齐 | 2 | `FOLLOW_UP` 按 `windowsKeybindings` 分流（Windows/WSL ⇒ Ctrl+Q，其余 Alt+Enter）；`isNewlineEnter` 收窄为 Shift+Enter／LF，followUp 不再被提前吞掉。窄差：设置页提示仍硬编码 Alt+Enter。 |
-| 键绑定/交互 | K12 | 缺失 | 1 | `Ctrl+Z` 挂起进程：JVM 无 signal API（D316）。 |
+| 键绑定/交互 | K12 | 对齐 | 1 | 2026-11-29 随 B297 收口：`app.suspend` 默认 `ctrl+z`（仅 OS 原生 win32 无键）；`SuspendController` 顺序 `ignoreSigint→restore→kill(0,SIGTSTP)→resume→restoreSigint`，异常逆序清理、重入门、非守护保活；FFM `kill`/`signal` 懒加载，Windows 只上屏提示。外部 `kill -TSTP` 不做（D325，权重 0）。 |
 | 键绑定/交互 | K19 | 对齐 | 3 | `WheelScrollAccelerator` 精确移植 pi 模型：事件间隔速度加速（≤6 行）、单 notch 突发不加速、`defaultAccelerate()` 在 macOS 本地终端返回 false（SSH 视为未知平台）；`PiTuiLauncher` 按 `fullscreenWheelScrollLines` 数字/auto 分流；`GlobalKeyRouter` 应用 SGR Alt 位 ×5 与 invert。`WheelScrollAcceleratorTest` 7 用例＋`PiTuiAppScrollTest` 6 用例全过。 |
 | TUI 组件 | C21 | 缺失（窄差 D） | 1 | render 只读/缓存契约：TamboUI 组件协议不可改，无应用层接缝（D286–D288）。 |
 | 主题/样式 | T6 | 对齐 | 2 | 2026-11-29 随 B295 收口：27 scope→ThemeToken/Style 映射；vendor highlight.js 10.7.3 eager 白名单（无自动侦测），span/实体解析成 Segment；`CodeHighlighterCache` 按 `(code, lang, theme, languageCount)` 四元组 owner 缓存；编辑器词法器保留并统一读色板。 |

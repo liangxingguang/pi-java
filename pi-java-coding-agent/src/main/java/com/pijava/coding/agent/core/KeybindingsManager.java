@@ -44,6 +44,8 @@ public final class KeybindingsManager {
     public static final String EXTERNAL_EDITOR = "app.editor.external";  // Ctrl+G
     public static final String FOLLOW_UP = "app.message.followUp";       // Alt+Enter（Windows/WSL ⇒ Ctrl+Q）
     public static final String DEQUEUE = "app.message.dequeue";          // Alt+Up（Windows/WSL ⇒ Alt+Q）
+    // B297（K12；pi keybindings.ts:29-32 app.suspend）：非 win32 默认 ctrl+z。
+    public static final String SUSPEND = "app.suspend";                  // Ctrl+Z（仅非 Windows）
 
     // ── app.tree.*／app.message.copy（docs/19 §3.11，pi keybindings.ts 默认键）─
     public static final String TREE_FOLD_OR_UP = "app.tree.foldOrUp";     // ctrl+left, alt+left
@@ -339,6 +341,10 @@ public final class KeybindingsManager {
         bindings.put(DEQUEUE, windowsKeybindings
             ? List.of(KeyStroke.of("q", false, true, false))
             : List.of(KeyStroke.of("up", false, true, false)));
+        // B297（K12；pi :29-32）：平台门是 OS 原生 win32（WSL 仍是 linux ⇒ 默认可挂起）。
+        bindings.put(SUSPEND, isWindowsOs(System.getProperty("os.name", ""))
+            ? List.of()
+            : List.of(KeyStroke.of("z", true, false, false)));
         // 批 14（docs/25 T3）：pi `defaultKeys: []` 空绑定——注册动作但不挂键
         // （resolve 永不命中、actionIds 可见、strokeFor ⇒ null ≙ pi formatKeys([]) ⇒ ""）。
         bindings.put(SESSION_NEW, List.of());
@@ -417,6 +423,15 @@ public final class KeybindingsManager {
         return name.contains("windows")
             || (name.contains("linux")
                 && (env.containsKey("WSL_DISTRO_NAME") || env.containsKey("WSL_INTEROP")));
+    }
+
+    /**
+     * B297（K12）：{@code app.suspend} 的平台门只看 OS 原生 win32（pi
+     * {@code process.platform === "win32"}），**不能**复用
+     * {@link #useWindowsKeybindings}（WSL 被算作 windows 但不应禁用挂起）。
+     */
+    static boolean isWindowsOs(String osName) {
+        return osName.toLowerCase(java.util.Locale.ROOT).contains("windows");
     }
 
     /**

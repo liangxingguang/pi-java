@@ -333,6 +333,8 @@ final class GlobalKeyRouter {
             // L7 W7（K14/R15；pi :3324-3382 对位）：Ctrl+V/Alt+V 粘贴图片→临时文件路径。
             case KeybindingsManager.PASTE_IMAGE ->
                 ClipboardPasteFlow.paste(chatScreen::insertText, chatScreen::showError);
+            // B297（K12；pi :4677-4712）：Ctrl+Z 挂起（非 Windows 默认键）。
+            case KeybindingsManager.SUSPEND -> app.suspendAction.run();
             default -> { /* 其余动作未接线 */ }
         }
     }

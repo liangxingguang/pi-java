@@ -1,9 +1,9 @@
 # 05 用户界面层（pi-java-tui / pi-java-web）
 
-> 【背景摘要】读数：加权 **243.5/252＝96.6%**（未加权 **145/153＝94.8%**）；已对齐项不再逐条列出。
+> 【背景摘要】读数：加权 **244.5/252＝97.0%**（未加权 **146/153＝95.4%**）；已对齐项不再逐条列出。
 > 范围：用户界面层（pi-java-tui / pi-java-web）的屏幕、渲染、键绑定、TUI 组件、主题、web 面；已对齐证据见 git 历史。
 > 差异结论：仅保留差异/窄差/出分母/web 面差异；剩余部分对齐（形状差）按权重为 S2(2)、T11(1)，开放缺口以 [`../04-open-items-register.md`](../04-open-items-register.md) 为准。
-> 开放缺口收口（2026-11-26）：B38／B39／B46 已对齐；E5-31 余 7 个无 TUI 面的成员登记窄差 D323（权重 0）。B296 R7 于 2026-11-29 随 vendor `lovely-mermaid@0.3.3` 收口，背景填充与极端 ZWJ emoji 分段残差登记 D324（权重 0）。
+> 开放缺口收口（2026-11-26）：B38／B39／B46 已对齐；E5-31 余 7 个无 TUI 面的成员登记窄差 D323（权重 0）。B296 R7 于 2026-11-29 随 vendor `lovely-mermaid@0.3.3` 收口，背景填充与极端 ZWJ emoji 分段残差登记 D324（权重 0）。B297 K12 于 2026-11-29 收口（D316 关闭），外部 `kill -TSTP` 自动恢复登记 D325（权重 0）。
 
 
 > 只保留差异：判定为「对齐」的单元不逐条列，逐条证据见 git 历史；窄差 D 项见 `docs/04` §6.5。
@@ -82,7 +82,7 @@
 | # | 能力单元 | 类别 | pi 侧证据 | pi-java 侧证据 | 判定 | 权重 | 台账条目 |
 |---|---|---|---|---|---|---|---|
 | K5 | `Alt+Enter` 排队 follow-up | 键绑定 | `keybindings.ts:67-70`：**Windows 上是 `ctrl+q`**，`alt+enter` 归 `tui.input.newLine` | ✓ `KeybindingsManager.installDefaults` 按 `windowsKeybindings` 分流；`TamboUIAdapter.isNewlineEnter` 只认 Shift/LF；`GlobalKeyRouter` followUp 臂（压缩中缓冲，B175） | **对齐** | 2 | 2026-11-26 修复：`FOLLOW_UP` 默认键 Windows/WSL ⇒ Ctrl+Q、其余 Alt+Enter；`isNewlineEnter` 不再吞 Alt+Enter，followUp 不被提前拦截。`KeybindingsManagerTest`／`TamboUIAdapterTest` 全过。窄差：设置页 followUp 提示仍硬编码 `Alt+Enter`（需跨文件接线，未做） |
-| K12 | `Ctrl+Z` 挂起进程 | 键绑定 | `keybindings.ts:29-32 app.suspend`（非 Windows） | ✗ | **缺失** | 1 | — |
+| K12 | `Ctrl+Z` 挂起进程 | 键绑定 | `keybindings.ts:29-32 app.suspend`（非 Windows） | ✓ `KeybindingsManager.SUSPEND`（OS 原生 win32 门）＋`SuspendController`＋FFM `kill(0,SIGTSTP)`/`signal(SIGINT)` | **对齐** | 1 | B297：非 Windows 默认 `ctrl+z`；`restore→kill→resume→restoreSigint` 顺序、异常逆序清理、重入门、非守护保活；Windows 只上屏 “Suspend to background is not supported on Windows”。外部 `kill -TSTP` 自动恢复不做（D325，权重 0）。 |
 | K19 | 滚轮/触控板归一化（事件流 → 行滚动） | 交互 | `tui/src/wheel-scroll.ts`（`BURST_GAP_MS=5`／`GESTURE_GAP_MS=200`／`REFERENCE_GAP_MS=100`／`MAX_AUTO_LINES=6`）；`tui/src/tui-alt-screen.ts:491 scrollBy`、`:719-724`（SGR Alt 位 ×5） | ✓ `WheelScrollAccelerator.java:13`（pi 模型移植：速度加速 ≤6 行、`defaultAccelerate()` 的 macOS/SSH 分支、数字臂固定行数、分数进位）；`GlobalKeyRouter.java:94`（速度模型＋Alt 位 ×5＋invert）；`PiTuiLauncher.java:86`（`fullscreenWheelScrollLines` 数字/auto 分流）。legacy `ScrollInputNormalizer` 仅保留给显式旧配置与既有测试 | **对齐** | 3 | 2026-11-28 修复：按锚点 `a00a5048d` 移植 pi 滚轮模型；`WheelScrollAcceleratorTest`（7 用例，含上游 6 个场景与 fixed(0) clamp）与 `PiTuiAppScrollTest`（6 用例，含 Alt 位解析×5）全过 |
 | K36 | 模式 2027 握手规避（ConPTY 字节泄漏修复） | 平台 | —（pi 无此构造） | `NoMode2027Backend.java:20` + `NoMode2027JLineBackend.java:1` | **非对齐项**（java 独有） | 0 | **排除出分母** |
 
@@ -157,11 +157,11 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 |---|---:|---:|---:|---:|
 | 屏幕/面板（35 单元） | 47 | 46.0 | **97.9%** | 97.1%（34/35） |
 | 渲染特性（R1–R33，31 计分单元；R21 权重 0 已剔；R29 出分母） | 46 | 40.0 | **88.9%** | 87.1%（27/31） |
-| 键绑定/交互（K1–K41，39 计分单元；K36 权重 0 已剔） | 67 | 66.0 | **98.5%** | 97.4%（38/39） |
+| 键绑定/交互（K1–K41，39 计分单元；K36 权重 0 已剔） | 67 | 67.0 | **100%** | 100%（39/39） |
 | TUI 组件（C1–C21，21 单元） | 42 | 41.0 | **97.6%** | 95.2%（20/21） |
 | 主题/样式（T1–T11，11 单元） | 18 | 17.5 | **97.2%** | 90.9%（10/11） |
 | web 对齐面（W1–W16，16 单元） | 33 | 33.0 | **100%** | 100%（16/16） |
-| **合计** | **252** | **243.5** | **96.6%** | **94.8%（145/153）** |
+| **合计** | **252** | **244.5** | **97.0%** | **95.4%（146/153）** |
 
 **权重 3 子集（26 条）**：Σ权重 **78** ／ Σ(w×c) **78.0** ／ **100%**（对齐 26 条＝78.0）。
 
@@ -172,6 +172,8 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 > 2026-11-29：B295 T6 按 27 scope 映射＋highlight.js 10.7.3 grammar＋白名单/owner 缓存收口，部分对齐（形状差）→对齐（＋1.0）；六域之和＝合计＝242.5（未加权 144/153＝94.1%）。
 >
 > 2026-11-29：B296 R7 vendor `lovely-mermaid@0.3.3` IIFE＋`Intl.Segmenter` shim，补会话级内置 transformer、现读模式/宽度、流式半图与警告回退、角色/class 主题色及 `[link=]` 能力门控；缺失→对齐（＋1.0），六域之和＝合计＝243.5（未加权 145/153＝94.8%）。
+>
+> 2026-11-29：B297 K12 `Ctrl+Z` 挂起收口——OS 原生 win32 门默认键、`SuspendController` 编排（保活/`SIGINT` ignore/终端 restore→`kill(0,SIGTSTP)`→resume→restore）、FFM 绑定；缺失→对齐（＋1.0），键绑定/交互域 67.0（39/39），六域之和＝合计＝244.5（未加权 146/153＝95.4%）。
 
 **读数口径**：未加权百分比的分母是计分单元数（153）；S31 作废、R21/R29/K36 出分母。
 
