@@ -146,7 +146,9 @@ pi `scripts/` 是仓库自身构建/发布/校验工具，按 R5 **不进产品�
 
 **pi-java 实际存在的漂移预防机制**：`docs/map/check-drift.sh` 锚点漂移检测、Checkstyle、SpotBugs、
 maven-enforcer、L5 跨语言差分一致性框架（`harness/conformance/`）、同族后端分组矩阵
-（`session/ConformanceGroup{1,2,3}Test`）、CI 门（`.github/workflows/ci.yml` 单步 `./mvnw clean verify`）。
+（`session/ConformanceGroup{1,2,3}Test`）、CI 门（`.github/workflows/ci.yml` 的 `./mvnw clean verify`
+与 `release-gate.sh`）、发布门禁 `release-gate.sh` / `release-gate.cmd`、隔离测试入口
+`test-hermetic.sh`、显式 opt-in 的 eval 入口 `eval-gate.sh`。本段属口径外流程工具，评测仍为 49/49。
 
 ---
 

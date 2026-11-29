@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Build distributable pi-java packages: fat jar + jlink JRE + launcher,
 # packed as tar.gz per target platform.
+# This is a packaging fast path only (-DskipTests); releases MUST go through
+# ./release-gate.sh so the quality gate and packaged-consumer checks are run.
 #
 # jlink output is platform-specific, so cross targets use a downloaded JDK
 # for that platform (Adoptium Temurin) to run its jlink.

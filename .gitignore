@@ -37,6 +37,9 @@ graalvm-reachability-metadata/
 .agents/
 .codebuddy/
 
+# B300 eval gate artifacts
+.eval/
+
 # Session export artifacts (/export)
 pi-java-session-*.html
 

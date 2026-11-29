@@ -8,11 +8,11 @@
 
 ## 0. 口径与读数
 
-- **B**：功能或行为缺口。编号已用到 **B301**（R30 行缓存 B299 已闭环；B300 发布基线仍为设计稿；B301 pi-java 自有品牌面已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B302** 起。
+- **B**：功能或行为缺口。编号已用到 **B301**（R30 行缓存 B299 已闭环；B300 发版质量门与环境隔离已闭环；B301 pi-java 自有品牌面已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B302** 起。
 - **D**：已登记的窄差。编号已用到 **D326**；新窄差从 **D327** 起，明细存于对应 `docs/map/`。
 - **当前读数（2026-11-29）**：L0–L6 ＝ **100%**；L7 未收口（§1.2 开放缺口已清；余计分单元见 `docs/09` §3.1）；L8 按件 **88/88**。发布读数 **1,381.5/1,384＝99.8%**（L7 复核：C16／T2／W16 与修复批次 K5／S32／R12／R13／R28 部分对齐（形状差）→对齐；K19 滚轮归一化按 pi 模型移植后同批翻正；S28 按 11.9.0、T6 按 10.7.3＋27 scope 映射、R7 按 vendor `lovely-mermaid@0.3.3`、K12 按 B297 挂起、S2 按 B298 图像协议、R30 按 B299 行缓存收口；B301 后 R22/R27 按 pi 自身品牌面出分母，逐行复算见 `map/05`）。
 - **为什么还有 D/B 条目却仍是 100%**：`100%` 按加权单元计；权重 0 的已裁决窄差、R5 面外项与持续约束不进分母。未结项只列在 §1。
-- **验证状态（2026-11-29）**：B301 定向 29 测试（品牌资产 3／公告 1／隐藏命令 4／logo overlay 2／header 3／widget 高度 13／挂起回归 3）与干净 reactor 全绿；全仓在线 `mvn clean verify -Dfrontend.skip=true` **14/14 模块 SUCCESS**（含 `pi-java-dist` 的 4 个进程级 IT）。离线 failsafe 插件缺失已通过在线下载解除；在线首跑暴露的 Windows GBK stderr 严格 UTF-8 解码失败，已在 dist 冒烟 helper 固定子进程 `stdout.encoding`／`stderr.encoding` 后消除（非 B301 代码缺陷；B300 仍为未审设计稿）。
+- **验证状态（2026-11-30）**：B300 定向 12 测试（release gate 6／hermetic 2／eval gate 4）与三个 gate 脚本 `bash -n` 通过；B301 定向 29 测试（品牌资产 3／公告 1／隐藏命令 4／logo overlay 2／header 3／widget 高度 13／挂起回归 3）与干净 reactor 全绿；全仓在线 `mvn clean verify -Dfrontend.skip=true` **14/14 模块 SUCCESS**（含 `pi-java-dist` 的 4 个进程级 IT），Checkstyle 0 违规。离线 failsafe 插件缺失已通过在线下载解除；在线首跑暴露的 Windows GBK stderr 严格 UTF-8 解码失败，已在 dist 冒烟 helper 固定子进程 `stdout.encoding`／`stderr.encoding` 后消除（非 B301 代码缺陷）。
 
 ## 1. 未结项
 
