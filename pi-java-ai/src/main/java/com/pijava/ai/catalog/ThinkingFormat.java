@@ -53,7 +53,7 @@ public enum ThinkingFormat {
     /** pi {@code "string-thinking"} —— 顶层 {@code thinking} 字符串。 */
     STRING_THINKING("string-thinking"),
 
-    /** pi {@code "ant-ling"} —— {@code reasoning:{effort}}，且**仅当**映射值是字符串。 */
+    /** pi {@code "ant-ling"} —— {@code deepseek} 的废弃别名；解析保留，使用前归一。 */
     ANT_LING("ant-ling");
 
     private final String wireName;
@@ -86,5 +86,15 @@ public enum ThinkingFormat {
             }
         }
         return Optional.empty();
+    }
+
+    /**
+     * A2（pi {@code 1e7bc7213}）：废弃别名 {@code ant-ling} 归一为 {@code deepseek}。
+     *
+     * <p>{@link #parse} 仍认识旧字面量，但请求期的 compat 解析结果与线格写入都以本方法
+     * 的产物为准，别名不再拥有独立的线格形状。</p>
+     */
+    public ThinkingFormat canonical() {
+        return this == ANT_LING ? DEEPSEEK : this;
     }
 }

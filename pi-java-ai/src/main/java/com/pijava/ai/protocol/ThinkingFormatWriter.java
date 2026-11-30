@@ -34,11 +34,10 @@ import com.pijava.ai.thinking.ThinkingLevelMap;
  *   <li>{@code else if} ⇒ 命中即终止：「{@code chat-template} 的 map 为空」**不会**回落成
  *       {@code openai} 的 {@code reasoning_effort}，而是什么都不发 —— 故这里用
  *       <b>exhaustive switch、无 default</b>（编译器守十一臂），而不是查表＋兜底（R6）。</li>
- *   <li>pi 里落在 {@code :962-977} 的除 {@code thinkingFormat === "openai"} 外，还有
- *       {@code ant-ling} 臂的**穿透**：窄角＝ant-ling 格式（探测按 provider 名就给）＋
- *       显式 {@code supportsReasoningEffort:true}（手搓 models.json；pi 生成目录恒 false）
- *       ＋无级别表 —— ant-ling 臂不写，链条继续走到 {@code :969} 通用臂发原始级别名。
- *       B131 已在 ANT_LING 臂内复刻该 else-if 穿透（{@code docs/50}）。</li>
+ *   <li>pi 的 {@code ant-ling} 是 {@code deepseek} 的废弃别名（A2，
+ *       {@code 1e7bc7213}）：resolver 已把显式与探测值归一为 {@code DEEPSEEK}；
+ *       本类保留别名臂只为兼容直接喂入的旧 compat，写入 {@code thinking:{type}}
+ *       ＋（支持时）{@code reasoning_effort}，与 deepseek 完全同形。</li>
  * </ol>
  *
  * <p>⚠️ 两派 null 语义（R4，{@code 原 docs/58 §2.4}）：{@code map?.[k] ?? k}（qwen／deepseek／
@@ -111,26 +110,14 @@ final class ThinkingFormatWriter {
                         .ifPresent(s -> builder.reasoningEffort(ReasoningEffort.of(s)));
                 }
             }
-            case DEEPSEEK -> {
+            case DEEPSEEK, ANT_LING -> {
+                // A2：ant-ling 是 deepseek 的废弃别名，两臂共用同一线格形状。
                 if (level.isPresent()) {
                     put(builder, "thinking", Map.of("type", "enabled"));      // pi :922
                 } else if (map.supportsExplicitOff()) {                       // pi :924
                     put(builder, "thinking", Map.of("type", "disabled"));
                 }
                 if (level.isPresent() && supportsEffort) {                    // pi :927-929
-                    orLevel(map, level.get())
-                        .ifPresent(s -> builder.reasoningEffort(ReasoningEffort.of(s)));
-                }
-            }
-            case ANT_LING -> {
-                // pi :948-952：只认 map[level] 的字符串值 —— 键缺席／显式 null 都不写。
-                var mapped = level.map(ModelThinkingLevel::of).flatMap(map::mapped);
-                if (mapped.isPresent()) {
-                    put(builder, "reasoning", Map.of("effort", mapped.orElseThrow()));
-                } else if (level.isPresent() && supportsEffort) {
-                    // B131（pi :948 臂未写时链条继续走到 :969-971 通用 openai 臂）：
-                    // 窄角＝ant-ling 格式（探测按 provider 名就给）＋显式 sre=true
-                    // （手搓 models.json；pi 生成目录恒 false）＋无级别表 ⇒ 发原始级别名。
                     orLevel(map, level.get())
                         .ifPresent(s -> builder.reasoningEffort(ReasoningEffort.of(s)));
                 }

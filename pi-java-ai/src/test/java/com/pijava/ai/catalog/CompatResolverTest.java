@@ -338,8 +338,8 @@ class CompatResolverTest {
 
     @Test
     void completionsDetectsTheThinkingFormatPerEndpoint() {
-        // pi :1646-1656 的六段三元链，**顺序即优先级**（deepseek > zai > together >
-        // ant-ling > openrouter > openai 回落）。
+        // pi :1646-1656 的探测链，**顺序即优先级**（deepseek > zai > together >
+        // ant-ling〔A2 起归一为 deepseek〕> openrouter > openai 回落）。
         assertThat(CompatResolver.forCompletions(
             model("deepseek", "deepseek-v4-pro"), "https://api.deepseek.com")
             .thinkingFormat()).isEqualTo(ThinkingFormat.DEEPSEEK);
@@ -349,9 +349,10 @@ class CompatResolverTest {
         assertThat(CompatResolver.forCompletions(
             model("together", "gpt-oss"), "https://api.together.ai/v1")
             .thinkingFormat()).isEqualTo(ThinkingFormat.TOGETHER);
+        // A2（1e7bc7213）：ant-ling 是 deepseek 的废弃别名，探测也归一。
         assertThat(CompatResolver.forCompletions(
             model("ant-ling", "ling-1t"), "https://api.ant-ling.com/v1")
-            .thinkingFormat()).isEqualTo(ThinkingFormat.ANT_LING);
+            .thinkingFormat()).isEqualTo(ThinkingFormat.DEEPSEEK);
         assertThat(CompatResolver.forCompletions(
             model("openrouter", "anthropic/claude-opus-4-8"), "https://openrouter.ai/api/v1")
             .thinkingFormat()).isEqualTo(ThinkingFormat.OPENROUTER);
@@ -390,6 +391,18 @@ class CompatResolverTest {
 
         assertThat(compat.thinkingFormat()).isEqualTo(ThinkingFormat.OPENAI);
         assertThat(compat.supportsReasoningEffort()).isFalse();
+    }
+
+    @Test
+    void explicitAntLingThinkingFormatIsNormalizedToDeepSeek() {
+        // A2（1e7bc7213）：models.json 的旧字面量仍可解析，但解析产物必须已归一。
+        var explicit = ModelCompatFactories.of(false, null, true, false, null, null, null, null, null,
+            true, null, null, null, null, null, null, null, null, null,
+            ThinkingFormat.ANT_LING, Map.of(), Map.of(), Boolean.FALSE);
+        var compat = CompatResolver.forCompletions(
+            model("my-relay", "some-model", explicit), "https://relay.example.com/v1");
+
+        assertThat(compat.thinkingFormat()).isEqualTo(ThinkingFormat.DEEPSEEK);
     }
 
     @Test

@@ -168,8 +168,12 @@ public final class CompatResolver {
                                                Boolean supportsOpenAIGrammarTools,
                                                boolean detectedAffinitySend,
                                                SessionAffinityFormat detectedAffinityFormat) {
+        // A2（pi :1662-1665）：显式值与探测值都先归一 —— 废弃别名 ant-ling 的
+        // 线格形状就是 deepseek，不能让旧字面量泄漏到写入点。
+        var thinkingFormat = c.thinkingFormat() != null
+            ? c.thinkingFormat().canonical() : detectedFormat.canonical();
         return c.toBuilder()
-            .thinkingFormat(c.thinkingFormat() != null ? c.thinkingFormat() : detectedFormat)
+            .thinkingFormat(thinkingFormat)
             .supportsReasoningEffort(pick(c.supportsReasoningEffort(), detectedSupportsReasoningEffort))
             // 包 A-02：cacheControlFormat 是 explicit ?? detected（与 thinkingFormat 同形）。
             .cacheControlFormat(c.cacheControlFormat() != null

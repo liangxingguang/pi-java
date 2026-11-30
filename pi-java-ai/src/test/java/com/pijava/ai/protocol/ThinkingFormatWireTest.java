@@ -317,86 +317,50 @@ class ThinkingFormatWireTest {
             .has("reasoning_effort")).isFalse();
     }
 
-    // ── ant-ling 形状（pi :941-945）────────────────────────────────────
+    // ── ant-ling 别名（A2：1e7bc7213，与 deepseek 同形）────────────────
 
-    /**
-     * §2.4 第三行 —— 只认 {@code map[level]} 的字符串值，不读 supportsReasoningEffort。
-     * 窄角例外见 {@link #antLingFallsThroughToGenericEffortWhenGateEnabledWithoutMap}：
-     * 门显式打开且无级别表时，pi 的 else-if 链穿透到通用 openai 臂（B131）。
-     */
     @Test
-    void antLingSendsTheMappedEffortOnly() throws Exception {
+    void antLingAliasUsesDeepSeekShapeWithMappedEffort() throws Exception {
         var map = ThinkingLevelMap.of(Map.of(
             ModelThinkingLevel.of(new ThinkingLevel.Medium()), Optional.of("MED")));
-        var body = body(model(compat(ThinkingFormat.ANT_LING, null, Map.of(), Map.of()),
+        var body = body(model(compat(ThinkingFormat.ANT_LING, Boolean.TRUE, Map.of(), Map.of()),
                 map, Map.of()),
             Optional.of(new ThinkingLevel.Medium()));
 
-        assertThat(body.path("reasoning").path("effort").asText()).isEqualTo("MED");
-        assertThat(body.has("reasoning_effort")).isFalse();
-    }
-
-    /**
-     * 无映射字符串时 ant-ling 臂不写嵌套对象，但链条穿透到通用 openai 臂（B131）：
-     * 本夹具的探测背景是 localhost/{@code test} provider（探测给 sre=true，见类注释）
-     * ＋ 显式 ant-ling 格式 —— 与 pi 手搓 models.json 窄角同形 ⇒ pi 也发原始级别名。
-     */
-    @Test
-    void antLingFallsBackToTheGenericEffortWithoutAMappedString() throws Exception {
-        var absent = body(model(compat(ThinkingFormat.ANT_LING, null, Map.of(), Map.of()),
-                ThinkingLevelMap.empty(), Map.of()),
-            Optional.of(new ThinkingLevel.Medium()));
-        assertThat(absent.has("reasoning")).isFalse();
-        assertThat(absent.path("reasoning_effort").asText()).isEqualTo("medium");
-
-        // 显式 null 的双重效果：夹取把 medium 踢到 high，而 map[high] 又缺席 ⇒
-        // ant-ling 臂仍不写，穿透臂发夹取后的 "high"。
-        var explicitNull = body(model(compat(ThinkingFormat.ANT_LING, null, Map.of(), Map.of()),
-                ThinkingLevelMap.of(Map.of(
-                    ModelThinkingLevel.of(new ThinkingLevel.Medium()), Optional.empty())),
-                Map.of()),
-            Optional.of(new ThinkingLevel.Medium()));
-        assertThat(explicitNull.has("reasoning")).isFalse();
-        assertThat(explicitNull.path("reasoning_effort").asText()).isEqualTo("high");
-    }
-
-    /** 无级别 ⇒ 臂不点火（空表下与 pi 的链条等价）。 */
-    @Test
-    void antLingWithoutALevelWritesNothing() throws Exception {
-        var body = body(model(compat(ThinkingFormat.ANT_LING, null, Map.of(), Map.of()),
-                ThinkingLevelMap.empty(), Map.of()),
-            Optional.empty());
-
+        assertThat(body.path("thinking").path("type").asText()).isEqualTo("enabled");
+        assertThat(body.path("reasoning_effort").asText()).isEqualTo("MED");
         assertThat(body.has("reasoning")).isFalse();
-        assertThat(body.has("reasoning_effort")).isFalse();
     }
 
-    /**
-     * ★ B131（pi {@code openai-completions.ts:948-971}）：ant-ling 臂要求**映射后的字符串**；
-     * 无级别表时它不写，但 else-if 链继续走到 :969 通用 openai 臂 —— 只要
-     * {@code supportsReasoningEffort} 被显式打开（手搓 models.json 窄角：ant-ling 格式
-     * 探测按 provider 名就给，但 pi 生成目录 sre 恒 false）⇒ 发**原始级别名**。
-     */
     @Test
-    void antLingFallsThroughToGenericEffortWhenGateEnabledWithoutMap() throws Exception {
+    void antLingAliasWithoutAMappedStringStillSendsThinkingAndGenericEffort() throws Exception {
         var body = body(model(compat(ThinkingFormat.ANT_LING, Boolean.TRUE, Map.of(), Map.of()),
                 ThinkingLevelMap.empty(), Map.of()),
             Optional.of(new ThinkingLevel.Medium()));
 
-        assertThat(body.has("reasoning"))
-            .as("ant-ling 臂的嵌套对象仍不写（没有映射字符串）").isFalse();
-        assertThat(body.path("reasoning_effort").asText())
-            .as("穿透到 pi :969-971 通用臂，map 缺席 ⇒ 回落级别名").isEqualTo("medium");
+        assertThat(body.path("thinking").path("type").asText()).isEqualTo("enabled");
+        assertThat(body.path("reasoning_effort").asText()).isEqualTo("medium");
+        assertThat(body.has("reasoning")).isFalse();
     }
 
-    /** 对照：同一窄角但门关（pi 数据的默认形状）⇒ 两边都不写。 */
     @Test
-    void antLingFallThroughIsBoundByTheEffortGate() throws Exception {
+    void antLingAliasWithoutALevelUsesTheDeepSeekOffShape() throws Exception {
+        var body = body(model(compat(ThinkingFormat.ANT_LING, null, Map.of(), Map.of()),
+                ThinkingLevelMap.empty(), Map.of()),
+            Optional.empty());
+
+        assertThat(body.path("thinking").path("type").asText()).isEqualTo("disabled");
+        assertThat(body.has("reasoning_effort")).isFalse();
+        assertThat(body.has("reasoning")).isFalse();
+    }
+
+    @Test
+    void antLingAliasEffortIsGatedBySupportsReasoningEffort() throws Exception {
         var body = body(model(compat(ThinkingFormat.ANT_LING, Boolean.FALSE, Map.of(), Map.of()),
                 ThinkingLevelMap.empty(), Map.of()),
             Optional.of(new ThinkingLevel.Medium()));
 
-        assertThat(body.has("reasoning")).isFalse();
+        assertThat(body.path("thinking").path("type").asText()).isEqualTo("enabled");
         assertThat(body.has("reasoning_effort")).isFalse();
     }
 
