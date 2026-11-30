@@ -13,6 +13,8 @@ import org.jspecify.annotations.Nullable;
 import com.pijava.ai.AbortSignal;
 import com.pijava.mcp.AuthProvider;
 import com.pijava.mcp.McpFetch;
+import com.pijava.mcp.protocol.McpVersion;
+import com.pijava.mcp.protocol.http.McpHttpHeaders;
 import com.pijava.mcp.protocol.jsonrpc.McpAbortError;
 import com.pijava.mcp.protocol.jsonrpc.McpConnectionClosedError;
 import com.pijava.mcp.transport.AbstractMcpTransport;
@@ -40,6 +42,7 @@ public final class StreamableHttpTransport extends AbstractMcpTransport {
     private volatile boolean closed;
     private @Nullable String sessionId;
     private @Nullable String protocolVersion;
+    private boolean stateless;
     private boolean getStreamStarted;
 
     /** Create a transport. */
@@ -82,6 +85,15 @@ public final class StreamableHttpTransport extends AbstractMcpTransport {
     @Override
     public void setProtocolVersion(String version) {
         this.protocolVersion = version;
+        this.stateless = McpVersion.STATELESS.equals(version);
+        if (stateless) {
+            sessionId = null;
+        }
+    }
+
+    @Override
+    public boolean sendsHeaders() {
+        return true;
     }
 
     @Override
@@ -96,9 +108,30 @@ public final class StreamableHttpTransport extends AbstractMcpTransport {
             throw new McpConnectionClosedError();
         }
         var body = com.pijava.mcp.McpJson.mapper().writeValueAsBytes(message);
-        var baseHeaders = Map.of("Accept", ACCEPT, "Content-Type", "application/json");
+        var extraHeaders = new LinkedHashMap<String, String>();
+        if (options != null && options.headers() != null) {
+            extraHeaders.putAll(options.headers());
+        }
+        boolean statelessRequest = stateless && isRequest(message);
+        if (statelessRequest) {
+            extraHeaders.putAll(McpHttpHeaders.standardRequestHeaders(
+                    (String) message.get("method"), message.get("params")));
+        }
+        var baseHeaders = new LinkedHashMap<String, String>();
+        baseHeaders.put("Accept", ACCEPT);
+        baseHeaders.put("Content-Type", "application/json");
+        baseHeaders.putAll(extraHeaders);
         var response = authorizedFetch("POST", baseHeaders, body,
                 options == null ? null : options.signal());
+        if (statelessRequest && response.status() >= 400 && response.status() < 500
+                && response.status() != 401) {
+            var errorBody = readErrorBody(response);
+            if (emitJsonRpcError(message, errorBody)) {
+                return;
+            }
+            throw new McpHttpError(response.status(),
+                    describeHttpFailure(response.status(), errorBody), errorBody);
+        }
         checkResponse(response);
         captureSession(response);
 
@@ -236,6 +269,34 @@ public final class StreamableHttpTransport extends AbstractMcpTransport {
         captureSession(response);
     }
 
+    /** Deliver a JSON-RPC error carried in a stateless HTTP 4xx body. */
+    private boolean emitJsonRpcError(Map<String, Object> request, String body) {
+        try {
+            var parsed = com.pijava.mcp.McpJson.mapper().readValue(body, Object.class);
+            if (!(parsed instanceof Map<?, ?> envelope)
+                    || !"2.0".equals(envelope.get("jsonrpc"))
+                    || !(envelope.get("error") instanceof Map<?, ?> source)
+                    || !(source.get("code") instanceof Number code)
+                    || !(source.get("message") instanceof String text)) {
+                return false;
+            }
+            var error = new LinkedHashMap<String, Object>();
+            error.put("code", code.intValue());
+            error.put("message", text);
+            if (source.get("data") != null) {
+                error.put("data", source.get("data"));
+            }
+            var response = new LinkedHashMap<String, Object>();
+            response.put("jsonrpc", "2.0");
+            response.put("id", request.get("id"));
+            response.put("error", error);
+            emitMessage(response);
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
     private void checkResponse(McpHttpResponse response) throws IOException {
         if (response.status() >= 200 && response.status() < 300) {
             return;
@@ -285,7 +346,7 @@ public final class StreamableHttpTransport extends AbstractMcpTransport {
 
     private void captureSession(McpHttpResponse response) {
         var assigned = response.headers().get("Mcp-Session-Id");
-        if (assigned != null) {
+        if (assigned != null && !stateless) {
             sessionId = assigned;
         }
     }

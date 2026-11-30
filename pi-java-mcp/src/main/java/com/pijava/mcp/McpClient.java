@@ -14,7 +14,7 @@ import org.jspecify.annotations.Nullable;
 import com.pijava.ai.AbortSignal;
 import com.pijava.mcp.protocol.ClientCapabilities;
 import com.pijava.mcp.protocol.Implementation;
-import com.pijava.mcp.protocol.McpVersion;
+import com.pijava.mcp.protocol.http.McpHttpHeaders;
 import com.pijava.mcp.protocol.InitializeResult;
 import com.pijava.mcp.protocol.McpTool;
 import com.pijava.mcp.protocol.ProgressNotification;
@@ -59,9 +59,10 @@ public final class McpClient {
     boolean stateless;
     private final Object lock = new Object();
     private State state = State.IDLE;
-    private @Nullable McpTransport transport;
+    @Nullable McpTransport transport;
     private long nextRequestId = 1;
     @Nullable InitializeResult initialize;
+    final Map<String, List<McpHttpHeaders.ToolHeaderBinding>> toolHeaders = new HashMap<>();
     private final Map<Long, Pending> pending = new HashMap<>();
     private final Map<Long, ScheduledFuture<?>> timers = new HashMap<>();
     private final Map<Long, Long> progressRequests = new HashMap<>();
@@ -201,7 +202,8 @@ public final class McpClient {
         }
         try {
             t.send(McpClientWires.request(id, method, params),
-                    new com.pijava.mcp.transport.McpTransportSendOptions(entry.sendController()));
+                    new com.pijava.mcp.transport.McpTransportSendOptions(
+                            entry.sendController(), options.headers()));
         } catch (Throwable sendError) {
             cancelPending(id, sendError, false);
         }

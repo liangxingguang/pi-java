@@ -29,8 +29,19 @@ final class RecordingTransport implements McpTransport {
     private final List<Consumer<Object>> messageListeners = new CopyOnWriteArrayList<>();
     private final List<Consumer<Throwable>> errorListeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> closeListeners = new CopyOnWriteArrayList<>();
+    private final boolean headerCapable;
     private volatile boolean started;
     private volatile boolean closed;
+
+    /** Scripted transport, optionally advertising header support. */
+    RecordingTransport() {
+        this(false);
+    }
+
+    /** Scripted transport with the given header capability. */
+    RecordingTransport(boolean headerCapable) {
+        this.headerCapable = headerCapable;
+    }
 
     /** Recorded wire messages, in send order. */
     List<Map<String, Object>> messages() {
@@ -58,9 +69,14 @@ final class RecordingTransport implements McpTransport {
 
     /** Create with the default initialize handler, ready for connect. */
     static RecordingTransport create() {
-        var transport = new RecordingTransport();
+        var transport = new RecordingTransport(false);
         transport.setHandler("initialize", params -> defaultInitialize());
         return transport;
+    }
+
+    @Override
+    public boolean sendsHeaders() {
+        return headerCapable;
     }
 
     /** Default initialize answer (test-server, latest version). */

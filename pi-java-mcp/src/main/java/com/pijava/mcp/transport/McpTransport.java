@@ -39,4 +39,9 @@ public interface McpTransport {
     /** Record the protocol version the server selected. Default: no-op. */
     default void setProtocolVersion(String version) {
     }
+
+    /** Whether this transport can mirror MCP request headers. Default: no. */
+    default boolean sendsHeaders() {
+        return false;
+    }
 }

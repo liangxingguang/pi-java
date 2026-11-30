@@ -50,6 +50,10 @@ class StreamableHttpTransportTest {
                 "jsonrpc", "2.0", "id", 1,
                 "result", Map.of("ok", true)));
         assertThat(transport.sessionId()).isEqualTo("sess-1");
+        var sent = server.received().get(0).headers();
+        assertThat(header(sent, "Accept")).isEqualTo("application/json, text/event-stream");
+        assertThat(header(sent, "Mcp-Method")).isNull();
+        assertThat(header(sent, "Mcp-Name")).isNull();
         transport.close();
         server.stop();
     }
