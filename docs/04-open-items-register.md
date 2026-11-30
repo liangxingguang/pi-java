@@ -8,12 +8,12 @@
 
 ## 0. 口径与读数
 
-- **B**：功能或行为缺口。编号已用到 **B303**（R30 行缓存 B299 已闭环；B300 发版质量门与环境隔离已闭环；B301 pi-java 自有品牌面已闭环；B302 e2e 回归追溯与离线 reasoning replay 覆盖已闭环；B303 MCP stateless 修订已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B304** 起。
+- **B**：功能或行为缺口。编号已用到 **B304**（R30 行缓存 B299 已闭环；B300 发版质量门与环境隔离已闭环；B301 pi-java 自有品牌面已闭环；B302 e2e 回归追溯与离线 reasoning replay 覆盖已闭环；B303 MCP stateless 修订已闭环；B304 L1 AI 新锚点协议细节对齐已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B305** 起。
 - **D**：已登记的窄差。编号已用到 **D326**；新窄差从 **D327** 起，明细存于对应 `docs/map/`。
-- **当前正式读数（`31f506b8b`，2026-11-30 P13 切锚、B303 收口）**：L1 **96.3%**、L5 **98.6%**、L7 **97.8%**、MCP **100%**；L0／L2／L6／L8 维持 100%，L8 按件 **88/88**。合计 **`1,376.0/1,397＝98.5%`**（分层见 `docs/05` §1，逐项见本文 §1.4–§1.7）。
+- **当前正式读数（`31f506b8b`，2026-11-30 P13 切锚、B304 收口）**：L1 **100%**、L5 **98.6%**、L7 **97.8%**、MCP **100%**；L0／L2／L6／L8 维持 100%，L8 按件 **88/88**。合计 **`1,385.0/1,397＝99.1%`**（分层见 `docs/05` §1，逐项见本文 §1.4–§1.7）。
 - **切锚前读数（参照，旧锚点 `a00a5048d`）**：`1,381.5/1,384＝99.8%`；仅作对照，不再作为发布读数。
 - **为什么还有 D/B 条目却仍是接近满分**：读数按加权单元计；权重 0 的已裁决窄差、R5 面外项与持续约束不进分母。未结项只列在 §1。
-- **验证状态（2026-11-30）**：D3 切锚后全仓 `mvn clean verify -Dfrontend.skip=true`（JDK 25）复跑 **14/14 模块 SUCCESS**（含 `pi-java-dist` 的 4 个进程级 IT），Checkstyle 0 违规。B300 定向 12 测试（release gate 6／hermetic 2／eval gate 4）与三个 gate 脚本 `bash -n` 通过；B301 定向 29 测试（品牌资产 3／公告 1／隐藏命令 4／logo overlay 2／header 3／widget 高度 13／挂起回归 3）与干净 reactor 全绿；B302 定向 12 个测试类全绿（含新增 `ResponsesReasoningReplayWireTest`）；B303 定向 9 个测试类全绿（`JsonRpcIdsTest`／`McpClientIdMatchTest`／`McpConfigProtocolTest`／`McpDiscoverTest`／`McpHttpHeadersTest`／`StreamableHttpStatelessTest`／`McpClientHeaderTest`／`McpSubscriptionTest`／`McpExtensionResultTest`），收口前 SpotBugs 3 项已清零。离线 failsafe 插件缺失已通过在线下载解除；Windows GBK stderr 严格 UTF-8 解码失败已在 dist 冒烟 helper 固定子进程 `stdout.encoding`／`stderr.encoding` 后消除。
+- **验证状态（2026-11-30）**：D3 切锚后全仓 `mvn clean verify -Dfrontend.skip=true`（JDK 25）复跑 **14/14 模块 SUCCESS**（含 `pi-java-dist` 的 4 个进程级 IT），Checkstyle 0 违规。B300 定向 12 测试（release gate 6／hermetic 2／eval gate 4）与三个 gate 脚本 `bash -n` 通过；B301 定向 29 测试（品牌资产 3／公告 1／隐藏命令 4／logo overlay 2／header 3／widget 高度 13／挂起回归 3）与干净 reactor 全绿；B302 定向 12 个测试类全绿（含新增 `ResponsesReasoningReplayWireTest`）；B303 定向 9 个测试类全绿（`JsonRpcIdsTest`／`McpClientIdMatchTest`／`McpConfigProtocolTest`／`McpDiscoverTest`／`McpHttpHeadersTest`／`StreamableHttpStatelessTest`／`McpClientHeaderTest`／`McpSubscriptionTest`／`McpExtensionResultTest`），收口前 SpotBugs 3 项已清零。离线 failsafe 插件缺失已通过在线下载解除；Windows GBK stderr 严格 UTF-8 解码失败已在 dist 冒烟 helper 固定子进程 `stdout.encoding`／`stderr.encoding` 后消除。B304 收口再次全仓 `mvn clean verify -Dfrontend.skip=true`（JDK 25）通过，定向测试覆盖 `ProviderRetryTest`／`AnthropicProviderHooksWireTest`／`OpenAiProviderHooksWireTest`／`RetryableErrorTest`／`OpenAICompletionsApiTest`／`AnthropicLegacyInputSchemaWireTest`／`ResponsesCompositeItemIdReplayTest`／`ResponsesGrammarToolsTest`／`GoogleThinkingWireTest`／`GoogleGenerativeAiApiTest`／`CompatResolverTest`／`ThinkingFormatWireTest` 全绿；SpotBugs 首轮 1 项已清零，终态 0 finding。
 
 ## 1. 未结项
 
@@ -31,21 +31,13 @@ R29 安装变更重启警告维持不做；若新的 `selfUpdateCommand` 形成�
 
 无。
 
-### 1.4 L1 AI — P13 复测确认项（当前锚点 `31f506b8b`）
+### 1.4 L1 AI — B304 已闭环（当前锚点 `31f506b8b`）
 
-> 单元编号与权重见 [`map/02-ai-units.md`](map/02-ai-units.md)。下列 7 项均在旧锚点对齐、在当前锚点出现行为差；按「部分对齐（形状差）」0.5 系数计，当前 L1 读数 `237.0/246＝96.3%`（旧锚点 `246/246`）。
+> 单元编号与权重见 [`map/02-ai-units.md`](map/02-ai-units.md)。旧锚点 `246/246`；B304 补齐 7 项在当前锚点的行为差，当前 **`246/246＝100%`**。无未结项。
 
-| 单元 | 缺口 | pi 证据 | 权重 | 扣分 |
-|---|---|---|---:|---:|
-| 横切 `#73 provider-retry` | `onResponse` 未上报每次失败尝试的 HTTP 状态／重试响应 | `8a57d42a5` | 3 | 1.5 |
-| 横切 `#71 RetryableError` | 缺 `rate increased too quickly`、Mistral `provider stopped with: error`、OpenRouter 空 stop 等文案判据 | `0888fd79a`／`4f3d2be9a`／`9b911b409` | 2 | 1.0 |
-| 横切 `#37 diagnostics` | 未记录 OpenRouter `native_finish_reason` | `ddf5868d2` | 1 | 0.5 |
-| 新增 `#114` | Anthropic 非 strict 未保留 `$schema`（声明方言） | `4245b07b4` | 3 | 1.5 |
-| Wire `A3 openai-responses` | 回放工具调用缺 `status:"completed"` | `69a699348` | 3 | 1.5 |
-| Wire `A5 google-generative-ai` | 模型 ID 前缀识别、`xhigh` 档、流未结束无 finish reason 的错误文案 | `fe8a6f5dc`／`001ffff32`／`117eac3a0` | 3 | 1.5 |
-| Wire `A2 openai-completions` | `thinkingFormat:"ant-ling"` 未按新行为映射为 `deepseek` | `1e7bc7213` | 3 | 1.5 |
+**已闭环**：`#73` 失败尝试上报、`#71` retry 判据、`#37` OpenRouter `native_finish_reason`、`#114` Anthropic `$schema` 方言、Wire `A3` 回放 `status:"completed"`、Wire `A5` Gemini ID／`xhigh`／无 finish reason 文案、Wire `A2` `ant-ling` 归一为 `deepseek`；逐提交见 git 历史。
 
-**非缺口**：`compat.supportsStrictMode` 两侧已有（[CompatResolver.java:393](pi-java-ai/src/main/java/com/pijava/ai/catalog/CompatResolver.java#L393)）；流式读行线性化为内部实现，不新增单位；`github-copilot reasoning_opaque` 属 R2 长尾，权重 0。
+**非缺口**：`compat.supportsStrictMode` 两侧已有（[CompatResolver.java:397](pi-java-ai/src/main/java/com/pijava/ai/catalog/CompatResolver.java#L397)）；流式读行线性化为内部实现，不新增单位；`github-copilot reasoning_opaque` 属 R2 长尾，权重 0。
 
 ### 1.5 L5 coding-agent — P13 复测确认项（当前锚点 `31f506b8b`）
 
