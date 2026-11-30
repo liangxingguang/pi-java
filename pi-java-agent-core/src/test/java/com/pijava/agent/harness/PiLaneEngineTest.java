@@ -332,6 +332,7 @@ class PiLaneEngineTest {
     }
 
     /** 一轮工具：结果消息落盘源序、工具记录带结果 entry id、工具真的被执行。 */
+    /** B302 回归：pi a00a5048d packages/agent/test/e2e.test.ts:193 toolExecution 等价覆盖。 */
     @Test
     void toolTurnAppendsResultsAndEmitsToolRecords() {
         var h = harness(scripted(List.of(

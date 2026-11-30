@@ -47,6 +47,7 @@ class ResponsesInputTransformationsWireTest {
         }
     }
 
+    /** B302 回归：pi a00a5048d packages/ai/test/openai-reasoning-replay-e2e.test.ts:138 等价覆盖。 */
     @Test
     void reasoningRemovalBecomesADiagnostic() throws Exception {
         var done = lastDone(collect(sse("""

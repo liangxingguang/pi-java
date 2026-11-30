@@ -99,6 +99,10 @@ class SessionAffinityWireTest {
 
     // ── Anthropic：单头，Bearer 分支不挂 ────────────────────────
 
+    /**
+     * B302 回归：pi a00a5048d packages/ai/test/openai-codex-cache-affinity-e2e.test.ts:25、
+     * openai-responses-cache-affinity-e2e.test.ts:8 等价覆盖。
+     */
     @Test
     void anthropicSendsSessionAffinityHeader() throws Exception {
         var captured = send(options(extra(null)),

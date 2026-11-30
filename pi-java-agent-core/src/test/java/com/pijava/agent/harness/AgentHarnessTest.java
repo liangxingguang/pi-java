@@ -72,6 +72,7 @@ class AgentHarnessTest {
 
     // ── Turn semantics ───────────────────────────────────────
 
+    /** B302 回归：pi a00a5048d packages/agent/test/e2e.test.ts:187 basicPrompt 等价覆盖。 */
     @Test
     void fullRunCycleReturnsResponse() {
         var harness = createHarness(textStreamFn("Hi there!"));

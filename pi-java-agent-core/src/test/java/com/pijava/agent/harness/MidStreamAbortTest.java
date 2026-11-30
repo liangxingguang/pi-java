@@ -75,6 +75,7 @@ class MidStreamAbortTest {
         };
     }
 
+    /** B302 回归：pi a00a5048d packages/agent/test/e2e.test.ts:208 abortExecution 等价覆盖。 */
     @Test
     void abortDuringStreamingFinalizesAsAborted() {
         var holder = new AtomicReference<AgentHarness>();

@@ -69,6 +69,7 @@ class CacheWarmingPolicyTest {
 
     // ── pi :55-66 TTL ──────────────────────────────────────────────
 
+    /** B302 回归：pi a00a5048d packages/ai/test/anthropic-long-cache-retention-e2e.test.ts:87 等价覆盖。 */
     @Test
     void resolvesThePromptCacheTtlFromRetentionAndTheModelTier() {
         assertThat(CacheWarmingPolicy.promptCacheTtlMs(ADAPTIVE, Optional.empty(), null))

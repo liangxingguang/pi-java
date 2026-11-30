@@ -47,6 +47,7 @@ class CrossTurnContextTest {
             event -> { }));
     }
 
+    /** B302 回归：pi a00a5048d packages/agent/test/e2e.test.ts:227 multiTurnConversation 等价覆盖。 */
     @Test
     void secondRunSeesFirstTurnMessages() {
         var captured = new AtomicReference<List<Message>>();

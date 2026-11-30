@@ -119,6 +119,10 @@ class ResetContinueTest {
             .hasMessageContaining("assistant");
     }
 
+    /**
+     * B302 回归：pi a00a5048d packages/agent/test/e2e.test.ts:270,283,318,352
+     * Agent.continue() 等价覆盖。
+     */
     @Test
     void continueRunAfterUserEntryRuns() {
         var h = harness();

@@ -38,6 +38,7 @@ class AnthropicManagedEffortWireTest {
     }
 
     /** 夹具 1：managed 请求恒发 adaptive＋block_binding＋output_config.low，无 reasoning 也发。 */
+    /** B302 回归：pi a00a5048d packages/ai/test/anthropic-thinking-binding-e2e.test.ts:17 等价覆盖。 */
     @Test
     void managedModelAlwaysSendsAdaptiveBlockBindingAndLowEffort() throws Exception {
         var captured = capture(managedModel(), Optional.empty(), 0.5, Map.of());

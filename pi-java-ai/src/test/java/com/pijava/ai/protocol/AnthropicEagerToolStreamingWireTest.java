@@ -58,6 +58,10 @@ class AnthropicEagerToolStreamingWireTest {
     }
 
     /** 缺省（compat 未标）⇒ pi 的 {@code ?? true} ⇒ 每个工具都带 {@code eager_input_streaming: true}。 */
+    /**
+     * B302 回归：pi a00a5048d packages/ai/test/anthropic-eager-tool-input-e2e.test.ts:92
+     * eagerToolInput 等价覆盖。
+     */
     @Test
     void eagerInputStreamingDefaultsToTrue() throws Exception {
         var captured = capture(model(null), transcript());

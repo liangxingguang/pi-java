@@ -54,6 +54,7 @@ class AnthropicEffortMarkerWireTest {
     }
 
     /** 夹具 3：合格历史 assistant 前插 marker；队尾 active marker 无条件在最后；同 effort 也插。 */
+    /** B302 回归：pi a00a5048d packages/ai/test/anthropic-thinking-binding-e2e.test.ts:35 等价覆盖。 */
     @Test
     void insertsMarkersBeforeHistoryAndAppendsTheActiveMarker() throws Exception {
         var transcript = List.<Message>of(
