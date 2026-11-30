@@ -176,6 +176,7 @@ public final class GoogleGenerativeAiApi extends AbstractChatApi {
 
             boolean textStarted = false;
             boolean thinkingStarted = false;
+            int receivedChunkCount = 0;
             // A-14（R7）：只包初始请求获取；Google 异常无 headers，重试走指数退避。
             final var finalModelName = modelName;
             final var finalContents = contents;
@@ -186,6 +187,7 @@ public final class GoogleGenerativeAiApi extends AbstractChatApi {
                     ProviderRetry::ofGoogle, providerRetry);
             try (stream) {
                 for (var response : stream) {
+                    receivedChunkCount++;
                     builder.noteResponseIdFirstNonBlank(response.responseId().orElse(null));
                     // docs/17（pi :107）：原始响应块、归一化前。
                     if (streamEventHook != null) {
@@ -324,7 +326,9 @@ public final class GoogleGenerativeAiApi extends AbstractChatApi {
                 // 严格收尾（pi :268-269）：一个 finish reason 都没观测到 ⇒ **绝不**当成
                 // 正常结束。这是本车道此前最大的缺口 —— `null` 兜底成 "stop" 把
                 // 「什么都没看到」伪装成「正常收尾」。
-                throw new IllegalStateException("Google stream ended without a finish reason");
+                var chunkLabel = receivedChunkCount == 1 ? "chunk" : "chunks";
+                throw new IllegalStateException("Google stream ended without a finish reason"
+                    + " after receiving " + receivedChunkCount + " " + chunkLabel);
             }
             // pi 此处还比了 `"aborted"`（:271），那个值只由上面的 abort 检查写入 ⇒
             // 在 pi-java 结构上不可达，故只比 ERROR。

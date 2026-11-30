@@ -175,7 +175,7 @@ class GoogleGenerativeAiApiTest {
 
     /**
      * 整条流**没有** {@code finishReason} ⇒ error +
-     * {@code "Google stream ended without a finish reason"}。
+     * {@code "Google stream ended without a finish reason after receiving N chunk(s)"}。
      *
      * <p>⚠️ 修复前这一格**不是**「静默发 stop」而是更糟：{@code response} 级访问器对缺席
      * **造**了一个 {@code FINISH_REASON_UNSPECIFIED} ⇒ 车道把 {@code finish_reason_unspecified}
@@ -188,8 +188,17 @@ class GoogleGenerativeAiApiTest {
     void streamWithoutFinishReasonIsAnError() throws Exception {
         var events = collect(text("hi"));
 
-        assertThat(errorMessage(events)).isEqualTo("Google stream ended without a finish reason");
+        assertThat(errorMessage(events)).isEqualTo(
+            "Google stream ended without a finish reason after receiving 1 chunk");
         assertThat(dones(events)).isEmpty();
+    }
+
+    @Test
+    void missingFinishReasonCountsChunks() throws Exception {
+        var events = collect(text("a"), text("b"));
+
+        assertThat(errorMessage(events)).isEqualTo(
+            "Google stream ended without a finish reason after receiving 2 chunks");
     }
 
     /**

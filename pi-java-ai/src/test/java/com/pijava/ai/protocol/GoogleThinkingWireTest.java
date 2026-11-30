@@ -25,6 +25,7 @@ import com.pijava.ai.model.ModelCapability;
 import com.pijava.ai.model.ModelId;
 import com.pijava.ai.model.PricingInfo;
 import com.pijava.ai.stream.StreamEvent;
+import com.pijava.ai.thinking.ModelThinkingLevel;
 import com.pijava.ai.thinking.ThinkingLevel;
 import com.pijava.ai.thinking.ThinkingLevelMap;
 
@@ -76,6 +77,31 @@ class GoogleThinkingWireTest {
         assertThat(tc.path("thinkingLevel").asText()).isEqualTo("LOW");
         assertThat(tc.path("includeThoughts").asBoolean()).isTrue();
         assertThat(tc.has("thinkingBudget")).isFalse();
+    }
+
+    /** A5（fe8a6f5dc）：带任意前缀的 Gemini 4 ID 仍走离散 thinkingLevel。 */
+    @Test
+    void prefixedGemini4IdUsesThinkingLevel() throws Exception {
+        var body = capture("randomprefix-gemini-4-argon", Optional.of(new ThinkingLevel.Low()));
+
+        assertThat(thinking(body).path("thinkingLevel").asText()).isEqualTo("LOW");
+    }
+
+    /** A5（001ffff32）：关卡型 xhigh 逐字发 XHIGH。 */
+    @Test
+    void xhighSendsXhighThinkingLevel() throws Exception {
+        var body = capture("gemini-3-pro", Optional.of(new ThinkingLevel.XHigh()));
+
+        assertThat(thinking(body).path("thinkingLevel").asText()).isEqualTo("XHIGH");
+    }
+
+    /** A5：预算型 xhigh 用 high 预算（pi google-shared.ts:113-114）。 */
+    @Test
+    void xhighUsesTheHighBudgetForBudgetModels() throws Exception {
+        var body = capture("gemini-2.5-flash", Optional.of(new ThinkingLevel.XHigh()));
+
+        assertThat(thinking(body).path("thinkingBudget").asInt()).isEqualTo(24576);
+        assertThat(thinking(body).has("thinkingLevel")).isFalse();
     }
 
     /** 没有思考级别 ⇒ 关思考配置：非关卡型 ⇒ `{thinkingBudget: 0}`（**不带** includeThoughts）。 */
@@ -152,12 +178,18 @@ class GoogleThinkingWireTest {
         }
     }
 
+    /** xhigh 是 pi 的 opt-in 档：目录显式给映射后才不会被 clamp 到 high。 */
+    private static ThinkingLevelMap levelsWithXhigh() {
+        return ThinkingLevelMap.of(new java.util.LinkedHashMap<>(Map.of(
+            ModelThinkingLevel.of(new ThinkingLevel.XHigh()), Optional.of("xhigh"))));
+    }
+
     private static ModelInfo model(String modelName, boolean reasoningModel) {
         Set<ModelCapability> caps = reasoningModel
             ? Set.of(ModelCapability.TEXT, ModelCapability.THINKING, ModelCapability.STREAMING)
             : Set.of(ModelCapability.TEXT, ModelCapability.STREAMING);
         return new ModelInfo(ModelId.of("google", modelName), modelName, caps,
-            1_000_000, 65_536, false, PricingInfo.UNKNOWN, ThinkingLevelMap.empty(),
+            1_000_000, 65_536, false, PricingInfo.UNKNOWN, levelsWithXhigh(),
             Map.of(), Map.of(), ModelCompat.NONE);
     }
 }

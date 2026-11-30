@@ -35,12 +35,11 @@ final class GoogleThinking {
     private GoogleThinking() {}
 
     /**
-     * pi {@code google-shared.ts:37} 的 {@code ResolvedGoogleThinkingLevel}
-     * （{@code Exclude<ThinkingLevel, "xhigh"|"max">}）—— Java 上用 4 值闭集表达，
-     * 把「不可能出现 xhigh/max」变成**类型保证**。
+     * pi {@code google-shared.ts:52-69} 的 {@code ResolvedGoogleThinkingLevel}：
+     * A5（001ffff32）起含 {@code xhigh}；{@code max} 仍不进 Google 线。
      */
     enum Level {
-        MINIMAL, LOW, MEDIUM, HIGH;
+        MINIMAL, LOW, MEDIUM, HIGH, XHIGH;
 
         /** pi {@code google-shared.ts:85-89} {@code toGoogleThinkingLevel}（字面量同名）。 */
         String apiName() {
@@ -51,6 +50,9 @@ final class GoogleThinking {
     /** pi {@code :78} —— {@code /gemini-3(?:\.\d+)?-(?:pro|flash)/}。 */
     private static final Pattern GEMINI3_PRO_FLASH =
         Pattern.compile("gemini-3(?:\\.\\d+)?-(?:pro|flash)");
+
+    /** pi {@code :229} —— 非锚定的 {@code /gemini(?:-live)?-(\d+)/}（允许宿主给 ID 加前缀）。 */
+    private static final Pattern GEMINI_MAJOR = Pattern.compile("gemini(?:-live)?-(\\d+)");
 
     /** pi {@code :82} —— {@code /gemma-?4/}（两种拼法）。 */
     private static final Pattern GEMMA4 = Pattern.compile("gemma-?4");
@@ -63,9 +65,16 @@ final class GoogleThinking {
     static boolean usesThinkingLevel(ModelInfo model) {
         var id = model.id().modelName().toLowerCase(Locale.ROOT);
         return GEMINI3_PRO_FLASH.matcher(id).find()
+            || geminiMajorVersion(id) >= 4
             || id.equals("gemini-flash-latest")
             || id.equals("gemini-flash-lite-latest")
             || GEMMA4.matcher(id).find();
+    }
+
+    /** pi {@code google-shared.ts:227-232}：缺席给 0，故 `>= 4` 判据天然不成立。 */
+    private static int geminiMajorVersion(String id) {
+        var matcher = GEMINI_MAJOR.matcher(id);
+        return matcher.find() ? Integer.parseInt(matcher.group(1)) : 0;
     }
 
     /**
@@ -81,6 +90,7 @@ final class GoogleThinking {
             case "low" -> Level.LOW;
             case "medium" -> Level.MEDIUM;
             case "high" -> Level.HIGH;
+            case "xhigh" -> Level.XHIGH;
             default -> throw new IllegalStateException(
                 "Unsupported Google thinking level mapping for " + model.id().provider()
                     + "/" + model.id().modelName() + ": " + level.label()
@@ -130,6 +140,7 @@ final class GoogleThinking {
                 case LOW -> custom.low();
                 case MEDIUM -> custom.medium();
                 case HIGH -> custom.high();
+                case XHIGH -> custom.high();
             };
             if (customValue.isPresent()) {
                 return customValue.getAsInt();
@@ -142,6 +153,7 @@ final class GoogleThinking {
                 case LOW -> 2048;
                 case MEDIUM -> 8192;
                 case HIGH -> 32768;
+                case XHIGH -> 32768;
             };
         }
         if (id.contains("2.5-flash-lite")) {
@@ -150,6 +162,7 @@ final class GoogleThinking {
                 case LOW -> 2048;
                 case MEDIUM -> 8192;
                 case HIGH -> 24576;
+                case XHIGH -> 24576;
             };
         }
         if (id.contains("2.5-flash")) {
@@ -158,6 +171,7 @@ final class GoogleThinking {
                 case LOW -> 2048;
                 case MEDIUM -> 8192;
                 case HIGH -> 24576;
+                case XHIGH -> 24576;
             };
         }
         return -1;
