@@ -76,6 +76,32 @@ class ProviderRetryTest {
     }
 
     @Test
+    void reportsFailedAttemptsIncludingTheLastOne() {
+        var calls = new AtomicInteger();
+        var seen = new ArrayList<Integer>();
+        Supplier<String> request = () -> {
+            if (calls.getAndIncrement() < 2) {
+                throw new FakeSdkException(failure(429, Map.of("Retry-After-Ms", "1")));
+            }
+            return "ok";
+        };
+
+        String result = ProviderRetry.retryWithFailedResponse(
+                request, ADAPT, new Options(2, 60_000L),
+                response -> seen.add(response.status()));
+
+        assertThat(result).isEqualTo("ok");
+        assertThat(seen).containsExactly(429, 429);
+
+        var terminal = new ArrayList<Integer>();
+        assertThatThrownBy(() -> ProviderRetry.retryWithFailedResponse(
+                () -> { throw new FakeSdkException(failure(400, Map.of())); },
+                ADAPT, new Options(1, 60_000L), response -> terminal.add(response.status())))
+                .isInstanceOf(FakeSdkException.class);
+        assertThat(terminal).containsExactly(400);
+    }
+
+    @Test
     void doesNotRetryErrorsMarkedNonRetryable() {
         var error = new FakeSdkException(failure(429, Map.of("x-should-retry", "false")));
         var calls = new AtomicInteger();

@@ -1,5 +1,6 @@
 package com.pijava.ai.protocol;
 
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -51,6 +52,7 @@ final class AnthropicRequestSender {
      * @param sentThread     本轮准备发出的线程三态；{@code null} ≙ 本轮没发 thread
      * @param threadSessionId 线程会话号（置 {@code off} 用；{@code null} 时不会走到那支）
      * @param builder        诊断汇聚点（{@code AssistantMessage.diagnostics}）
+     * @param onFailedAttempt 失败响应上报（pi {@code onErrorResponse}）；null ≙ 无钩子
      */
     static Sent sendWithThreadFallback(AnthropicClient client, ProviderRetry.Options retry,
                                        Supplier<MessageCreateParams> first,
@@ -59,9 +61,10 @@ final class AnthropicRequestSender {
                                        Supplier<MessageCreateParams> withoutThread,
                                        AnthropicThreadWire.ThreadRequest sentThread,
                                        String threadSessionId,
-                                       StreamPartialBuilder builder) {
+                                       StreamPartialBuilder builder,
+                                       Consumer<ProviderRetry.FailedResponse> onFailedAttempt) {
         try {
-            return new Sent(send(client, retry, first.get()), true);
+            return new Sent(send(client, retry, first.get(), onFailedAttempt), true);
         } catch (AnthropicServiceException error) {
             if (sentThread == null || Thread.currentThread().isInterrupted()) {
                 throw error;
@@ -74,9 +77,9 @@ final class AnthropicRequestSender {
             builder.appendDiagnostic(AnthropicThreadFallback.diagnostic(decision, error));
             if (decision.kind() == AnthropicThreadFallback.Kind.NEW_THREAD) {
                 return new Sent(send(client, retry,
-                    rebuilt.apply(AnthropicThreadWire.ThreadRequest.create())), true);
+                    rebuilt.apply(AnthropicThreadWire.ThreadRequest.create()), onFailedAttempt), true);
             }
-            var response = send(client, retry, withoutThread.get());
+            var response = send(client, retry, withoutThread.get(), onFailedAttempt);
             // pi :440-442 —— 端点不认 threads：整会话不再发 thread；只有本次成功才置 off。
             AnthropicThreadState.off(threadSessionId);
             return new Sent(response, false);
@@ -101,9 +104,10 @@ final class AnthropicRequestSender {
 
     /** 一次 HTTP 发送（含 {@code ProviderRetry}）。 */
     static HttpResponseFor<StreamResponse<RawMessageStreamEvent>> send(
-            AnthropicClient client, ProviderRetry.Options retry, MessageCreateParams params) {
-        return ProviderRetry.retry(
+            AnthropicClient client, ProviderRetry.Options retry, MessageCreateParams params,
+            Consumer<ProviderRetry.FailedResponse> onFailedAttempt) {
+        return ProviderRetry.retryWithFailedResponse(
             () -> client.withRawResponse().messages().createStreaming(params),
-            ProviderRetry::ofAnthropic, retry);
+            ProviderRetry::ofAnthropic, retry, onFailedAttempt);
     }
 }

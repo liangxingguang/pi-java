@@ -1,8 +1,10 @@
 package com.pijava.ai.api;
 
 import java.util.Map;
+import java.util.function.Consumer;
 
 import com.pijava.ai.catalog.ModelInfo;
+import com.pijava.ai.http.ProviderRetry;
 
 /**
  * pi {@code StreamOptions} 请求面四钩（{@code ai/src/types.ts:178-223}）的
@@ -52,9 +54,10 @@ public final class ProviderHooks {
     /**
      * pi {@code onResponse}：响应到达、流消费前 firing（观察型，返回值忽略）。
      *
-     * <p>SDK 车道只在<b>成功获取</b>后发（重试耗尽在重试器内抛 ⇒ 不发，pi 同形）；
-     * 自备 HTTP 车道收到<b>终态</b>响应即发（含错误状态，pi fetch 车道同形）。
-     * google 车道不发（pi 的 google-generative-ai.ts/google-vertex.ts 全文件零命中）。</p>
+     * <p>SDK 车道在成功获取后发一次，并在<b>每次带 status 的失败尝试</b>到达重试器时
+     * 再发一次（含末次失败，pi {@code onErrorResponse} 8a57d42a5）；自备 HTTP 车道
+     * 在重试分支与终态响应各发一次。google 车道不发（pi 的
+     * google-generative-ai.ts/google-vertex.ts 全文件零命中）。</p>
      *
      * @param headers 摊平后的响应头（同名多值逗号连接，名按 SDK/JDK 原样——
      *                pi fetch {@code Headers.entries()} 是小写，窄差 D35）
@@ -83,6 +86,13 @@ public final class ProviderHooks {
     /** 读取 {@link #ON_RESPONSE} 钩。 */
     public static ResponseHook responseHookOf(ApiOptions options) {
         return hookOf(options, ON_RESPONSE, ResponseHook.class);
+    }
+
+    /** 把 SDK 车道的失败响应投影成 {@link ResponseHook} 调用；钩子缺席 ⇒ null。 */
+    public static Consumer<ProviderRetry.FailedResponse> failedResponseReporter(
+            ResponseHook hook, ModelInfo model) {
+        return hook == null ? null
+            : response -> hook.onResponse(response.status(), response.headers(), model);
     }
 
     /** 读取 {@link #ON_PROVIDER_STREAM_EVENT} 钩。 */

@@ -153,9 +153,10 @@ public final class OpenAIResponsesApi extends AbstractChatApi {
         final var finalParams = params; // 替换臂后 lambda 捕获需要 effectively final
         ResponsesStreamProcessor.process(
             () -> {
-                var rawResponse = ProviderRetry.retry(
+                var rawResponse = ProviderRetry.retryWithFailedResponse(
                     () -> client.withRawResponse().responses().createStreaming(finalParams),
-                    ProviderRetry::ofOpenAi, providerRetry);
+                    ProviderRetry::ofOpenAi, providerRetry,
+                    ProviderHooks.failedResponseReporter(responseHook, request.model()));
                 if (responseHook != null) {
                     responseHook.onResponse(rawResponse.statusCode(),
                         ProviderHooks.flattenHeaders(rawResponse.headers().names(),

@@ -307,7 +307,8 @@ public final class AnthropicMessagesApi extends AbstractChatApi {
                                 oauth, strictOff, thread, true).params(), request.model()),
                         () -> AnthropicRequestSender.withPayloadHook(payloadHook, probe.params(),
                             request.model()),
-                        threadsOn ? sentThread : null, threadSessionId, builder);
+                        threadsOn ? sentThread : null, threadSessionId, builder,
+                        ProviderHooks.failedResponseReporter(responseHook, request.model()));
                     rawResponse = sent.response();
                     if (!sent.threaded()) {
                         // 去 thread 的那次成功：本轮没有线程可记（pi :445 的 `if (thread)`）。
@@ -328,7 +329,7 @@ public final class AnthropicMessagesApi extends AbstractChatApi {
             }
             publisher.submit(builder.emitStart());
             // docs/17（pi :652-657）：withRawResponse 拿到 status/headers（pi .asResponse()
-            // 对位）；成功获取后、流消费前 fire onResponse——重试耗尽在 retry 内抛 ⇒ 不发。
+            // 对位）；成功获取后、流消费前 fire onResponse——失败尝试由 retry 内的 reporter 上报。
             if (responseHook != null) {
                 responseHook.onResponse(rawResponse.statusCode(),
                     ProviderHooks.flattenHeaders(rawResponse.headers().names(),

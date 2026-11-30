@@ -86,6 +86,11 @@ class OpenAiProviderHooksWireTest {
             new java.util.LinkedHashMap<>(hooks));
     }
 
+    private static ApiOptions optionsWithRetries(String baseUrl, Map<String, Object> hooks) {
+        return new ApiOptions(baseUrl, "test-key", Duration.ofSeconds(5), 1,
+            new java.util.LinkedHashMap<>(hooks));
+    }
+
     private static List<StreamEvent> runStream(AbstractChatApi api, StreamRequest request) {
         var events = new ArrayList<StreamEvent>();
         try (var iter = api.streamBlocking(request, ApiOptions.defaults())) {
@@ -124,6 +129,27 @@ class OpenAiProviderHooksWireTest {
                 data -> assertThat(data).isInstanceOf(ChatCompletionChunk.class));
             assertThat(events).anyMatch(
                 e -> e instanceof StreamEvent.StreamDone d && d.reason() == StopReason.STOP);
+        }
+    }
+
+    @Test
+    void completionsResponseHookSeesFailedAttemptThenSuccess() throws Exception {
+        try (var server = new RecordingHttpServer()) {
+            server.enqueue(new RecordingHttpServer.Response(429,
+                    Map.of("Content-Type", "application/json", "retry-after-ms", "1"),
+                    "{\"error\":{\"message\":\"throttled\",\"type\":\"error\"}}"
+                        .getBytes(StandardCharsets.UTF_8)));
+            server.enqueue(new RecordingHttpServer.Response(
+                    200, Map.of("Content-Type", "text/event-stream"), COMPLETIONS_SSE));
+            var statuses = new ArrayList<Integer>();
+            ProviderHooks.ResponseHook responseHook = (status, headers, model) ->
+                statuses.add(status);
+
+            runStream(new OpenAICompletionsApi(optionsWithRetries(server.baseUrl(),
+                    Map.of(ProviderHooks.ON_RESPONSE, responseHook))),
+                request("openai", "gpt-4o"));
+
+            assertThat(statuses).containsExactly(429, 200);
         }
     }
 

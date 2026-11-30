@@ -5,6 +5,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
@@ -58,6 +59,9 @@ public final class ProviderRetry {
             Integer status,
             Map<String, List<String>> headers,
             Throwable cause) {}
+
+    /** pi {@code onErrorResponse} 的形状：每次带 status 的失败尝试各上报一次。 */
+    public record FailedResponse(int status, Map<String, String> headers) {}
 
     /** 服务器要求的重试延迟超过 cap（pi 抛普通 Error，此处给专属类型便于上层识别）。 */
     public static final class RetryDelayTooLongException extends RuntimeException {
@@ -158,7 +162,7 @@ public final class ProviderRetry {
             Supplier<T> request,
             Function<? super Throwable, ? extends ProviderFailure> adapt,
             Options options) {
-        return retry(request, adapt, options, Thread::sleep);
+        return retry(request, adapt, options, Thread::sleep, null);
     }
 
     /**
@@ -170,6 +174,28 @@ public final class ProviderRetry {
             Function<? super Throwable, ? extends ProviderFailure> adapt,
             Options options,
             Sleeper sleeper) {
+        return retry(request, adapt, options, sleeper, null);
+    }
+
+    /**
+     * 带失败响应上报的入口（pi {@code onErrorResponse} → {@code onResponse}）。
+     * 单独命名以避开与 {@link Sleeper} 四参重载的 lambda 歧义。
+     * 上报发生在重试判定与 {@code retriesRemaining} 检查之前，故末次失败也可见。
+     */
+    public static <T> T retryWithFailedResponse(
+            Supplier<T> request,
+            Function<? super Throwable, ? extends ProviderFailure> adapt,
+            Options options,
+            Consumer<FailedResponse> onFailedAttempt) {
+        return retry(request, adapt, options, Thread::sleep, onFailedAttempt);
+    }
+
+    static <T> T retry(
+            Supplier<T> request,
+            Function<? super Throwable, ? extends ProviderFailure> adapt,
+            Options options,
+            Sleeper sleeper,
+            Consumer<FailedResponse> onFailedAttempt) {
         int maxRetries = options.maxRetries() == null ? 0 : options.maxRetries();
         int retriesRemaining = maxRetries;
 
@@ -177,11 +203,14 @@ public final class ProviderRetry {
             try {
                 return request.get();
             } catch (RuntimeException error) {
-                if (retriesRemaining <= 0) {
-                    throw error;
-                }
                 ProviderFailure failure = adapt.apply(error);
-                if (failure == null || !isRetryable(failure)) {
+                if (failure != null && failure.status() != null && onFailedAttempt != null) {
+                    var headers = failure.headers() == null
+                            ? Map.<String, String>of()
+                            : com.pijava.ai.api.ProviderHooks.flattenHeaders(failure.headers());
+                    onFailedAttempt.accept(new FailedResponse(failure.status(), headers));
+                }
+                if (retriesRemaining <= 0 || failure == null || !isRetryable(failure)) {
                     throw error;
                 }
 

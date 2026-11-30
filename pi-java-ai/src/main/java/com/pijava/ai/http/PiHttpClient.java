@@ -176,6 +176,10 @@ public final class PiHttpClient implements AutoCloseable {
                 if (signal != null && signal.isAborted()) {
                     throw new PiHttpException(0, "Request aborted");
                 }
+                // B304 #73：失败尝试也进 onResponse（pi 8a57d42a5）；终态响应仍在下方再发一次。
+                if (observer != null) {
+                    observer.onResponse(status, response.headers());
+                }
                 long delayMs = retryPolicy.delayMs(status, attempt, response, providerMessage);
                 LOG.warn("[ai] HTTP {} for {}, retry {}/{} in {}ms (Retry-After: {})",
                     status, request.uri(), attempt + 1, retryPolicy.maxRetries(), delayMs,

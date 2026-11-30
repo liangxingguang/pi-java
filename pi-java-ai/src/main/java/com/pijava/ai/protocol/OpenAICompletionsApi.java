@@ -219,12 +219,12 @@ public class OpenAICompletionsApi extends AbstractChatApi {
             }
             publisher.submit(builder.emitStart());
 
-            // A-14（R7）：只包初始请求获取；每次重试是全新 SDK 请求，X-Stainless-Retry-Count 恒 0。
-            // docs/17（pi :383）：withRawResponse 拿 status/headers，成功获取后、流消费前发。
+            // A-14：每次重试全新 SDK 请求；失败由 retry 上报，成功后在此发 onResponse。
             final var finalParams = params; // 替换臂后 lambda 捕获需要 effectively final
-            var rawResponse = ProviderRetry.retry(
+            var rawResponse = ProviderRetry.retryWithFailedResponse(
                     () -> client.withRawResponse().chat().completions().createStreaming(finalParams),
-                    ProviderRetry::ofOpenAi, providerRetry);
+                    ProviderRetry::ofOpenAi, providerRetry,
+                    ProviderHooks.failedResponseReporter(responseHook, request.model()));
             if (responseHook != null) {
                 responseHook.onResponse(rawResponse.statusCode(),
                     ProviderHooks.flattenHeaders(rawResponse.headers().names(),

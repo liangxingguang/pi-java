@@ -146,17 +146,16 @@ class AnthropicProviderHooksWireTest {
     }
 
     @Test
-    void responseHookIsSilentWhenAcquisitionFails() throws Exception {
+    void responseHookSeesStatusWhenAcquisitionFails() throws Exception {
         try (var server = new RecordingHttpServer()) {
-            // 默认桩恒 400、零重试 ⇒ 获取在 ProviderRetry 内抛（pi SDK 车道同形：
-            // retryProviderRequest 内抛 ⇒ 到不了 onResponse）。
+            // 默认桩恒 400、零重试：失败响应仍在重试器内到达 onResponse（pi 8a57d42a5）。
             var seen = new ArrayList<Integer>();
             ProviderHooks.ResponseHook hook = (status, headers, model) -> seen.add(status);
 
             var events = runStream(options(server.baseUrl(),
                 Map.of(ProviderHooks.ON_RESPONSE, hook)));
 
-            assertThat(seen).isEmpty();
+            assertThat(seen).containsExactly(400);
             assertThat(events).anyMatch(e -> e instanceof StreamEvent.StreamError);
         }
     }
