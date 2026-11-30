@@ -175,6 +175,49 @@ public final class ArgsParser {
     @Unmatched
     List<String> unmatched = new ArrayList<>();
 
+    /** --agent-dir 的早期抽取结果（pi {@code agent-dir-arg.ts:10-44}，B305）。 */
+    public record AgentDir(List<String> remaining, String path, String error) {}
+
+    /**
+     * 在识别子命令/解析参数之前抽取 {@code --agent-dir}（pi main.ts:610-615）：
+     * 任意位置、{@code --} 之后停止、重复时最后一个胜、缺值报错；值写入
+     * {@link FileSettingsStorage#AGENT_DIR_PROPERTY}，语义等价「flag 覆盖环境变量」。
+     */
+    public static AgentDir resolveAgentDir(String[] args) {
+        var rest = new ArrayList<String>();
+        String value = null;
+        for (int i = 0; i < args.length; i++) {
+            if ("--".equals(args[i])) {
+                rest.add("--");
+                rest.addAll(List.of(args).subList(i + 1, args.length));
+                break;
+            }
+            if (!"--agent-dir".equals(args[i])) {
+                rest.add(args[i]);
+                continue;
+            }
+            if (i + 1 >= args.length) {
+                return new AgentDir(List.copyOf(rest), null,
+                    "--agent-dir requires a directory");
+            }
+            value = args[++i];
+        }
+        if (value != null) {
+            System.setProperty(
+                com.pijava.coding.agent.core.FileSettingsStorage.AGENT_DIR_PROPERTY,
+                expandAgentDir(value));
+        }
+        return new AgentDir(List.copyOf(rest), value, null);
+    }
+
+    private static String expandAgentDir(String value) {
+        var home = System.getProperty("user.home");
+        var expanded = value.equals("~") ? home
+            : value.startsWith("~/") || value.startsWith("~\\")
+                ? home + value.substring(1) : value;
+        return java.nio.file.Path.of(expanded).toAbsolutePath().normalize().toString();
+    }
+
     /** Parse CLI arguments into an {@link Args} record. */
     public static Args parse(String[] args) {
         var diagnostics = new ArrayList<Args.ArgDiagnostic>();

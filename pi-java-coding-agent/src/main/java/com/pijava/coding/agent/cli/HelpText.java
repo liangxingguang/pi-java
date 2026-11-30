@@ -79,6 +79,7 @@ public final class HelpText {
               --session-id <id>              Use the current directory's existing session with the ID, creating it otherwise
               --fork <path|id>               Fork a session by file path or full/partial ID into the current directory
               --session-dir <dir>            Directory for session storage and lookup
+              --agent-dir <dir>              Config directory for settings, auth, and resources (overrides PI_JAVA_CODING_AGENT_DIR)
               --no-session                   Don't save session (ephemeral)
               --name, -n <name>              Set session display name
               --models <patterns>            Comma-separated model patterns for Ctrl+P cycling
@@ -115,7 +116,7 @@ public final class HelpText {
               --version, -v                  Show version
 
             Environment Variables:
-              PI_JAVA_CODING_AGENT_DIR         - Config directory (default: ~/.pi-java/agent)
+              PI_JAVA_CODING_AGENT_DIR         - Config directory (default: ~/.pi-java/agent; overridden by --agent-dir)
               PI_OFFLINE                       - Disable startup network operations when set to 1/true/yes
             """ + SELF_UPDATE_ENV_LINE + """
               PI_TELEMETRY                     - Override install telemetry when set to 1/true/yes or 0/false/no

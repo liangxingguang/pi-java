@@ -34,6 +34,15 @@ public final class Main {
 
     /** Run the CLI and return the process exit code (testable). */
     public static int run(String[] args) {
+        // B305（pi agent-dir-arg.ts:10-44 / main.ts:610-615）：--agent-dir 必须先于
+        // 子命令识别落地——它改的是全局 agent 配置根（settings/auth/resources）。
+        var agentDir = ArgsParser.resolveAgentDir(args);
+        if (agentDir.error() != null) {
+            System.err.println(agentDir.error());
+            return 1;
+        }
+        args = agentDir.remaining().toArray(String[]::new);
+
         var subcommand = SubcommandHandler.matches(args);
         if (subcommand != null) {
             return SubcommandHandler.dispatch(subcommand, args);

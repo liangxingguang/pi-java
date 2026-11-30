@@ -69,6 +69,16 @@ public final class FileSettingsStorage implements SettingsStorage {
         return Path.of(System.getProperty("user.home"), ".pi-java", "agent");
     }
 
+    /**
+     * pi {@code usesDefaultAgentDir}（config.ts:648-652）：{@code --agent-dir} 或
+     * {@code PI_JAVA_CODING_AGENT_DIR} 是否把 agent 根移离默认目录（B305）。
+     */
+    public static boolean usesDefaultAgentDir() {
+        return defaultAgentDir().toAbsolutePath().normalize().equals(
+            Path.of(System.getProperty("user.home"), ".pi-java", "agent")
+                .toAbsolutePath().normalize());
+    }
+
     /** The global settings file path (for diagnostics). */
     public Path globalPath() {
         return globalPath;
