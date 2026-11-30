@@ -82,6 +82,8 @@ public final class RetryableError {
             "admission ceiling",
             "rate.?limit",
             "too many requests",
+            // retry.ts:50（0888fd79a）：OpenAI 429 slow_down / Qwen 节流文案。
+            "rate increased too quickly",
             // Status codes must not be part of a longer word or number, e.g. a request id or byte count (#11057).
             // 520, 524 and 525 are Cloudflare's: an unknown error, a timeout, and a failed TLS handshake.
             "(?<![a-z0-9])(?:429|500|502|503|504|520|524|525)(?![a-z0-9])", // retry.ts:46-47
@@ -154,6 +156,8 @@ public final class RetryableError {
             // An OpenAI-compatible stream that ended with `finish_reason: "error"`, which
             // OpenRouter sends when its provider fails mid-stream (#12227).
             "provider finish_reason: error",
+            // retry.ts:131（4f3d2be9a）：Mistral 的 finish_reason:"error" 文案。
+            "provider stopped with: error",
             // OpenRouter: "Provider returned an empty response", and its wrapper for a provider
             // that gave up (#12227).
             "returned an empty response",

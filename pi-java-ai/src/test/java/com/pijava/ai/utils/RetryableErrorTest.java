@@ -41,6 +41,8 @@ class RetryableErrorTest {
         "model is at capacity",
         "Rate limit reached for gpt-5",
         "Too many requests",
+        // pi retry.ts:50（0888fd79a）：OpenAI 429 slow_down / Qwen 节流文案。
+        "Rate increased too quickly",
         "429 status code",
         "500 Internal Server Error",
         "502 Bad Gateway",
@@ -105,6 +107,8 @@ class RetryableErrorTest {
         "http2 request did not get a response",
         // v1.6.0: OpenRouter/gateway mid-stream failures.
         "provider finish_reason: error",
+        // pi retry.ts:131（4f3d2be9a）：Mistral 的 finish_reason:"error"。
+        "Provider stopped with: error",
         "Provider returned an empty response",
         "The model stopped before completing the response.",
         "Claude Code's stream from Anthropic was cut short after the reply had begun",
