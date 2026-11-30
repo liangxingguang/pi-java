@@ -18,7 +18,7 @@
 
 - pi 锚点：设计时 `56cae7823`（实施按锚点 `a00a5048d` 复核，见 `docs/map/ANCHOR.md`）
 - 台账：`docs/04` B161、B177、B288 均已闭环；R5 已修订为「能力版已落地、仍不进分母」
-- 上游裁决：`docs/01` §R5、`docs/04` §5.1（原 `docs/08` 已清理，现行裁决以 `docs/04` 为准）
+- 上游裁决：`docs/01` §R5、`docs/04` §2（原 `docs/08` 已清理，现行裁决以 `docs/04` 为准）
 - 相关既有实现：`NestedToolCallRunner`、`ToolExposure.CODEMODE`、`ToolReach`、`tool_search`、`GrammarSampling`
 
 ## 0. 取证口径
@@ -78,7 +78,7 @@
 > - R5 保留对其他面（durable/chord/pico3/micro）的排除；仅 codemode 一项重开。
 >
 > 【风险/代价】
-> - [内部] 读者可能误以为 R5 整体解除：`docs/04` §5.1 必须加一行「codemode 已重开为能力版」。
+> - [内部] 读者可能误以为 R5 整体解除：`docs/04` §2 必须加一行「codemode 已重开为能力版」。
 > - [模型可见] 若未来把 codemode 纳入计分，GraalJS 与 QuickJS 的栈帧差异会先成为窄差；见 §2.2。
 > - 不影响现有 92.7% 的 coding-agent 账面，因为它本就不在分母。
 
@@ -561,7 +561,7 @@ Codemode 侧逐字实现 `prepareCodemodeLoadout`（`tool.ts:343-379`）：
 
 ## 7. 裁剪与窄差
 
-> **编号失效提示**：原稿预占的 D264–D272 已被 L7 正式占用（见 `docs/04` §6）；下表窄差编号仅为本稿内部草案，获批采纳时必须从当前最大号之后重新分配，不得直接照搬。
+> **编号失效提示**：原稿预占的 D264–D272 已被 L7 正式占用（见各层 `docs/map/` 的 D 节）；下表窄差编号仅为本稿内部草案，获批采纳时必须从当前最大号之后重新分配，不得直接照搬。
 
 拟新增（原稿草案，编号待重新分配）：
 

@@ -5,22 +5,23 @@
 ## 当前状态
 
 ```text
-CURRENT_PI_PIN=a00a5048dfae964fe89dce593215d0c3d275017c
-CURRENT_PI_DATE=2026-11-20
-REFERENCE_PI_PIN=56cae782341c339d3bb820081f0f9425d8c5b1ec
-REFERENCE_PI_DATE=2026-10-31
+CURRENT_PI_PIN=31f506b8b5748960c0974a505218a1f1845a57c2
+CURRENT_PI_DATE=2026-11-30
+REFERENCE_PI_PIN=a00a5048dfae964fe89dce593215d0c3d275017c
+REFERENCE_PI_DATE=2026-11-20
 ```
 
-- 当前锚点 `a00a5048d` 为 2026-11-20 main HEAD（v1.6.0 后 12 个提交），2026-11-24 P12 收口后切换；换锚过程历史在 git，当前未对齐项见 [`docs/09`](../09-pi-latest-reanchor-plan.md)。
-- 七层（L0–L7）与 L8 已按该锚点复核：发布读数 **1,381.5/1,384＝99.8%**、L8 按件 **88/88**（`docs/05` §1；B293 落地后 L6 判 49/49；L5 settings 四条于 2026-11-26 清理；L7 同日复核 C16／T2／W16 与修复批次 K5／S32／R12／R13／R28 转对齐并逐行复算；K19 滚轮归一化与 S28 高亮导出于 2026-11-28 收口；T6 语法高亮、R7 Mermaid 渲染、B297 K12 挂起、B298 S2 图像协议与 B299 R30 行缓存于 2026-11-29 收口；B301 后 R22/R27 按 pi 自身品牌面出分母）。
-- 旧锚点 `56cae7823` 转为参照（`REFERENCE_PI_PIN`），其证据仍保留在个别行内作对照；凡冲突时以 `CURRENT_PI_PIN` 为准。
-- 全仓 `mvn clean verify -Dfrontend.skip=true` 于 2026-11-24、2026-11-29 B296 回填后通过；B301 回填后先遇 dist 离线 failsafe 缓存阻塞，随后在线首跑暴露 Windows GBK stderr 严格 UTF-8 解码失败；固定子进程流编码后，2026-11-29 在线全仓 verify **14/14 模块 SUCCESS**（含 4 个 dist 进程级 IT；B301 定向 29 测试与干净 reactor 全绿）。
+- 当前锚点 `31f506b8b` 为 2026-11-30 main HEAD，2026-11-30 P13 收口后切换；换锚过程历史在 git，当前未对齐项见 [`docs/09`](../09-pi-latest-reanchor-plan.md)。
+- 七层（L0–L7）与 L8 已按该锚点复核：发布读数 **1,376.0/1,397＝98.5%**、L8 按件 **88/88**（`docs/05` §1）。缺口集中在 AI 96.3%、TUI 97.8%、coding-agent 98.6%；MCP 100%（B303 收口），逐项见 `docs/04` §1.4–§1.7。
+- 旧锚点 `a00a5048d` 转为参照（`REFERENCE_PI_PIN`），其读数 **1,381.5/1,384＝99.8%** 仅作切锚前对照；其证据仍保留在个别行内，凡冲突时以 `CURRENT_PI_PIN` 为准。
+- 更早的 `56cae7823`、`ea448f454`、`edc8749d` 均为历史对照，不参与当前打分。
+- 全仓 `mvn clean verify -Dfrontend.skip=true` 于 2026-11-30 D3 切锚、B303 收口后复跑通过（JDK 25，**14/14 模块 SUCCESS**，含 4 个 dist 进程级 IT，Checkstyle 0 违规、SpotBugs 0 项）。
 
 ## 其他文档里的 SHA 怎么读
 
-- **`CURRENT_PI_PIN=a00a5048d`**：现行判定锚点。文档正文/判定表出现它 ⇒ 当前有效证据。
-- **`REFERENCE_PI_PIN=56cae7823`**：上一锚点，只作换锚对照与历史证据；出现它的读数若未注明「旧锚点」，按历史值理解。
-- **`ea448f454`、`edc8749d`**：更早基线与历史对照；凡与 `CURRENT_PI_PIN` 冲突，以当前锚点为准，不参与当前打分。
+- **`CURRENT_PI_PIN=31f506b8b`**：现行判定锚点。文档正文/判定表出现它 ⇒ 当前有效证据。
+- **`REFERENCE_PI_PIN=a00a5048d`**：上一锚点，只作换锚对照与历史证据；出现它的读数若未注明「旧锚点」，按历史值理解。
+- **`56cae7823`、`ea448f454`、`edc8749d`**：更早基线与历史对照；凡与 `CURRENT_PI_PIN` 冲突，以当前锚点为准，不参与当前打分。
 - **其他 8–10 位 SHA**（如 map/06 的 `9966a1f5`、map/07 的 `30abb76c`）：当层盘点时的 **pi-java HEAD**，不是 pi 锚点，只用于定位 java 侧证据。
 - 代码注释/正文里的 `docs/NN` 是历史批次编号（设计稿大多已删），只是溯源标记，不是有效链接；现行结论以 `docs/04`＋`docs/05`＋`docs/map/` 为准。
 
@@ -29,13 +30,13 @@ REFERENCE_PI_DATE=2026-10-31
 pi 侧只读固定提交，不依赖可能移动的工作树：
 
 ```bash
-git -C D:/workplaceForai/pi show a00a5048d:<path>
+git -C D:/workplaceForai/pi show 31f506b8b:<path>
 ```
 
 新旧行为比较：
 
 ```bash
-git -C D:/workplaceForai/pi diff 56cae7823..a00a5048d -- <path>
+git -C D:/workplaceForai/pi diff a00a5048d..31f506b8b -- <path>
 ```
 
 规则：
@@ -62,13 +63,17 @@ bash docs/map/check-drift.sh
 
 - **R1**：pi 已删除的面，pi-java 也评估删除。
 - **R2**：只覆盖已批准的主流 Provider。
-- **R5**：codemode、durable、chord、env、pico3、micro、apps/p2、apps/p2-mac、apps/p3 不对齐、不进分母。
+- **R5**：codemode、durable、chord、env、pico3、micro、apps/p2、apps/p2-mac、apps/p3、apps/p4 不对齐、不进分母。
+- **P13-A1**：`apps/p4` 并入 R5（由 `apps/p3` 逐字复制，`packages/` 无消费者）。
+- **P13-A2**：安装遥测按 R1 删除面处理（`/api/report-install`、`enableInstallTelemetry`、`PI_TELEMETRY` 已删除），归因恒发。
+- **P13-A3**：R2 的 26 个内置 Provider 范围不变；新增模型种类不扩 provider 面。
+- **P13-A4**：MCP `2026-07-28` 修订、`--agent-dir`、OSC 7577、settings `notices.*` 入分母；`pi-decision`、`pi-image` 及图像计价字段出分母。
 - codemode 沙箱出分母，但 `tool_search` 消费的 `resolveSchemaRef`（本地 `$ref` 跟随）属于共享主流行为，在册。
 - R5 按消费链判断，不排除 tool_search、MCP、OAuth 等共享主流行为。
 
 ## 完成条件（换锚维护规则）
 
-切锚已于 2026-11-24 完成。后续任何换锚只有同时满足以下条件，才允许更新 `CURRENT_PI_PIN` 并发布新读数：
+切锚已于 2026-11-30（P13，`31f506b8b`）完成。后续任何换锚只有同时满足以下条件，才允许更新 `CURRENT_PI_PIN` 并发布新读数：
 
 1. 七份地图全部以新目标锚点逐行重测、逐行有证据；
 2. `docs/04` 与 `docs/05` 同步，总分可由逐行权重复算；

@@ -1,11 +1,11 @@
 # 06 会话后端 / 评测 / chord / 防漂移脚本
 
 > 【背景摘要】范围：`pi-java-session-backend-sqlite` ＋ `pi-java-agent-core` 会话持久化面（主流对照 pi `coding-agent/src/core/session-manager.ts`）、`pi-java-evals` ↔ pi `packages/evals`、pi `packages/chord`（R5 不可达）、防漂移脚本（口径外）。
-> 当前读数：存储 **44/44**、评测 **49/49**、两域合并 **93/93＝100%**。
+> 当前读数：存储 **44/44**、评测 **49/49**、两域合并 **93/93＝100%**。当前锚点 `31f506b8b` 下 `evals/src` 与 `session-backend-sqlite/src` 零改动（`docs/04` §1.8），读数不变。
 > 差异结论：pi 主流会话持久化只有 JSONL＋in-memory，**SQLite 后端无对齐参照物**（B59：R1＋R5 移出分母）；只剩存储 #6／#10 形状不同、#16／#17 残余差异与评测 D 窄差。
 
 
-> 只保留差异：判定为「对齐」的单元不逐条列，逐条证据见 git 历史；窄差 D 项见 `docs/04` §6.5。
+> 只保留差异：判定为「对齐」的单元不逐条列，逐条证据见 git 历史；窄差 D 项见各层 `docs/map/` 的 D 节。
 ## 基准与范围
 
 - 判定三档：**对齐** / **缺失** / **部分对齐（形状差）**。每条给两侧 `file:line`。

@@ -32,7 +32,7 @@
 
 ## 3. 已具备的主流示例能力
 
-当前锚点 `a00a5048d` 分母 **88**（102 − 8 外部运行时 − 1 R5 − 5 范围面主动出分母，见 D232／D237）；**88/88＝100%**。
+当前锚点 `31f506b8b` 分母 **88**（102 − 8 外部运行时 − 1 R5 − 5 范围面主动出分母，见 D232／D237）；**88/88＝100%**。旧锚点 `a00a5048d` 同口径亦为 88/88（P13 两端 134 个文件一致，无行为差）。
 
 - 保留（16，pi 侧未变）：hello、structured-output、dynamic-tools；permission-gate、protected-paths、confirm-destructive、dirty-repo-guard、project-trust；input-transform、input-transform-streaming、inline-bash；pirate、claude-rules、prompt-customizer；event-bus、provider-payload。
 - 主动出分母（5，D237）：overlay-test、overlay-qa-tests、snake、space-invaders、mac-system-theme。
@@ -40,7 +40,7 @@
 
 ## 4. 新基线验收口径
 
-1. 在 L8 以当前锚点 `a00a5048d` 重新清点 examples（2026-11-24 已复核）。
+1. 在 L8 以当前锚点重新清点 examples（P12 按 `a00a5048d`、P13 按 `31f506b8b` 复核均无行为差）。
 2. 每件标记为：保留、已修改、已删除或 R5 出分母。
 3. 已修改示例重新提取行为断言，不能只复制旧 Java 实现。
 4. 优先覆盖流式工具参数、`before_agent_start`、工具加载、MCP 和会话恢复等新行为。

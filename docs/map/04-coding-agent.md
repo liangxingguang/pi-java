@@ -1,7 +1,7 @@
 # 04 CLI 宿主 / 产品层（pi-java-coding-agent）
 
 > 【背景摘要】范围：pi `packages/coding-agent` ↔ `pi-java-coding-agent`（CLI 参数、子命令、slash 命令、扩展系统、settings 键、会话管理、包管理器、RPC）。
-> 读数：**458.0/458＝100%**（settings 四条已清：E2-32／E2-54 对齐、E2-43 重判对齐、E2-50 按 R5 出分母）。
+> 读数：**455.5/462＝98.6%**（4 项缺口见 `docs/04` §1.5：`notices.*`／`E3-18`／`project_trust`／`--agent-dir`）；旧锚点 `a00a5048d` 为 458/458＝100%。
 > 差异：在册 D 窄差 D233/D234/D274/D275/D277/D278；转出 3 条（E3-3／E5-31／E5-33）；G-6/G-7 codemode 已按 B161/B177 实现能力版（不进分母）；面外 N-4（R2）；缺失 E8-4／E8-6（不计入本层）。
 
 ## 口径

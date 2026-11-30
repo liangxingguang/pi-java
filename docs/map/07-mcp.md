@@ -1,12 +1,12 @@
 # 07 MCP（pi-java-mcp ＋ coding-agent MCP 集成面）
 
-> 【背景摘要】当前读数：83 个计分单元全部对齐，账面 **123/123＝100%**（未加权 83/83）。
+> 【背景摘要】当前读数：**131/131＝100%**（B303 收口，见 `docs/04` §1.7）；旧锚点 `a00a5048d` 为 123/123＝100%。
 > 覆盖 pi `packages/mcp` SDK 本体与 coding-agent 集成面 ↔ pi-java `pi-java-mcp` ＋ `extension/mcp`／`subcommand/Mcp*`。
-> 差异结论：只余 9 条「转出（非本层）」、4 条 R5，以及窄差 #77（D138）／#86（D142）、台账 #9（B219）、新增单元 #96。开放项见 [docs/04](../04-open-items-register.md)。
+> 差异结论：只余 9 条「转出（非本层）」、4 条 R5，以及窄差 #77（D138）／#86（D142）、台账 #9（B219）、新增单元 #96；B303 无开放项（历史见 [docs/04](../04-open-items-register.md) §1.7）。
 
 ## 基准与口径
 
-- 判定基准：pi **`a00a5048d`**（`CURRENT_PI_PIN`）；java 侧工作树。
+- 判定基准：pi **`31f506b8b`**（`CURRENT_PI_PIN`）；stateless 修订重判见 `docs/04` §1.7 与 [`07-mcp-units.md`](07-mcp-units.md)；旧锚点 `a00a5048d` 降为参照；java 侧工作树。
 - 判定三档：**对齐** = pi 有 ∧ pi-java 有 ∧ 行为相同（读代码确认语义）；**缺失** = pi 有 ∧ pi-java 无（或差异有行为后果）；**部分对齐（形状差）** = 两侧都有但形状/字节形态不同，或差异是刻意设计/跨模块/台账在册方言（子标签 **（形状）/（扩展）/（台账）**）。该档不再承担「未核」含义。
 - 第四类记账 **转出（非本层）**：差异归属其它层或共享平台方言，行与证据保留在本图供追溯，但**权重 0、不进 MCP 分母**（用户裁决）。
 - 所有证据为两侧 `file:line`。
@@ -24,7 +24,7 @@
 | 集成面主源码 | `coding-agent/src/extensions/mcp/**` ＋ `core/mcp-servers.ts` | **3,957** | coding-agent `extension/mcp/**` ＋ `subcommand/Mcp*`＋`BrowserLauncher` **5,844** | 12 → 34 |
 | 集成面测试 | `coding-agent/test/mcp-*.ts`（5 个）＋`suite` 内 3 个＋`mcp-conformance`（4 件） | **4,075** | coding-agent `…/mcp`＋`subcommand/Mcp*` 测试 **3,911** | 13 → 23（`@Test` **229**） |
 
-> 规模按目标锚点 `a00a5048d` 与工作树实测（pi 侧 `src/`；java 侧 `src/{main,test}` 全部 `.java`）。
+> 规模按旧锚点 `a00a5048d`（P12）与工作树实测（pi 侧 `src/`；java 侧 `src/{main,test}` 全部 `.java`）。
 > java 文件数多是「一件一类」风格所致（pi 单文件多导出），非规模差。
 > 本图只数 MCP 命名测试文件：SDK **317** ＋ 集成 **229** ＝ **546** 个 `@Test`。
 
@@ -107,7 +107,7 @@ SDK 新增件：`transports/pipe.ts`（PipeTransport，见 #96）、`oauth/sign-
 
 ---
 
-## 加权汇总（目标锚点 `a00a5048d`）
+## 切锚前加权汇总（旧锚点 `a00a5048d`）
 
 | 域 | Σ权重 | Σ(w×系数) | 加权完成度 | 未加权完成度 |
 |---|---:|---:|---:|---:|
@@ -145,11 +145,18 @@ A：#5（B182，L5 配置子系统）、#6（B183，共享 JSON 解析方言）�
 
 MCP 层无未结计分项。9 条转出行随各自层复核；本层不再维护。
 
-## 目标锚点 `a00a5048d` 重判结论
+## 旧锚点 `a00a5048d` 重判结论（P12）
 
 - **L2 读数：123/123 ＝ 100%**。分母 +1 是新增单元 #96 `PipeTransport`（w1，计入分母），
   8 个原满分单元重判后全部回到对齐，无降级部分对齐（形状差）项。
 - 已等价的复核结论保留：回调 `closeAllConnections`（`HttpServer.stop(0)`）、CR-only/CRLF SSE、
   8 KiB 错误体长度、工具命名/输入 schema/20 KB 截断/配置校验。
-- **锚点**：`CURRENT_PI_PIN=a00a5048d`；发行读数与 `mcp list` 复核已收口。
+- **锚点**：旧锚点 `a00a5048d`（P12）；发行读数与 `mcp list` 复核已收口。
   发布视图见 [`../05-module-alignment-map.md` §1](../05-module-alignment-map.md)。
+
+## B303 收口（`31f506b8b`，2026-11-30）
+
+- **当前读数：131/131 ＝ 100%**（旧锚点 123/123）。
+- 已闭环：`#14` JSON-RPC id 归一化；新增单元 `#97 server/discover`（w2）、`#98 subscriptions/listen`（w2）、`#99` HTTP 头协议（w2）、`#100` 配置 `protocol`／`connectTimeoutMs`（w1）、`#101` 扩展 hooks（w1）。
+- `McpVersion.LATEST` 默认仍为 `2025-11-25`；stateless 经 `server/discover` 协商，不默认升级。
+- 逐项证据见 `docs/04` §1.7；单位与权重见 [`07-mcp-units.md`](07-mcp-units.md)。本图基准已切至 `31f506b8b`，旧锚点降为参照。
