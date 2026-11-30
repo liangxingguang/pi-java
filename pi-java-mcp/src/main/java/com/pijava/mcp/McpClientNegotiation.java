@@ -5,7 +5,6 @@ import com.pijava.mcp.protocol.InitializeResult;
 import com.pijava.mcp.protocol.McpProtocolMode;
 import com.pijava.mcp.protocol.McpVersion;
 import com.pijava.mcp.protocol.jsonrpc.McpError;
-import com.pijava.mcp.protocol.jsonrpc.McpTimeoutError;
 import com.pijava.mcp.protocol.stateless.StatelessProtocol;
 import com.pijava.mcp.transport.McpTransport;
 
@@ -67,6 +66,7 @@ final class McpClientNegotiation {
     }
 
     private static boolean shouldDiscoverAfterRejection(Throwable error) {
-        return error instanceof McpError && !(error instanceof McpTimeoutError);
+        // Timeouts are not JSON-RPC errors, so only a server rejection triggers discovery.
+        return error instanceof McpError;
     }
 }

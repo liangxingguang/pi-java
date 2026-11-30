@@ -3,6 +3,7 @@ package com.pijava.mcp.protocol;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import org.jspecify.annotations.Nullable;
 
@@ -48,13 +49,13 @@ public record McpSubscriptionFilter(
             }
         }
         return new McpSubscriptionFilter(
-                booleanField(value.get("toolsListChanged")),
-                booleanField(value.get("promptsListChanged")),
-                booleanField(value.get("resourcesListChanged")),
+                booleanField(value.get("toolsListChanged")).orElse(null),
+                booleanField(value.get("promptsListChanged")).orElse(null),
+                booleanField(value.get("resourcesListChanged")).orElse(null),
                 validUris && !uris.isEmpty() ? List.copyOf(uris) : null);
     }
 
-    private static @Nullable Boolean booleanField(@Nullable Object value) {
-        return value instanceof Boolean flag ? flag : null;
+    private static Optional<Boolean> booleanField(@Nullable Object value) {
+        return value instanceof Boolean flag ? Optional.of(flag) : Optional.empty();
     }
 }

@@ -42,7 +42,7 @@ public final class StreamableHttpTransport extends AbstractMcpTransport {
     private volatile boolean closed;
     private @Nullable String sessionId;
     private @Nullable String protocolVersion;
-    private boolean stateless;
+    private volatile boolean stateless;
     private boolean getStreamStarted;
 
     /** Create a transport. */
