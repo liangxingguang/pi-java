@@ -108,7 +108,9 @@ final class ResponseToolWire {
         var callBuilder = com.openai.models.responses.ResponseFunctionToolCall.builder()
             .callId(callId)
             .name(toolUse.name())
-            .arguments(toArgumentsJson(toolUse.arguments()));
+            .arguments(toArgumentsJson(toolUse.arguments()))
+            // A3（69a699348）：回放的请求必须是终态，否则 Codex 重连后 prefix_mismatch。
+            .status(com.openai.models.responses.ResponseFunctionToolCall.Status.COMPLETED);
         if (itemId != null && !dropItemId) {
             callBuilder.id(itemId);
         }
@@ -129,10 +131,12 @@ final class ResponseToolWire {
             throw new IllegalStateException("Grammar tool call \"" + toolUse.name()
                 + "\" requires argument \"" + property + "\" to be a string.");
         }
+        // SDK 4.96 的 custom_tool_call builder 未声明 status 字段，但 API 接受；走 additionalProperties。
         var builder = com.openai.models.responses.ResponseCustomToolCall.builder()
             .callId(callId)
             .name(toolUse.name())
-            .input(com.pijava.ai.utils.SanitizeUnicode.surrogates(inputString));
+            .input(com.pijava.ai.utils.SanitizeUnicode.surrogates(inputString))
+            .putAdditionalProperty("status", com.openai.core.JsonValue.from("completed"));
         if (itemId != null && !dropItemId) {
             builder.id(itemId);
         }

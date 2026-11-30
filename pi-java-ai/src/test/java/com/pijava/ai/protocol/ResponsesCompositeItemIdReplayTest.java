@@ -105,6 +105,8 @@ class ResponsesCompositeItemIdReplayTest {
         assertThat(call.path("call_id").asText()).isEqualTo("call_1");
         // 真实历史 item.id，不是合成的 fc_<callId>。
         assertThat(call.path("id").asText()).isEqualTo("fc_1000");
+        // A3（69a699348）：回放的工具调用必须是终态，避免 Codex 重连后 prefix_mismatch。
+        assertThat(call.path("status").asText()).isEqualTo("completed");
     }
 
     @Test

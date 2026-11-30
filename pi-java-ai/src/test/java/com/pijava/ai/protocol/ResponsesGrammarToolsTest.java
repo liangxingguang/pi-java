@@ -109,6 +109,8 @@ class ResponsesGrammarToolsTest {
         assertThat(customCall).as("assistant 块落 custom_tool_call").isNotNull();
         assertThat(customCall.path("call_id").asText()).isEqualTo("call-1");
         assertThat(customCall.path("name").asText()).isEqualTo("pick");
+        // A3（69a699348）：custom_tool_call 回放同样必须是终态。
+        assertThat(customCall.path("status").asText()).isEqualTo("completed");
         assertThat(customCall.path("input").asText())
             .as("回放输入必须走 SanitizeUnicode（孤对被删）").isEqualTo("abcd");
 
