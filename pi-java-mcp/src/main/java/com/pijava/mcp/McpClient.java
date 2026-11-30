@@ -147,7 +147,7 @@ public final class McpClient {
     /** Send a request (client.ts:250-256). */
     public CompletableFuture<Object> request(String method, @Nullable Object params,
                                              McpRequestOptions options) {
-        return requestInternal(method, params, options, false);
+        return McpClientExtensionResults.request(this, method, params, options);
     }
 
     /** Send a notification (client.ts:258-260). */

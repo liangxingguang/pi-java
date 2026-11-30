@@ -13,6 +13,7 @@ import org.jspecify.annotations.Nullable;
  * @param resources    resources capability
  * @param tools        tools capability
  * @param completions  completions capability
+ * @param extensions   capability extensions by namespace
  */
 public record ServerCapabilities(
         @Nullable Map<String, Object> experimental,
@@ -20,7 +21,17 @@ public record ServerCapabilities(
         @Nullable Prompts prompts,
         @Nullable Resources resources,
         @Nullable Tools tools,
-        @Nullable Map<String, Object> completions) {
+        @Nullable Map<String, Object> completions,
+        @Nullable Map<String, Map<String, Object>> extensions) {
+
+    /** Capabilities without extensions. */
+    public ServerCapabilities(@Nullable Map<String, Object> experimental,
+                              @Nullable Map<String, Object> logging,
+                              @Nullable Prompts prompts, @Nullable Resources resources,
+                              @Nullable Tools tools,
+                              @Nullable Map<String, Object> completions) {
+        this(experimental, logging, prompts, resources, tools, completions, null);
+    }
 
     /** Prompts capability. */
     public record Prompts(@Nullable Boolean listChanged) {
