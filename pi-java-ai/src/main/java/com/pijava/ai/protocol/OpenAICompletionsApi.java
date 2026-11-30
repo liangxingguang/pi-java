@@ -188,6 +188,7 @@ public class OpenAICompletionsApi extends AbstractChatApi {
         // pi :396 —— 有没有**观测到** finish_reason，与 output.stopReason 是两个量：
         // 前者驱动严格判定，后者只记映射结果。
         boolean hasFinishReason = false;
+        String nativeFinishReason = null;
         boolean textStarted = false;
         boolean thinkingStarted = false;
         // pi 收尾按**建块序**发 text_end / thinking_end（:674-676）；#2 起同 delta 内
@@ -274,18 +275,29 @@ public class OpenAICompletionsApi extends AbstractChatApi {
                     }
                     var delta = choice.delta();
 
-                    // finish_reason 先于 delta 处理（pi :571-577 就在 `if (choice.delta)` 之前）：
-                    // 一个 chunk 同时带终局标记与内容时，pi 的 partial 是同对象、后发的 delta
-                    // 已经看得见新 stopReason。pi-java 的快照在发事件时拍，故此处先后不影响
-                    // 可观测结果 —— 仍照 pi 的次序放，免得后人以为顺序无关是「随便放」。
-                    var rawFinishReason = rawFinishReason(choice);
+                    // finish_reason 先于 delta 处理（pi :571-577）；OpenRouter 的 native
+                    // reason 跨 chunk 保留，末帧只带 finish_reason 时仍不丢。
+                    if (openRouterModel) {
+                        var nativeReason = OpenRouterFinishReason.readNative(choice);
+                        if (nativeReason != null) {
+                            nativeFinishReason = nativeReason;
+                        }
+                    }
+                    var rawFinishReason = OpenRouterFinishReason.rawFinishReason(choice);
                     if (rawFinishReason != null) {
+                        boolean nativeApplies = openRouterModel && nativeFinishReason != null
+                            && !nativeFinishReason.equals(rawFinishReason);
                         // pi `:572`：原值先落消息（⑨/D5），映射结果再落 stop.reason。
-                        builder.noteRawStopReason(rawFinishReason);
-                        var mapped = mapStopReason(rawFinishReason);
+                        builder.noteRawStopReason(nativeApplies
+                            ? OpenRouterFinishReason.composeRaw(rawFinishReason, nativeFinishReason)
+                            : rawFinishReason);
+                        var mapped = OpenRouterFinishReason.mapStopReason(rawFinishReason);
                         stop.reason = mapped.reason();
                         if (mapped.errorMessage() != null) {
-                            stop.errorMessage = mapped.errorMessage();
+                            stop.errorMessage = nativeApplies
+                                ? OpenRouterFinishReason.appendToError(
+                                    mapped.errorMessage(), nativeFinishReason)
+                                : mapped.errorMessage();
                         }
                         hasFinishReason = true;
                     }
@@ -394,6 +406,14 @@ public class OpenAICompletionsApi extends AbstractChatApi {
             if (!hasFinishReason && !supportsFinishReason) {
                 stop.reason = toolCall.started() ? StopReason.TOOL_USE : StopReason.STOP;
             }
+            // 9b911b409：OpenRouter 把上游失败映射成 stop，只有 native reason 能区分。
+            if (openRouterModel && nativeFinishReason != null && stop.reason == StopReason.STOP
+                    && !OpenRouterFinishReason.isCleanStop(nativeFinishReason)
+                    && !OpenRouterFinishReason.hasVisibleOutput(
+                        OpenRouterFinishReason.contentOf(builder))) {
+                stop.reason = StopReason.ERROR;
+                stop.errorMessage = OpenRouterFinishReason.emptyStopError(nativeFinishReason);
+            }
             // pi :688-690 —— 先判 error：走 error 通道且**不再**发 done。
             // 兜底文案是 pi 逐字（与其他三条车道的措辞不同，别「统一」）。
             if (stop.reason == StopReason.ERROR) {
@@ -445,50 +465,6 @@ public class OpenAICompletionsApi extends AbstractChatApi {
             throw new IllegalStateException("Failed to serialize reasoning details", e);
         }
     }
-
-    /**
-     * 线格上的 {@code finish_reason} 原值，缺席/JSON null/**空串**都给 {@code null}
-     * （pi {@code openai-completions.ts:571} 的 {@code if (choice.finish_reason)} 是**真值**判断）。
-     *
-     * <p>⚠️ 用 {@code asString()}（线格原值），**不要**用 {@code known()}：后者对 SDK 不认识的
-     * 取值抛 {@code OpenAIInvalidDataException}（实测 {@code 4.42.0}），而 pi 在那种取值上要的是
-     * 「落 error 事件 + 文案」。</p>
-     *
-     * @param choice 本帧的 choice
-     * @return 非空的原值，或 {@code null} 表示「没有 finish_reason」
-     */
-    private static String rawFinishReason(ChatCompletionChunk.Choice choice) {
-        return choice.finishReason()
-            .map(fr -> fr.asString())
-            .filter(raw -> !raw.isEmpty())
-            .orElse(null);
-    }
-
-    /**
-     * pi {@code mapStopReason}（{@code openai-completions.ts:1550-1571}）。
-     *
-     * <p>与 Anthropic 车道的关键差别：**未知取值不抛**，而是落 {@code "error"} +
-     * {@code Provider finish_reason: X}。{@code toolUse} 与 pi 同字面量（B109 起，
-     * 边界翻译已删 —— 见 {@code 原 docs/56}）。</p>
-     *
-     * @param reason 线格原值（保证非空，见 {@link #rawFinishReason}）
-     * @return 映射后的 pi-java stop reason + 可选错误文案
-     */
-    private static MappedStopReason mapStopReason(String reason) {
-        return switch (reason) {
-            case "stop", "end" -> new MappedStopReason(StopReason.STOP, null);
-            case "length" -> new MappedStopReason(StopReason.LENGTH, null);
-            case "function_call", "tool_calls" -> new MappedStopReason(StopReason.TOOL_USE, null);
-            case "content_filter" ->
-                new MappedStopReason(StopReason.ERROR, "Provider finish_reason: content_filter");
-            case "network_error" ->
-                new MappedStopReason(StopReason.ERROR, "Provider finish_reason: network_error");
-            default -> new MappedStopReason(StopReason.ERROR, "Provider finish_reason: " + reason);
-        };
-    }
-
-    /** 映射结果（pi 的 {@code {stopReason, errorMessage?}}）。 */
-    private record MappedStopReason(StopReason reason, String errorMessage) {}
 
     /** 累加器的 stop reason 状态（pi 的 {@code output.stopReason}/{@code errorMessage} 那一对）。 */
     private static final class StopState {

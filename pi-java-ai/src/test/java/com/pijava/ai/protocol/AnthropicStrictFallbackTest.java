@@ -199,7 +199,7 @@ class AnthropicStrictFallbackTest {
     }
 
     @Test
-    void payloadHookRunsEveryAttemptButResponseHookOnlyOnSuccess() throws Exception {
+    void payloadHookRunsEveryAttemptAndResponseHookSeesBothResponses() throws Exception {
         var payloads = new AtomicInteger();
         var responses = new AtomicInteger();
         try (var server = new RecordingHttpServer()) {
@@ -220,7 +220,8 @@ class AnthropicStrictFallbackTest {
                     ProviderHooks.ON_RESPONSE, responseHook));
 
             assertThat(payloads).hasValue(2);
-            assertThat(responses).hasValue(1);
+            // B304 #73：400 失败尝试与 200 成功响应各上报一次。
+            assertThat(responses).hasValue(2);
         }
     }
 

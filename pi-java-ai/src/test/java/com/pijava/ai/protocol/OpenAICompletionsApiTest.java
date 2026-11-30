@@ -28,6 +28,7 @@ import com.pijava.ai.model.ModelId;
 import com.pijava.ai.model.PricingInfo;
 import com.pijava.ai.stream.StreamEvent;
 import com.pijava.ai.thinking.ThinkingLevelMap;
+import com.pijava.ai.utils.OpenRouterBilling;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -134,6 +135,44 @@ class OpenAICompletionsApiTest {
         assertThat(done.partial().rawStopReason()).isEqualTo("tool_calls");
     }
 
+    @Test
+    void openRouterNativeReasonIsKeptAcrossChunks() throws Exception {
+        var events = collectOpenRouter(stream(
+            nativeChunk("{\"content\":\"partial\"}", "MALFORMED_RESPONSE"),
+            finishChunk("stop")));
+
+        var done = last(events, StreamEvent.StreamDone.class);
+        assertThat(done.reason()).isEqualTo(StopReason.STOP);
+        assertThat(done.partial().rawStopReason()).isEqualTo("stop.MALFORMED_RESPONSE");
+    }
+
+    @Test
+    void openRouterNativeReasonAppendsToErrorMessage() throws Exception {
+        var events = collectOpenRouter(stream(finishChunk("error", "MALFORMED_RESPONSE")));
+
+        assertThat(errorMessage(events))
+            .isEqualTo("Provider finish_reason: error (native_finish_reason: MALFORMED_RESPONSE)");
+    }
+
+    @Test
+    void openRouterEmptyStopBecomesRetryableError() throws Exception {
+        var events = collectOpenRouter(stream(
+            nativeChunk("{}", "MALFORMED_RESPONSE"), finishChunk("stop")));
+
+        assertThat(errorMessage(events))
+            .isEqualTo("OpenRouter returned an empty response (native_finish_reason: MALFORMED_RESPONSE)");
+    }
+
+    @Test
+    void openRouterCleanStopWithNoOutputStaysStop() throws Exception {
+        var events = collectOpenRouter(stream(
+            nativeChunk("{}", "end_turn"), finishChunk("stop")));
+
+        var done = last(events, StreamEvent.StreamDone.class);
+        assertThat(done.reason()).isEqualTo(StopReason.STOP);
+        assertThat(errors(events)).isEmpty();
+    }
+
     /**
      * {@code finish_reason:"content_filter"} ⇒ error + {@code "Provider finish_reason:
      * content_filter"}（pi {@code :1562-1563}）。
@@ -227,7 +266,17 @@ class OpenAICompletionsApiTest {
 
     /** 无模型元数据的请求 ⇒ compat 缺席 ⇒ 严格版（生产里没有这种请求，钉的是空值兜底）。 */
     private List<StreamEvent> collect(String sseBody) throws Exception {
-        return collect(null, sseBody);
+        return collect(null, sseBody, Map.of());
+    }
+
+    /** 带显式 compat 的请求。 */
+    private List<StreamEvent> collect(ModelCompat compat, String sseBody) throws Exception {
+        return collect(compat, sseBody, Map.of());
+    }
+
+    /** OpenRouter 车道：extra 预计算标志由 provider 注入，测试里显式给 true。 */
+    private List<StreamEvent> collectOpenRouter(String sseBody) throws Exception {
+        return collect(null, sseBody, Map.of(OpenRouterBilling.EXTRA_KEY, true));
     }
 
     /**
@@ -239,8 +288,10 @@ class OpenAICompletionsApiTest {
      *
      * @param compat 请求携带的 compat，{@code null} 表示请求不带模型元数据
      * @param sseBody 线格
+     * @param extra   ApiOptions.extra（OpenRouter 标志由 provider 预计算）
      */
-    private List<StreamEvent> collect(ModelCompat compat, String sseBody) throws Exception {
+    private List<StreamEvent> collect(ModelCompat compat, String sseBody,
+                                      Map<String, Object> extra) throws Exception {
         server = HttpServer.create(new InetSocketAddress(0), 0);
         server.createContext("/v1/chat/completions", exchange -> {
             byte[] body = sseBody.getBytes(StandardCharsets.UTF_8);
@@ -253,7 +304,7 @@ class OpenAICompletionsApiTest {
         server.start();
         var api = new OpenAICompletionsApi(new ApiOptions(
             "http://localhost:" + server.getAddress().getPort() + "/v1", "test-key",
-            Duration.ofSeconds(5), 0, Map.of()), "OPENAI_API_KEY");
+            Duration.ofSeconds(5), 0, extra), "OPENAI_API_KEY");
 
         var messages = List.<Message>of(new Message.UserMessage(
             List.of(new ContentBlock.TextContent("hi"))));
@@ -311,11 +362,27 @@ class OpenAICompletionsApiTest {
             + "\"delta\":" + deltaJson + "}]}\n\n";
     }
 
+    /** 带 OpenRouter 扩展字段的普通 chunk：native reason 跨 chunk 保留。 */
+    private static String nativeChunk(String deltaJson, String nativeReason) {
+        return "data: {\"id\":\"c1\",\"object\":\"chat.completion.chunk\","
+            + "\"created\":1,\"model\":\"glm-5.3-flash\",\"choices\":[{\"index\":0,"
+            + "\"delta\":" + deltaJson + ",\"finish_reason\":null,"
+            + "\"native_finish_reason\":\"" + nativeReason + "\"}]}\n\n";
+    }
+
     /** 终帧：空 delta + {@code finish_reason}。 */
     private static String finishChunk(String finishReason) {
         return "data: {\"id\":\"c1\",\"object\":\"chat.completion.chunk\","
             + "\"created\":1,\"model\":\"glm-5.3-flash\",\"choices\":[{\"index\":0,"
             + "\"delta\":{},\"finish_reason\":\"" + finishReason + "\"}]}\n\n";
+    }
+
+    /** 终帧同时带 OpenRouter 的 {@code native_finish_reason}。 */
+    private static String finishChunk(String finishReason, String nativeReason) {
+        return "data: {\"id\":\"c1\",\"object\":\"chat.completion.chunk\","
+            + "\"created\":1,\"model\":\"glm-5.3-flash\",\"choices\":[{\"index\":0,"
+            + "\"delta\":{},\"finish_reason\":\"" + finishReason + "\","
+            + "\"native_finish_reason\":\"" + nativeReason + "\"}]}\n\n";
     }
 
     // ── 断言帮手 ────────────────────────────────────────────────────────
