@@ -187,6 +187,9 @@ public final class McpConfig {
         if (config.timeout() != null) {
             out.set("timeout", McpJson.mapper().valueToTree(config.timeout()));
         }
+        if (config.protocol() != null) {
+            out.put("protocol", config.protocol());
+        }
         if (config instanceof McpServerConfig.Http http && http.auth() != null) {
             out.set("auth", McpJson.mapper().valueToTree(http.auth()));
         }

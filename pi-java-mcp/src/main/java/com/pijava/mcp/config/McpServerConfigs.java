@@ -112,6 +112,16 @@ public final class McpServerConfigs {
             }
             timeout = timeoutNode.numberValue();
         }
+        String protocol = null;
+        var protocolNode = value.get("protocol");
+        if (protocolNode != null) {
+            var word = protocolNode.isTextual() ? protocolNode.textValue() : null;
+            if (!"auto".equals(word) && !"2026-07-28".equals(word)) {
+                return invalid("server \"" + name + "\": protocol must be"
+                        + " \"auto\" or \"2026-07-28\"");
+            }
+            protocol = word;
+        }
 
         // The raw `type`, so that a non-string value is not mistaken for "sse" (:243).
         var typeNode = value.get("type");
@@ -157,7 +167,7 @@ public final class McpServerConfigs {
             }
             return new McpConfigValidation.Valid(new McpServerConfig.Http(type, exposure, description,
                     toolExposure, enabled, timeout, urlNode.textValue(), headers,
-                    oauthNode == null ? null : oauth(oauthNode), auth));
+                    oauthNode == null ? null : oauth(oauthNode), auth, protocol));
         }
 
         var commandNode = value.get("command");
@@ -190,7 +200,7 @@ public final class McpServerConfigs {
                 cwd = cwdNode.textValue();
             }
             return new McpConfigValidation.Valid(new McpServerConfig.Stdio(type, exposure, description,
-                    toolExposure, enabled, timeout, commandNode.textValue(), args, env, cwd));
+                    toolExposure, enabled, timeout, commandNode.textValue(), args, env, cwd, protocol));
         }
         return invalid("server \"" + name + "\" needs either \"command\" (stdio)"
                 + " or \"url\" (streamable HTTP)");

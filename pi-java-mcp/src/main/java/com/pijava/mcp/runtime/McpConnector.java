@@ -8,6 +8,7 @@ import com.pijava.mcp.McpClient;
 import com.pijava.mcp.McpClientOptions;
 import com.pijava.mcp.McpRequestOptions;
 import com.pijava.mcp.config.McpServerConfig;
+import com.pijava.mcp.protocol.McpProtocolMode;
 import com.pijava.mcp.protocol.McpTool;
 import com.pijava.mcp.protocol.Root;
 import com.pijava.mcp.transport.McpTransport;
@@ -58,7 +59,9 @@ final class McpConnector {
                 conn.timeoutMs(),
                 new McpClientOptions.Roots.Fixed(List.of(
                         new Root(McpConnectionSupport.fileUrl(conn.cwd),
-                                McpConnectionSupport.baseName(conn.cwd))))));
+                                McpConnectionSupport.baseName(conn.cwd)))),
+                McpProtocolMode.fromWire(conn.entry.config().protocol()),
+                Math.min(10_000L, conn.timeoutMs())));
         var serverLog = conn.options.log();
         if (serverLog != null) {
             client.onNotification("notifications/message",

@@ -35,6 +35,9 @@ public sealed interface McpServerConfig permits McpServerConfig.Stdio, McpServer
     /** Per-request timeout in seconds; default 60 ({@code :41}). */
     @Nullable Number timeout();
 
+    /** Explicit negotiation mode: {@code auto} or {@code 2026-07-28} ({@code config.ts:29-34}). */
+    @Nullable String protocol();
+
     /** A server started as a child process ({@code :45-53}). */
     record Stdio(
             @Nullable String type,
@@ -46,7 +49,18 @@ public sealed interface McpServerConfig permits McpServerConfig.Stdio, McpServer
             String command,
             @Nullable List<String> args,
             @Nullable Map<String, String> env,
-            @Nullable String cwd) implements McpServerConfig {
+            @Nullable String cwd,
+            @Nullable String protocol) implements McpServerConfig {
+
+        /** Legacy shape without {@code protocol}. */
+        public Stdio(@Nullable String type, @Nullable McpExposure exposure,
+                     @Nullable String description, @Nullable Map<String, McpExposure> toolExposure,
+                     @Nullable Boolean enabled, @Nullable Number timeout, String command,
+                     @Nullable List<String> args, @Nullable Map<String, String> env,
+                     @Nullable String cwd) {
+            this(type, exposure, description, toolExposure, enabled, timeout, command,
+                    args, env, cwd, null);
+        }
     }
 
     /** A streamable HTTP server ({@code :102-113}). */
@@ -60,7 +74,18 @@ public sealed interface McpServerConfig permits McpServerConfig.Stdio, McpServer
             String url,
             @Nullable Map<String, String> headers,
             @Nullable OAuth oauth,
-            @Nullable Auth auth) implements McpServerConfig {
+            @Nullable Auth auth,
+            @Nullable String protocol) implements McpServerConfig {
+
+        /** Legacy shape without {@code protocol}. */
+        public Http(@Nullable String type, @Nullable McpExposure exposure,
+                    @Nullable String description, @Nullable Map<String, McpExposure> toolExposure,
+                    @Nullable Boolean enabled, @Nullable Number timeout, String url,
+                    @Nullable Map<String, String> headers, @Nullable OAuth oauth,
+                    @Nullable Auth auth) {
+            this(type, exposure, description, toolExposure, enabled, timeout, url,
+                    headers, oauth, auth, null);
+        }
     }
 
     /** OAuth client settings for servers without dynamic client registration ({@code :56-91}). */
