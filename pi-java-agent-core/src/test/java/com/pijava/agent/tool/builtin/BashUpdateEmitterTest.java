@@ -57,6 +57,24 @@ class BashUpdateEmitterTest {
     // ── ④ 起手那条空载荷 ────────────────────────────────────────────
 
     @Test
+    void lateOutputAfterFlushIsDiscarded() {
+        var scheduler = new FakeScheduler();
+        var emitter = emitter(scheduler);
+
+        emitter.onOutput("early");
+        emitter.flush();
+        var count = updates.size();
+        var last = text(updates.get(count - 1));
+
+        // B305（pi bash.ts:355-369）：定型后到达的输出一律丢弃，不再发帧。
+        emitter.onOutput("late");
+        emitter.finish();
+
+        assertThat(updates).hasSize(count);
+        assertThat(text(updates.get(count - 1))).isEqualTo(last).doesNotContain("late");
+    }
+
+    @Test
     void startEmitsAnEmptyPayloadBeforeAnyOutput() {
         // pi bash.ts:296-298：{ content: [], details: undefined } —— content 是
         // **空数组**（不是空文本块），details 是 undefined。

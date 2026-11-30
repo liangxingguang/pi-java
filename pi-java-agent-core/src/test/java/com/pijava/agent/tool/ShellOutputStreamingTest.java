@@ -98,6 +98,29 @@ class ShellOutputStreamingTest {
             cwd.toString(), Map.of(), true, OptionalLong.empty(), null, sink);
     }
 
+    // ── ④ shell 退出 100 ms 后的迟到输出被丢弃（B305）────────────────
+
+    @Test
+    void lateOutputAfterShellExitIsDiscarded() throws Exception {
+        var script = tmp.resolve(isWindows() ? "late.cmd" : "late.sh");
+        if (isWindows()) {
+            Files.writeString(script, "@echo off\r\n"
+                + "echo early\r\n"
+                + "start /b cmd /c \"ping -n 3 127.0.0.1 >nul & echo late\"\r\n");
+        } else {
+            Files.writeString(script, "#!/bin/sh\necho early\n(sleep 0.6; echo late) &\n");
+            script.toFile().setExecutable(true);
+        }
+        var executor = new DefaultShellExecutor(script.toString());
+        var seen = new ArrayList<String>();
+
+        var result = executor.execute("anything", options(tmp, seen::add));
+
+        // pi child-process.ts:16/88-97/121：exit 后最多 100 ms 有输出的窗口。
+        assertThat(result.output()).contains("early").doesNotContain("late");
+        assertThat(String.join("", seen)).doesNotContain("late");
+    }
+
     /** 与 {@code DefaultShellExecutorTest} 同法：一个把 stdin 回显出来的假 bash。 */
     private Path createFakeBash() throws Exception {
         if (isWindows()) {

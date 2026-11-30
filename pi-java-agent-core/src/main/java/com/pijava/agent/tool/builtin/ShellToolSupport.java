@@ -175,6 +175,12 @@ final class ShellToolSupport {
                     }
                     return new ToolResult<>(List.of(new ContentBlock.TextContent(snap.text())),
                         snap.details(), null, false, List.of());
+                } catch (RuntimeException | Error e) {
+                    if (emitter != null) {
+                        // pi bash.ts:355-369：异常同样先定型再抛。
+                        emitter.finish();
+                    }
+                    throw e;
                 } finally {
                     if (emitter != null) {
                         // pi 的 finally 只清定时器、不补发（bash.ts:367-369）。

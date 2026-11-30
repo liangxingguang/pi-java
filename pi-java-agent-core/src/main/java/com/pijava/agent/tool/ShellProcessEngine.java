@@ -22,6 +22,8 @@ final class ShellProcessEngine {
 
     private static final Logger LOG = LoggerFactory.getLogger(ShellProcessEngine.class);
     private static final int MAX_LOG_COMMAND_LENGTH = 500;
+    /** pi {@code EXIT_STDIO_GRACE_MS=100}（child-process.ts:16）。 */
+    private static final long EXIT_STDIO_GRACE_NANOS = 100_000_000L;
 
     private ShellProcessEngine() {}
 
@@ -58,6 +60,33 @@ final class ShellProcessEngine {
             process.getOutputStream().close();
         }
         var output = new ByteArrayOutputStream();
+        // B305（pi child-process.ts:16,88-97,121 / bash.ts:355-369）：shell 退出后只再收
+        // 100 ms 有输出的窗口，静默即定型；此后到达的字节一律丢弃，不再进结果或 UI。
+        var acceptingOutput = new java.util.concurrent.atomic.AtomicBoolean(true);
+        var lastActivityNanos = new java.util.concurrent.atomic.AtomicLong(System.nanoTime());
+        var input = process.getInputStream();
+        process.onExit().thenRun(() -> Thread.startVirtualThread(() -> {
+            long exitedAt = System.nanoTime();
+            while (acceptingOutput.get()) {
+                try {
+                    Thread.sleep(10L);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    return;
+                }
+                long since = System.nanoTime()
+                    - Math.max(exitedAt, lastActivityNanos.get());
+                if (since >= EXIT_STDIO_GRACE_NANOS) {
+                    acceptingOutput.set(false);
+                    try {
+                        input.close();
+                    } catch (java.io.IOException ignored) {
+                        // 进程已退出：关管道只为唤醒读线程。
+                    }
+                    return;
+                }
+            }
+        }));
 
         try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
             var future = executor.submit(() -> {
@@ -65,18 +94,27 @@ final class ShellProcessEngine {
                 // 落在任意字节上，直接 new String(buf,0,n) 会把汉字/emoji 劈成替换符。
                 var sink = options.outputSink();
                 var chunkStream = sink == null ? null : new Utf8ChunkStream();
-                try (var is = process.getInputStream()) {
+                try (var is = input) {
                     byte[] buf = new byte[8192];
                     int n;
                     while ((n = is.read(buf)) != -1) {
+                        if (!acceptingOutput.get()) {
+                            break;
+                        }
                         if (options.signal() != null && options.signal().isAborted()) {
                             process.destroyForcibly();
                             break;
                         }
+                        lastActivityNanos.set(System.nanoTime());
                         output.write(buf, 0, n);
                         if (sink != null) {
                             emitTo(sink, chunkStream.accept(buf, 0, n));
                         }
+                    }
+                } catch (java.io.IOException e) {
+                    // 宽限到期由看门狗关流唤醒；此时尾部字节按 pi 丢弃。
+                    if (acceptingOutput.get()) {
+                        throw e;
                     }
                 }
                 if (sink != null) {

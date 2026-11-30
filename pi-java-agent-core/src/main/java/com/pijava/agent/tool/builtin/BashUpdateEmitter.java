@@ -88,6 +88,8 @@ final class BashUpdateEmitter implements ShellOutputSink {
     private boolean dirty;
     private long lastUpdateNanos;
     private Runnable cancelTrailing;
+    /** pi {@code acceptingOutput}（bash.ts:355-369）：定型后迟到输出一律丢弃。 */
+    private boolean acceptingOutput = true;
 
     BashUpdateEmitter(com.pijava.agent.tool.ToolUpdateCallback<BashDetails> onUpdate,
                       long throttleMs, LongSupplier nowNanos, Scheduler scheduler) {
@@ -108,6 +110,9 @@ final class BashUpdateEmitter implements ShellOutputSink {
 
     @Override
     public void onOutput(String delta) {
+        if (!acceptingOutput) {
+            return;
+        }
         accumulated.append(delta);
         dirty = true;
         long elapsedMs = (nowNanos.getAsLong() - lastUpdateNanos) / 1_000_000L;
@@ -122,8 +127,14 @@ final class BashUpdateEmitter implements ShellOutputSink {
 
     /** 收尾补冲一次并撤掉尾沿定时器（pi 的 {@code finishOutput}，{@code bash.ts:306-314}）。 */
     void flush() {
+        acceptingOutput = false;
         cancelTrailing();
         emitNow();
+    }
+
+    /** 异常路径的定型（pi {@code bash.ts:306-369}：先关接受，再补发已收内容）。 */
+    void finish() {
+        flush();
     }
 
     /** 只撤定时器、不发（pi {@code finally} 里的 {@code clearUpdateTimer()}，{@code bash.ts:367-369}）。 */
