@@ -20,4 +20,9 @@ public record ExtensionBlockedStatus(@Nullable String kind, @Nullable String mes
     public static ExtensionBlockedStatus permission(String message) {
         return new ExtensionBlockedStatus("permission", message);
     }
+
+    /** 登录鉴权。 */
+    public static ExtensionBlockedStatus auth(String message) {
+        return new ExtensionBlockedStatus("auth", message);
+    }
 }

@@ -111,13 +111,14 @@ public final class TuiExtensionUI implements ExtensionUI {
         var overlay = new ExtensionSelectorOverlay(title, options, host.keybindings(),
             host.terminalCols(), result, host::toggleToolsExpanded);
         return runDialog(overlay, overlay, result, signal,
-            opts != null ? opts.timeoutMillis() : null, BlockedStatus.question(title));
+            opts != null ? opts.timeoutMillis() : null, ExtensionDialogStatus.blocked(opts, title));
     }
 
-    /** pi :2749-2758 逐字——confirm ＝ selector 特化（{@code title\nmessage}，Yes/No）。 */
     @Override
     public boolean confirm(String title, String message, @Nullable ExtensionUiDialogOptions opts) {
-        return "Yes".equals(select(title + "\n" + message, List.of("Yes", "No"), opts));
+        // pi :2749-2758——confirm ＝ selector 特化，blockedKind 默认 permission（B305）。
+        return "Yes".equals(select(title + "\n" + message, List.of("Yes", "No"),
+            ExtensionDialogStatus.withBlockedKind(opts, "permission")));
     }
 
     @Override
@@ -132,21 +133,20 @@ public final class TuiExtensionUI implements ExtensionUI {
         var overlay = new ExtensionInputOverlay(title, placeholder, host.keybindings(),
             host.terminalCols(), result);
         return runDialog(overlay, overlay, result, signal,
-            opts != null ? opts.timeoutMillis() : null, BlockedStatus.question(title));
+            opts != null ? opts.timeoutMillis() : null, ExtensionDialogStatus.blocked(opts, title));
     }
 
     @Override
     public @Nullable String editor(String title, @Nullable String prefill) {
         guardBlocking();
         var result = new CompletableFuture<String>();
-        // pi extension-editor.ts:55-59 回落链（coding-agent 侧单测面）。
         var command = ExternalEditorSupport.resolveCommand(
             host.externalEditorCommand().get(), System::getenv,
             com.pijava.tui.util.TamboUIAdapter.isWindows());
         var overlay = new ExtensionEditorOverlay(title, prefill, host.keybindings(),
             host.terminalCols(), command, host.externalEditorRoundtrip(), result);
         return runDialog(overlay, overlay, result, null, null,
-            BlockedStatus.question(title));
+            ExtensionDialogStatus.blocked(null, title));
     }
 
     // ── custom 挂载面（pi showExtensionCustom :2966-3043 对位）──

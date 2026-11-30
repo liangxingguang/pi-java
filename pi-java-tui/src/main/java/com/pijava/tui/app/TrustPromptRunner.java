@@ -62,6 +62,12 @@ public final class TrustPromptRunner {
         var done = new boolean[] {false};
         var cancelled = new boolean[] {false};
         var cols = new AtomicInteger(80);
+        // B305（pi project-trust.ts:34-37 / startup-ui.ts:170-174）：内置信任提示以
+        // permission 形态上报 OSC 7501，退出/选定后清除。
+        var reporter = com.pijava.tui.util.ProgramStatusReporter.stdout(() -> null);
+        reporter.setBlocked("project-trust",
+            com.pijava.tui.util.ProgramStatusReporter.BlockedStatus.permission(
+                "Trust project folder?"));
         runner.eventRouter().addGlobalHandler(event -> {
             if (event instanceof ResizeEvent resize) {
                 cols.set(resize.width());
@@ -96,6 +102,8 @@ public final class TrustPromptRunner {
                     .fill()));
         } catch (Exception e) {
             throw new IllegalStateException("Project-trust prompt failed: " + e.getMessage(), e);
+        } finally {
+            reporter.setBlocked("project-trust", null);
         }
         return cancelled[0] ? null : options.get(selected.get());
     }

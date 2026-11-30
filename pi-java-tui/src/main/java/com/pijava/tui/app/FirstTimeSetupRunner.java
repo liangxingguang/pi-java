@@ -69,10 +69,16 @@ public final class FirstTimeSetupRunner {
             }
             return EventResult.HANDLED;
         });
+        // B305（pi startup-ui.ts:225）：首次设置以 permission 形态上报 OSC 7501。
+        var reporter = com.pijava.tui.util.ProgramStatusReporter.stdout(() -> null);
+        reporter.setBlocked("first-time-setup",
+            com.pijava.tui.util.ProgramStatusReporter.BlockedStatus.permission(
+                "First-time setup"));
         runner.run(() -> TamboUIAdapter.column(
             TamboUIAdapter.text(String.join("\n", screen.lines(cols.get()))),
             TamboUIAdapter.spacer(),
             TamboUIAdapter.text(screen.hint())));
+        reporter.setBlocked("first-time-setup", null);
     }
 
     /** 主题预览：换主题并重建样式表（pi onThemePreview）。 */

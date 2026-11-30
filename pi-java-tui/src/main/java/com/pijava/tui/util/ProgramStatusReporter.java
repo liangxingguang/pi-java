@@ -31,6 +31,16 @@ public final class ProgramStatusReporter {
         public static BlockedStatus question(String message) {
             return new BlockedStatus(Kind.QUESTION, message);
         }
+
+        /** 权限确认（B305：内置信任提示、首次设置、扩展 confirm 默认）。 */
+        public static BlockedStatus permission(String message) {
+            return new BlockedStatus(Kind.PERMISSION, message);
+        }
+
+        /** 登录鉴权。 */
+        public static BlockedStatus auth(String message) {
+            return new BlockedStatus(Kind.AUTH, message);
+        }
     }
 
     private final Consumer<String> sink;
