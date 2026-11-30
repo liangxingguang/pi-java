@@ -14,15 +14,30 @@ public final class SettingsUiPrefsAccessors {
         this.manager = manager;
     }
 
-    /** pi {@code getShowCacheMissNotices}（settings-manager.ts:942-944）：{@code ?? false}。 */
+    /** pi {@code getShowCacheMissNotices}（settings-manager.ts:942-944）：{@code ?? false}。
+     *  B305 起为 {@code notices.cacheMisses} 的兼容别名。 */
     public boolean getShowCacheMissNotices() {
-        return Boolean.TRUE.equals(manager.effective().showCacheMissNotices);
+        return manager.getNotices().value("cacheMisses");
     }
 
-    /** pi {@code setShowCacheMissNotices}（:964-967）：写全局＋markModified。 */
+    /** pi {@code setShowCacheMissNotices}（:964-967）：B305 起写 {@code notices.cacheMisses}。 */
     public void setShowCacheMissNotices(boolean show) {
-        manager.global().showCacheMissNotices = show;
-        manager.markModified("showCacheMissNotices");
+        manager.setNotice("cacheMisses", show);
+    }
+
+    /** pi {@code getNotices}（:1453-1457）：四键默认 false 补齐。 */
+    public Settings.Notices getNotices() {
+        return manager.getNotices();
+    }
+
+    /** 单键现读（缺省 false）。 */
+    public boolean getNotice(String key) {
+        return manager.getNotices().value(key);
+    }
+
+    /** pi {@code setNotice}（:1459-1462）：只写全局的单个键。 */
+    public void setNotice(String key, boolean shown) {
+        manager.setNotice(key, shown);
     }
 
     /**

@@ -16,10 +16,12 @@ final class CacheNoticeRenderer {
 
     private final ChatPanel chatPanel;
     private final java.util.function.IntSupplier outputPad;
-    // 批 13（docs/24 T10/T11）：showCacheMissNotices 门（pi interactive-mode.ts
-    // :4111/:4185 逐字——晚绑定现读，pi 每次渲染现查同）＋即时臂已上屏的暖条目 id
-    // （java 增量追加特有的去重——pi 是重建式渲染，无此问题）。
-    private java.util.function.BooleanSupplier showCacheMissNotices = () -> false;
+    // 批 13（docs/24 T10/T11）：通知门（pi interactive-mode.ts:4111/:4185 逐字——
+    // 晚绑定现读，pi 每次渲染现查同）。B305（88c6e00f7）：拆为 notices 四键。
+    private java.util.function.BooleanSupplier showCacheMisses = () -> false;
+    private java.util.function.BooleanSupplier showCacheWarming = () -> false;
+    private java.util.function.BooleanSupplier showCompactionCosts = () -> false;
+    private java.util.function.BooleanSupplier showReasoningDrops = () -> false;
     private final java.util.Set<String> liveUsageNoticeIds = new java.util.HashSet<>();
     // 批 13（T11）：miss 检测的增量跟踪器（裁决⑤）＋即时臂已通知的消息（onEntry
     // 同实例去重——pi 无此问题：pi 重建式渲染；java 是增量追加）。
@@ -41,9 +43,26 @@ final class CacheNoticeRenderer {
         this.outputPad = outputPad;
     }
 
-    /** 批 13（T10/T11）：{@code showCacheMissNotices} 现读源（pi 每次渲染现查同）。 */
+    /** 兼容旧调用面：一个门同时控制四类通知。 */
     void setShowCacheMissNoticesSupplier(java.util.function.BooleanSupplier supplier) {
-        showCacheMissNotices = supplier == null ? () -> false : supplier;
+        var gate = supplier == null ? (java.util.function.BooleanSupplier) () -> false : supplier;
+        showCacheMisses = gate;
+        showCacheWarming = gate;
+        showCompactionCosts = gate;
+        showReasoningDrops = gate;
+    }
+
+    /** B305：四键通知门现读源（settings.notices）。 */
+    void setNoticesSupplier(
+            java.util.function.Supplier<com.pijava.coding.agent.core.Settings.Notices> supplier) {
+        if (supplier == null) {
+            setShowCacheMissNoticesSupplier(null);
+            return;
+        }
+        showCacheMisses = () -> supplier.get().value("cacheMisses");
+        showCacheWarming = () -> supplier.get().value("cacheWarming");
+        showCompactionCosts = () -> supplier.get().value("compactionCosts");
+        showReasoningDrops = () -> supplier.get().value("reasoningDrops");
     }
 
     /** 批 13（T11）：miss 检测的目录查询源（provider+"/"+model ⇒ {@code catalog.find}）。 */
@@ -59,7 +78,7 @@ final class CacheNoticeRenderer {
      * 门在调用点，批 12 T6 的 pad 参数同构）。非 cache_warm kind 由 from 滤掉。
      */
     void appendUsageNotice(Entry.Usage usage) {
-        if (!showCacheMissNotices.getAsBoolean() || usage.usage() == null) {
+        if (!showCacheWarming.getAsBoolean() || usage.usage() == null) {
             return;
         }
         // pi 只在 cache_warm kind 上调用本收口（interactive-mode.ts:3401/:3640/:4240）。
@@ -87,7 +106,7 @@ final class CacheNoticeRenderer {
      * 文案逐字「Compaction: N tokens billed (~$x.xx)」。
      */
     void appendCompactionCostNotice(com.pijava.ai.Usage usage) {
-        if (!showCacheMissNotices.getAsBoolean() || usage == null) {
+        if (!showCompactionCosts.getAsBoolean() || usage == null) {
             return;
         }
         double tokens = usage.input() + usage.output() + usage.cacheRead() + usage.cacheWrite();
@@ -137,7 +156,7 @@ final class CacheNoticeRenderer {
      * provider 已报 withheld reasoning ⇒ 转录提示；同一 provider/类型且计数不增 ⇒ 不显示。
      */
     void appendReasoningDropNotice(com.pijava.ai.message.Message.AssistantMessage message) {
-        if (!showCacheMissNotices.getAsBoolean()) {
+        if (!showReasoningDrops.getAsBoolean()) {
             return;
         }
         var dropped = com.pijava.tui.util.ReasoningDropNotice.find(message);
@@ -176,7 +195,7 @@ final class CacheNoticeRenderer {
 
     /** miss 通知门现读（条目流臂／重建臂／即时臂共用）。 */
     boolean noticesEnabled() {
-        return showCacheMissNotices.getAsBoolean();
+        return showCacheMisses.getAsBoolean();
     }
 
     /** 即时臂已通知的同实例判定（条目流臂／重建臂的 {@code am != lastMissNotifiedMessage}）。 */

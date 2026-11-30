@@ -71,11 +71,7 @@ public final class ChatScreen implements EntryObserver, StreamObserver {
         projector.resetRunTracking();
     }
 
-    /**
-     * Appends the inter-turn separator (Codex-CLI style) once the transcript
-     * entries have been committed, but only for runs that used tools.
-     * Elapsed time is measured from submission to status completion.
-     */
+    /** 工具运行结束后追加回合分隔（Codex-CLI 风格；耗时从提交到状态完成）。 */
     public void finishRun(long elapsedNanos) {
         projector.finishRun(elapsedNanos);
     }
@@ -86,7 +82,6 @@ public final class ChatScreen implements EntryObserver, StreamObserver {
      * 本体在 {@link TranscriptProjector}）。
      *
      * @param entries 会话全量 entries（{@code AgentSession.accumulatedEntries()}）
-     * @param leafId  导航后的当前叶（null ⇒ 空转录）
      */
     public void rebuildTranscript(java.util.List<Entry> entries, String leafId) {
         projector.rebuildTranscript(entries, leafId);
@@ -385,9 +380,14 @@ public final class ChatScreen implements EntryObserver, StreamObserver {
         outputPad = source == null ? () -> 0 : source;
     }
 
-    /** 批 13（T10/T11）：{@code showCacheMissNotices} 现读源（pi 每次渲染现查同）。 */
+    /** 批 13（T10/T11）：通知门的兼容入口（一个门控四类）。 */
     public void setShowCacheMissNoticesSupplier(java.util.function.BooleanSupplier supplier) {
         cacheNotices.setShowCacheMissNoticesSupplier(supplier);
+    }
+
+    /** B305：{@code notices.*} 四键现读源（pi 每次渲染现查同）。 */
+    public void setNoticesSupplier(java.util.function.Supplier<com.pijava.coding.agent.core.Settings.Notices> s) {
+        cacheNotices.setNoticesSupplier(s);
     }
 
     /** L5 W7：上一响应现读源（reasoning-drop 同类抑制；pi branch 反向扫描对位）。 */

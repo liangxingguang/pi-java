@@ -87,9 +87,8 @@ public final class SettingsItems {
         items.add(cycle("mermaid-rendering", "Mermaid diagrams",
             "Render Mermaid code blocks as Unicode diagrams",
             compaction.getMarkdownMermaid(), "off", "final", "streaming"));
-        items.add(cycle("cache-miss-notices", "Cache miss notices",
-            "Show transcript notices for cache costs and provider recovery diagnostics",
-            bool(ui.getShowCacheMissNotices()), "true", "false"));
+        items.add(SettingsItem.submenu("notices", "Notices",
+            "Enable or disable individual notices", "configure", SettingsItem.Submenu.NOTICES));
         items.add(cycle("collapse-changelog", "Collapse changelog", "Show condensed changelog after updates",
             bool(install.getCollapseChangelog()), "true", "false"));
         items.add(cycle("quiet-startup", "Quiet startup",

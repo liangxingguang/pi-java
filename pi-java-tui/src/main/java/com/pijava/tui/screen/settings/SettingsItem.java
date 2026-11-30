@@ -7,7 +7,7 @@ public record SettingsItem(String id, String label, String description,
                            String currentValue, List<String> values, Submenu submenu) {
 
     /** Submenu type hosted by SettingsScreen. */
-    public enum Submenu { NONE, WARNINGS, THEME, MODEL_THINKING }
+    public enum Submenu { NONE, WARNINGS, NOTICES, THEME, MODEL_THINKING }
 
     /** Canonical constructor; defensively copies the value list. */
     public SettingsItem {

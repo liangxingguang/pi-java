@@ -308,6 +308,10 @@ public final class SettingsManager {
             } else {
                 object.set(field, Json.mapper().valueToTree(value));
             }
+            // B305（settings-manager.ts:412-424）：保存 notices 时同步删除旧键。
+            if ("notices".equals(field) && value != null) {
+                object.remove("showCacheMissNotices");
+            }
             return Json.mapper().writerWithDefaultPrettyPrinter().writeValueAsString(object);
         } catch (java.io.IOException e) {
             throw new SettingsStorageException("Cannot merge settings field: " + field, e);
@@ -343,6 +347,41 @@ public final class SettingsManager {
                 settings.removeUnknown("websockets");
             }
         }
+        // B305（88c6e00f7）：showCacheMissNotices -> notices.*；notices 已显式设置的
+        // 键优先（settings-manager.ts:412-424），迁移后删旧键。
+        if (settings.showCacheMissNotices != null) {
+            var legacy = settings.showCacheMissNotices;
+            var notices = settings.notices;
+            settings.notices = notices == null
+                ? new Settings.Notices(legacy, legacy, legacy, legacy)
+                : new Settings.Notices(
+                    notices.cacheMisses() != null ? notices.cacheMisses() : legacy,
+                    notices.cacheWarming() != null ? notices.cacheWarming() : legacy,
+                    notices.compactionCosts() != null ? notices.compactionCosts() : legacy,
+                    notices.reasoningDrops() != null ? notices.reasoningDrops() : legacy);
+            settings.showCacheMissNotices = null;
+            settings.removeUnknown("showCacheMissNotices");
+        }
+    }
+
+    /**
+     * pi {@code getNotices}（settings-manager.ts:1453-1457）：四键默认 false 补齐。
+     */
+    public Settings.Notices getNotices() {
+        var notices = effective().notices;
+        return notices == null ? Settings.Notices.DEFAULTS : notices.filled();
+    }
+
+    /**
+     * pi {@code setNotice}（settings-manager.ts:1459-1462）：只写全局的单个键；
+     * 落盘走字段级 merge，避免覆盖并发写入的其它 notices 键。
+     */
+    public void setNotice(String key, boolean shown) {
+        var current = global.notices == null
+            ? new Settings.Notices(null, null, null, null) : global.notices;
+        global.notices = current.with(key, shown);
+        markModified("notices");
+        persistField(SettingsScope.GLOBAL, "notices", global.notices);
     }
 
     private Settings merge(Settings base, Settings override) {

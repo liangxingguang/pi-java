@@ -53,9 +53,8 @@ final class ChatScreenWiring {
             () -> session.services().settings().uiPrefs().getAutocompleteMaxVisible());
         chatScreen.setScrollbarModeSource(
             () -> session.services().settings().uiPrefs().getFullscreenScrollbar());
-        // 批 13（docs/24 T10/T11）：showCacheMissNotices 门＋miss 价目目录源（ModelKey＝p/m）。
-        chatScreen.setShowCacheMissNoticesSupplier(
-            () -> session.services().settings().uiPrefs().getShowCacheMissNotices());
+        // 批 13（docs/24 T10/T11）→ B305：notices 四键门＋miss 价目目录源（ModelKey＝p/m）。
+        chatScreen.setNoticesSupplier(() -> session.services().settings().getNotices());
         chatScreen.setCacheMissTrackerModels(key -> {
             var slash = key.indexOf('/');
             return slash < 0 ? java.util.Optional.empty()

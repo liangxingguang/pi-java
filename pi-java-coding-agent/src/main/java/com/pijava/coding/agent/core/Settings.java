@@ -113,8 +113,11 @@ public final class Settings {
     public String lastChangelogVersion;
     /** pi :210-216 {@code extensionChangelogVersions}：每扩展包上次展示的版本。 */
     public Map<String, String> extensionChangelogVersions;
-    /** pi :239-244。 */
+    /** pi :239-244（旧键，B305 迁移到 {@link #notices}；迁移后不再写回）。 */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
     public Boolean showCacheMissNotices;
+    /** pi {@code NoticeSettingsSchema}（settings-schema.ts:148-175，B305）。 */
+    public Notices notices;
     /** pi :274-279。 */
     public Boolean collapseChangelog;
     /** pi :280-285。 */
@@ -143,6 +146,53 @@ public final class Settings {
     public record Warnings(
         @JsonProperty("anthropicExtraUsage") Boolean anthropicExtraUsage
     ) {}
+
+    /**
+     * pi {@code NoticeSettingsSchema}（settings-schema.ts:148-175）：四类转录通知
+     * 的独立开关，默认全 {@code false}（settings-defaults.ts:55-60）。
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record Notices(
+        @JsonProperty("cacheMisses") Boolean cacheMisses,
+        @JsonProperty("cacheWarming") Boolean cacheWarming,
+        @JsonProperty("compactionCosts") Boolean compactionCosts,
+        @JsonProperty("reasoningDrops") Boolean reasoningDrops
+    ) {
+
+        /** settings-defaults.ts:55-60：四键默认 false。 */
+        public static final Notices DEFAULTS = new Notices(false, false, false, false);
+
+        /** 某键是否开启（缺省 false）。 */
+        public boolean value(String key) {
+            Boolean value = switch (key) {
+                case "cacheMisses" -> cacheMisses;
+                case "cacheWarming" -> cacheWarming;
+                case "compactionCosts" -> compactionCosts;
+                case "reasoningDrops" -> reasoningDrops;
+                default -> throw new IllegalArgumentException("Unknown notice: " + key);
+            };
+            return value != null && value;
+        }
+
+        /** 只替换一个键，其余保留。 */
+        public Notices with(String key, boolean shown) {
+            return switch (key) {
+                case "cacheMisses" -> new Notices(shown, cacheWarming, compactionCosts, reasoningDrops);
+                case "cacheWarming" -> new Notices(cacheMisses, shown, compactionCosts, reasoningDrops);
+                case "compactionCosts" -> new Notices(cacheMisses, cacheWarming, shown, reasoningDrops);
+                case "reasoningDrops" -> new Notices(cacheMisses, cacheWarming, compactionCosts, shown);
+                default -> throw new IllegalArgumentException("Unknown notice: " + key);
+            };
+        }
+
+        /** 缺省键补 false。 */
+        public Notices filled() {
+            return new Notices(cacheMisses != null && cacheMisses,
+                cacheWarming != null && cacheWarming,
+                compactionCosts != null && compactionCosts,
+                reasoningDrops != null && reasoningDrops);
+        }
+    }
 
     /** Unknown fields passthrough (aligned with pi's extensible settings). */
     private final Map<String, Object> unknown = new HashMap<>();

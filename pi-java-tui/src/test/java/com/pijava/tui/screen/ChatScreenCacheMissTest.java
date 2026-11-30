@@ -135,6 +135,18 @@ class ChatScreenCacheMissTest {
     }
 
     @Test
+    void noticeGatesAreIndependent() {
+        // B305：notices 四键独立；只开 reasoningDrops 不应放出 cache miss。
+        var screen = new ChatScreen();
+        screen.setNoticesSupplier(() ->
+            new com.pijava.coding.agent.core.Settings.Notices(false, false, false, true));
+        screen.onEntry(entryOf(assistant("claude-opus-4-6", 0, usage(0, 0, 100_000)), "m1"));
+        screen.onSessionEvent(new AgentSessionEvent.MessageEnd(
+            assistant("claude-opus-4-6", 400_000, usage(100_000, 0, 0))));
+        assertThat(screen.messages()).isEmpty();
+    }
+
+    @Test
     void modelSwitchLabelsTheNotice() {
         var screen = gatedScreen();
         screen.onEntry(entryOf(assistant("claude-opus-4-6", 0, usage(0, 0, 100_000)), "m1"));

@@ -27,7 +27,7 @@ class SettingsItemsTest {
             "steering-mode", "follow-up-mode", "transport", "share-destination",
             "http-idle-timeout",
             "cache-warming-mode", "hide-thinking", "mermaid-rendering",
-            "cache-miss-notices", "collapse-changelog", "quiet-startup",
+            "notices", "collapse-changelog", "quiet-startup",
             "install-telemetry", "default-project-trust", "double-escape-action",
             "tree-filter-mode", "warnings", "model-thinking", "tui-mode",
             "fullscreen-exit-output", "fullscreen-scrollbar", "fullscreen-copy-on-select",
@@ -56,6 +56,8 @@ class SettingsItemsTest {
         assertThat(item(items, "fullscreen-wheel-scroll-lines").values())
             .containsExactly("auto", "1", "2", "3", "5", "10");
         assertThat(item(items, "warnings").submenu()).isEqualTo(SettingsItem.Submenu.WARNINGS);
+        assertThat(item(items, "notices").submenu()).isEqualTo(SettingsItem.Submenu.NOTICES);
+        assertThat(item(items, "notices").currentValue()).isEqualTo("configure");
         assertThat(item(items, "model-thinking").submenu())
             .isEqualTo(SettingsItem.Submenu.MODEL_THINKING);
         assertThat(item(items, "theme").submenu()).isEqualTo(SettingsItem.Submenu.THEME);

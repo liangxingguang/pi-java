@@ -4,6 +4,7 @@ import java.nio.file.Files;
 
 import com.pijava.coding.agent.cli.ArgsParser;
 import com.pijava.coding.agent.core.AgentSession;
+import dev.tamboui.tui.event.KeyCode;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -61,9 +62,12 @@ class SettingsScreenCacheWarmingTest {
                     .isFalse();
                 assertThat(screen.pollCacheMissNoticesToggled()).isFalse();
 
-                screen.activate("cache-miss-notices");
+                // B305：单行改为 Notices 子菜单；首行是 cacheMisses。
+                screen.activate("notices");
+                screen.onKeyEvent(dev.tamboui.tui.event.KeyEvent.ofKey(KeyCode.ENTER));
                 assertThat(session.services().settings().uiPrefs().getShowCacheMissNotices())
                     .isTrue();
+                screen.onKeyEvent(dev.tamboui.tui.event.KeyEvent.ofKey(KeyCode.ESCAPE));
                 assertThat(screen.pollCacheMissNoticesToggled()).isTrue();
                 assertThat(screen.pollCacheMissNoticesToggled()).isFalse();
             }

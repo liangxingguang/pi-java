@@ -5,6 +5,7 @@ import java.util.function.Consumer;
 import com.pijava.coding.agent.core.AgentSession;
 import com.pijava.coding.agent.theme.ThemeCatalog;
 import com.pijava.coding.agent.theme.ThemeController;
+import com.pijava.tui.screen.settings.NoticeSettingsScreen;
 import com.pijava.tui.screen.settings.SettingsActionHandler;
 import com.pijava.tui.screen.settings.SettingsItem;
 import com.pijava.tui.screen.settings.SettingsItems;
@@ -117,9 +118,6 @@ public final class SettingsScreen implements ScreenOverlay {
         var activation = model.activate();
         if (activation instanceof SettingsListModel.Activation.Cycle cycle) {
             actions.apply(cycle.id(), cycle.newValue());
-            if ("cache-miss-notices".equals(cycle.id())) {
-                cacheMissNoticesToggled = true;
-            }
         } else if (activation instanceof SettingsListModel.Activation.OpenSubmenu open) {
             openSubmenu(open.submenu());
         }
@@ -128,6 +126,7 @@ public final class SettingsScreen implements ScreenOverlay {
     private void openSubmenu(SettingsItem.Submenu type) {
         switch (type) {
             case WARNINGS -> submenu = new WarningSettingsScreen(session);
+            case NOTICES -> submenu = new NoticeSettingsScreen(session);
             case THEME -> {
                 themeRequested = true;
                 submenu = new ThemeSubmenuScreen(session, themeController);
@@ -141,6 +140,9 @@ public final class SettingsScreen implements ScreenOverlay {
     }
 
     private void closeSubmenu() {
+        if (submenu instanceof NoticeSettingsScreen notices && notices.changed()) {
+            cacheMissNoticesToggled = true;
+        }
         submenu.apply(session, ignored -> { });
         submenu = null;
         themeRequested = false;
