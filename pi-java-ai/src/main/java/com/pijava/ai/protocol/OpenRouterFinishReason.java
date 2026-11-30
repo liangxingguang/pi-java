@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 
+import com.openai.core.JsonValue;
 import com.openai.models.chat.completions.ChatCompletionChunk;
 
 import com.pijava.ai.message.ContentBlock;
@@ -32,10 +33,11 @@ final class OpenRouterFinishReason {
 
     /** 读 choice 上的 OpenRouter 扩展字段；缺席、非字符串或空串 ⇒ null。 */
     static String readNative(ChatCompletionChunk.Choice choice) {
-        // OpenAI SDK 4.96 把未知字符串字段还原成 JsonString，而不是 java.lang.String。
-        Object raw = choice._additionalProperties().get("native_finish_reason");
-        String value = raw instanceof com.openai.core.JsonString json ? json.value()
-            : raw instanceof String string ? string : null;
+        // OpenAI SDK 4.96 的 additionalProperties 值已是 JsonValue（字符串为 JsonString）
+        // ⇒ 用 SDK 自己的 asString() 取字符串，Object/ instanceof String 分支不可达。
+        JsonValue raw = choice._additionalProperties().get("native_finish_reason");
+        // JsonValue 继承的是原始泛型 JsonField ⇒ asString() 的 Optional 被擦成 Optional<Object>。
+        String value = raw == null ? null : String.class.cast(raw.asString().orElse(null));
         return value == null || value.isEmpty() ? null : value;
     }
 
