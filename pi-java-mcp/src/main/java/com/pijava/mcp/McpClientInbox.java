@@ -3,6 +3,7 @@ package com.pijava.mcp;
 import java.util.Map;
 
 import com.pijava.mcp.protocol.jsonrpc.JsonRpcErrorCode;
+import com.pijava.mcp.protocol.jsonrpc.JsonRpcIds;
 import com.pijava.mcp.protocol.jsonrpc.JsonRpcMessages;
 import com.pijava.mcp.protocol.jsonrpc.McpError;
 
@@ -34,11 +35,18 @@ final class McpClientInbox {
 
     /** client.ts:476-485 */
     private void handleResponse(Map<String, Object> map) {
-        long id = ((Number) map.get("id")).longValue();
+        Object rawId = map.get("id");
+        Object normalized = JsonRpcIds.normalizeOwnRequestId(rawId);
+        if (!(normalized instanceof Number number)) {
+            client.reportError(new IllegalStateException(
+                    "Received response for unknown MCP request " + String.valueOf(rawId)));
+            return;
+        }
+        long id = number.longValue();
         var entry = client.pendingEntry(id);
         if (entry == null) {
             client.reportError(new IllegalStateException(
-                    "Received response for unknown MCP request " + id));
+                    "Received response for unknown MCP request " + String.valueOf(rawId)));
             return;
         }
         client.removePendingEntry(id, entry);
@@ -113,8 +121,11 @@ final class McpClientInbox {
     /** client.ts:531-542 */
     private void handleProgress(Object raw) {
         if (!(raw instanceof Map<?, ?> params)
-                || !(params.get("progressToken") instanceof Number tokenNumber)
                 || !(params.get("progress") instanceof Number)) {
+            return;
+        }
+        Object normalized = JsonRpcIds.normalizeOwnRequestId(params.get("progressToken"));
+        if (!(normalized instanceof Number tokenNumber)) {
             return;
         }
         long token = tokenNumber.longValue();

@@ -7,9 +7,10 @@ import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
-import java.util.Objects;
 
 import org.jspecify.annotations.Nullable;
+
+import com.pijava.mcp.protocol.jsonrpc.JsonRpcIds;
 
 /**
  * SSE stream lifecycle for {@link StreamableHttpTransport}
@@ -42,7 +43,10 @@ final class StreamableHttpStreams {
         var cursor = new Cursor();
         var answered = new boolean[1];
         Consumer<Map<String, Object>> onMessage = message -> {
-            if (isJsonRpcResponse(message) && Objects.equals(message.get("id"), requestId)) {
+            if (isJsonRpcResponse(message)
+                    && java.util.Objects.equals(
+                            JsonRpcIds.normalizeOwnRequestId(message.get("id")),
+                            JsonRpcIds.normalizeOwnRequestId(requestId))) {
                 answered[0] = true;
             }
         };
