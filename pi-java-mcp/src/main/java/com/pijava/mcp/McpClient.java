@@ -12,9 +12,9 @@ import java.util.function.Consumer;
 import org.jspecify.annotations.Nullable;
 
 import com.pijava.ai.AbortSignal;
+import com.pijava.mcp.protocol.ClientCapabilities;
 import com.pijava.mcp.protocol.Implementation;
 import com.pijava.mcp.protocol.McpVersion;
-import com.pijava.mcp.protocol.InitializeParams;
 import com.pijava.mcp.protocol.InitializeResult;
 import com.pijava.mcp.protocol.McpTool;
 import com.pijava.mcp.protocol.ProgressNotification;
@@ -25,6 +25,7 @@ import com.pijava.mcp.protocol.ServerCapabilities;
 import com.pijava.mcp.protocol.jsonrpc.McpAbortError;
 import com.pijava.mcp.protocol.jsonrpc.McpConnectionClosedError;
 import com.pijava.mcp.protocol.jsonrpc.McpTimeoutError;
+import com.pijava.mcp.protocol.stateless.StatelessProtocol;
 import com.pijava.mcp.protocol.content.CallToolResult;
 import com.pijava.mcp.transport.McpTransport;
 
@@ -51,13 +52,16 @@ public final class McpClient {
                    @Nullable Long progressToken) {
     }
 
-    private final McpClientOptions options;
+    final McpClientOptions options;
     private final McpClientInbox inbox;
+    final Implementation clientInfo;
+    final ClientCapabilities clientCapabilities;
+    boolean stateless;
     private final Object lock = new Object();
     private State state = State.IDLE;
     private @Nullable McpTransport transport;
     private long nextRequestId = 1;
-    private @Nullable InitializeResult initialize;
+    @Nullable InitializeResult initialize;
     private final Map<Long, Pending> pending = new HashMap<>();
     private final Map<Long, ScheduledFuture<?>> timers = new HashMap<>();
     private final Map<Long, Long> progressRequests = new HashMap<>();
@@ -69,6 +73,9 @@ public final class McpClient {
     public McpClient(McpClientOptions options) {
         this.options = options;
         this.inbox = new McpClientInbox(this);
+        this.clientInfo = new Implementation(options.name(), options.version(), options.title());
+        this.clientCapabilities = McpClientWires.withRootsCapability(
+                options.capabilities(), options.roots() != null);
         var ignored = registrations.setRequestHandler("ping", (params, signal) -> Map.of());
         if (options.roots() != null) {
             ignored = registrations.setRequestHandler(
@@ -115,7 +122,7 @@ public final class McpClient {
 
     // --------------------------------------------------------------- connect
 
-    /** Connect over {@code t} and initialize the session (client.ts:202-248). */
+    /** Connect over {@code t}, negotiating the session (client.ts:202-248,371-439). */
     public InitializeResult connect(McpTransport t) throws Exception {
         synchronized (lock) {
             if (state != State.IDLE) {
@@ -129,26 +136,7 @@ public final class McpClient {
         disposers.add(t.onClose(this::handleTransportClose));
         try {
             t.start();
-            var capabilities = McpClientWires.withRootsCapability(
-                    options.capabilities(), options.roots() != null);
-            var clientInfo = new Implementation(options.name(), options.version(), options.title());
-            var params = new InitializeParams(
-                    options.protocolVersion() == null ? McpVersion.LATEST : options.protocolVersion(),
-                    capabilities, clientInfo);
-            var requestOptions = new McpRequestOptions(null, options.requestTimeoutMs(), null);
-            var raw = await(requestInternal("initialize", params, requestOptions, true));
-            var result = McpClientValidators.validateInitializeResult(raw);
-            if (!McpVersion.SUPPORTED.contains(result.protocolVersion())) {
-                throw new IllegalStateException(
-                        "MCP server selected unsupported protocol version " + result.protocolVersion());
-            }
-            initialize = result;
-            t.setProtocolVersion(result.protocolVersion());
-            await(notifyInternal("notifications/initialized", null, true));
-            synchronized (lock) {
-                state = State.CONNECTED;
-            }
-            return result;
+            return McpClientNegotiation.negotiate(this, t);
         } catch (Throwable error) {
             close().join();
             throw error;
@@ -167,7 +155,7 @@ public final class McpClient {
         return notifyInternal(method, params, false);
     }
 
-    private CompletableFuture<Object> requestInternal(
+    CompletableFuture<Object> requestInternal(
             String method, @Nullable Object rawParams, McpRequestOptions options,
             boolean allowConnecting) {
         McpTransport t;
@@ -181,6 +169,9 @@ public final class McpClient {
             }
             id = nextRequestId++;
             params = rawParams == null ? null : McpClientWires.toWire(rawParams);
+            if (stateless) {
+                params = StatelessProtocol.enrichParams(params, clientInfo, clientCapabilities);
+            }
             if (options.onProgress() != null) {
                 params = McpClientWires.withProgressToken(params, id);
             }
@@ -217,7 +208,7 @@ public final class McpClient {
         return entry.future();
     }
 
-    private CompletableFuture<Void> notifyInternal(
+    CompletableFuture<Void> notifyInternal(
             String method, @Nullable Object rawParams, boolean allowConnecting) {
         McpTransport t;
         synchronized (lock) {
@@ -336,6 +327,12 @@ public final class McpClient {
     }
 
     // ------------------------------------------------------ package-private
+
+    void markConnected() {
+        synchronized (lock) {
+            state = State.CONNECTED;
+        }
+    }
 
     @Nullable Pending pendingEntry(long id) {
         synchronized (lock) {
