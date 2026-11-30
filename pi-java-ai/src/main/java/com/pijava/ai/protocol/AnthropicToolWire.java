@@ -149,12 +149,13 @@ final class AnthropicToolWire {
 
     /**
      * pi {@code :1914-1929} 的 {@code legacyInputSchema}：根只保留
-     * {@code type/properties/required} 与可选的 {@code additionalProperties/$defs/definitions}。
+     * {@code type/properties/required} 与可选的
+     * {@code $schema/additionalProperties/$defs/definitions}（4245b07b4：声明方言必须保留）。
      * 其余根键（尤其 {@code anyOf}/{@code oneOf}/{@code allOf}）不发 —— Anthropic 对根
      * union 直接 400；{@code properties}/{@code required} 缺席时补 {@code {}}／{@code []}。
      *
      * <p>缺省用 {@code == null}（pi 的 {@code ??}）：键存在但值为 {@code null} 同样补缺省；
-     * 三个可选键用 {@code containsKey}（pi 的 {@code !== undefined}），显式 {@code null}
+     * 四个可选键用 {@code containsKey}（pi 的 {@code !== undefined}），显式 {@code null}
      * 照发。</p>
      */
     private static Map<String, Object> legacyInputSchema(Map<String, Object> schema) {
@@ -162,7 +163,7 @@ final class AnthropicToolWire {
         legacy.put("type", "object");
         legacy.put("properties", schema.get("properties") == null ? Map.of() : schema.get("properties"));
         legacy.put("required", schema.get("required") == null ? List.of() : schema.get("required"));
-        for (var key : List.of("additionalProperties", "$defs", "definitions")) {
+        for (var key : List.of("additionalProperties", "$schema", "$defs", "definitions")) {
             if (schema.containsKey(key)) {
                 legacy.put(key, schema.get(key));
             }

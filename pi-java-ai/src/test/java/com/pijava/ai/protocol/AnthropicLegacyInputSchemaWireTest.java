@@ -16,7 +16,10 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import com.pijava.ai.api.ApiOptions;
+import com.pijava.ai.api.ConstrainedSampling;
+import com.pijava.ai.api.JsonSchemaSampling;
 import com.pijava.ai.api.StreamRequest;
+import com.pijava.ai.api.StrictMode;
 import com.pijava.ai.api.ToolDefinition;
 import com.pijava.ai.catalog.ModelCompat;
 import com.pijava.ai.catalog.ModelInfo;
@@ -30,18 +33,19 @@ import com.pijava.ai.thinking.ThinkingLevelMap;
 /**
  * #114 余项：Anthropic **非 strict** 工具的根 schema 归一化。
  *
- * <p>pi {@code anthropic-messages.ts:1914-1929} 的 {@code legacyInputSchema} 只发
- * {@code type/properties/required} 与可选的 {@code additionalProperties/$defs/definitions}：
- * 根 {@code title}/{@code $schema}/{@code anyOf} 等一律不发（Anthropic 对根 union 直接 400），
- * {@code properties}/{@code required} 缺席时补 {@code {}}／{@code []}。观测面是真出站请求体。</p>
+ * <p>pi {@code anthropic-messages.ts:1791-1817} 的 {@code legacyInputSchema} 发
+ * {@code type/properties/required} 与可选的 {@code $schema/additionalProperties/$defs/definitions}：
+ * 根 {@code title}/{@code anyOf} 等仍不发（Anthropic 对根 union 直接 400），但声明的
+ * {@code $schema} 方言必须保留（4245b07b4），{@code properties}/{@code required} 缺席时补
+ * {@code {}}／{@code []}。观测面是真出站请求体。</p>
  */
 class AnthropicLegacyInputSchemaWireTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    /** 根含额外键、且缺 {@code required}：归一化后只余白名单六键，{@code required} 补空数组。 */
+    /** 根含额外键、且缺 {@code required}：保留声明方言，其余白名单外根键丢弃。 */
     @Test
-    void nonStrictSchemaDropsOtherRootKeysAndDefaultsRequired() throws Exception {
+    void nonStrictSchemaKeepsDeclaredDialectAndDefaultsRequired() throws Exception {
         var schema = new LinkedHashMap<String, Object>();
         schema.put("type", "object");
         schema.put("title", "Thing");
@@ -55,14 +59,29 @@ class AnthropicLegacyInputSchemaWireTest {
         var input = inputSchema(capture(tool("legacy", schema)));
 
         assertThat(fieldNames(input)).containsExactly(
-            "type", "properties", "required", "additionalProperties", "$defs", "definitions");
+            "type", "properties", "required", "additionalProperties", "$schema", "$defs", "definitions");
         assertThat(input.path("type").asText()).isEqualTo("object");
         assertThat(input.path("required").isArray()).isTrue();
         assertThat(input.path("required")).isEmpty();
         assertThat(input.path("properties").path("path").path("type").asText()).isEqualTo("string");
         assertThat(input.has("title")).isFalse();
-        assertThat(input.has("$schema")).isFalse();
+        assertThat(input.path("$schema").asText())
+            .isEqualTo("https://json-schema.org/draft/2020-12/schema");
         assertThat(input.has("anyOf")).isFalse();
+    }
+
+    @Test
+    void strictSchemaKeepsDeclaredDialectToo() throws Exception {
+        var schema = new LinkedHashMap<String, Object>();
+        schema.put("type", "object");
+        schema.put("$schema", "https://json-schema.org/draft/2020-12/schema");
+        schema.put("properties", Map.of("path", Map.of("type", "string")));
+
+        var input = inputSchema(capture(tool("strict", schema,
+            new JsonSchemaSampling(StrictMode.PREFER))));
+
+        assertThat(input.path("$schema").asText())
+            .isEqualTo("https://json-schema.org/draft/2020-12/schema");
     }
 
     /** 缺 {@code properties} 补 {@code {}}；没有 {@code additionalProperties} 就不发该键。 */
@@ -83,6 +102,12 @@ class AnthropicLegacyInputSchemaWireTest {
 
     private static ToolDefinition tool(String name, Map<String, Object> schema) {
         return new ToolDefinition(name, name + " tool", schema);
+    }
+
+    private static ToolDefinition tool(String name, Map<String, Object> schema,
+                                       ConstrainedSampling sampling) {
+        return new ToolDefinition(name, name + " tool", schema, name, null,
+            List.of(), "default", sampling);
     }
 
     private static JsonNode inputSchema(String rawBody) throws Exception {
