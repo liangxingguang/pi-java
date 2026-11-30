@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -75,9 +76,10 @@ class McpHttpHeadersTest {
         assertThat(McpHttpHeaders.toolHeaderBindings(Map.of(
                 "properties", Map.of("a", Map.of("type", "string", "x-mcp-header", "bad name")))).reason())
                 .isEqualTo("x-mcp-header \"bad name\" is not a valid header name");
-        assertThat(McpHttpHeaders.toolHeaderBindings(Map.of("properties", Map.of(
-                "a", Map.of("type", "string", "x-mcp-header", "X"),
-                "b", Map.of("type", "string", "x-mcp-header", "x")))).reason())
+        var properties = new LinkedHashMap<String, Object>();
+        properties.put("a", Map.of("type", "string", "x-mcp-header", "X"));
+        properties.put("b", Map.of("type", "string", "x-mcp-header", "x"));
+        assertThat(McpHttpHeaders.toolHeaderBindings(Map.of("properties", properties)).reason())
                 .isEqualTo("x-mcp-header \"x\" is not unique");
     }
 

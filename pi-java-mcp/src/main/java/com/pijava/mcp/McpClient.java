@@ -17,6 +17,7 @@ import com.pijava.mcp.protocol.Implementation;
 import com.pijava.mcp.protocol.http.McpHttpHeaders;
 import com.pijava.mcp.protocol.InitializeResult;
 import com.pijava.mcp.protocol.McpTool;
+import com.pijava.mcp.protocol.McpSubscriptionFilter;
 import com.pijava.mcp.protocol.ProgressNotification;
 import com.pijava.mcp.protocol.ReadResourceResult;
 import com.pijava.mcp.protocol.Resource;
@@ -85,7 +86,6 @@ public final class McpClient {
         }
     }
 
-
     /** Connection state as the wire word ("idle"/"connecting"/"connected"/"closed"). */
     public String connectionState() {
         synchronized (lock) {
@@ -144,7 +144,6 @@ public final class McpClient {
         }
     }
 
-
     /** Send a request (client.ts:250-256). */
     public CompletableFuture<Object> request(String method, @Nullable Object params,
                                              McpRequestOptions options) {
@@ -169,6 +168,9 @@ public final class McpClient {
                 throw new McpAbortError();
             }
             id = nextRequestId++;
+            if (options.onRequestId() != null) {
+                options.onRequestId().accept(id);
+            }
             params = rawParams == null ? null : McpClientWires.toWire(rawParams);
             if (stateless) {
                 params = StatelessProtocol.enrichParams(params, clientInfo, clientCapabilities);
@@ -236,7 +238,6 @@ public final class McpClient {
         throw new McpConnectionClosedError("MCP client is " + state.name().toLowerCase());
     }
 
-
     /** Register a handler for a server request (client.ts:262-267). */
     public Runnable setRequestHandler(String method, RequestHandler handler) {
         return registrations.setRequestHandler(method, handler);
@@ -248,20 +249,13 @@ public final class McpClient {
     }
 
     /** Subscribe to client errors (client.ts:279-282). */
-    public Runnable onError(Consumer<Throwable> listener) {
-        return registrations.onError(listener);
-    }
+    public Runnable onError(Consumer<Throwable> listener) { return registrations.onError(listener); }
 
     /** Subscribe once to close (client.ts:284-288). */
-    public Runnable onClose(Runnable listener) {
-        return registrations.onClose(listener);
-    }
-
+    public Runnable onClose(Runnable listener) { return registrations.onClose(listener); }
 
     /** Ping the server (client.ts:290-292). */
-    public CompletableFuture<Void> ping(McpRequestOptions options) {
-        return McpClientShortcuts.ping(this, options);
-    }
+    public CompletableFuture<Void> ping(McpRequestOptions options) { return McpClientShortcuts.ping(this, options); }
 
     /** List every tool, through all pages (client.ts:294-296). */
     public CompletableFuture<List<McpTool>> listTools(McpRequestOptions options) {
@@ -299,6 +293,12 @@ public final class McpClient {
     public CompletableFuture<CallToolResult> callTool(
             String name, @Nullable Map<String, Object> args, McpRequestOptions options) {
         return McpClientShortcuts.callTool(this, name, args, options);
+    }
+
+    /** Open a stateless subscription (client.ts:616-666). */
+    public CompletableFuture<McpSubscription> listen(McpSubscriptionFilter filter,
+                                                     McpRequestOptions options) {
+        return McpClientSubscriptions.listen(this, filter, options);
     }
 
     // ----------------------------------------------------------------- close
@@ -400,14 +400,10 @@ public final class McpClient {
         armTimeout(id, timeoutMs, cancellable);
     }
 
-    void reportError(Throwable error) {
-        registrations.reportError(error);
-    }
+    void reportError(Throwable error) { registrations.reportError(error); }
 
     /** Registrations (same-package inbox access). */
-    McpClientRegistrations registrations() {
-        return registrations;
-    }
+    McpClientRegistrations registrations() { return registrations; }
 
     <T> T await(CompletableFuture<T> future) {
         try {

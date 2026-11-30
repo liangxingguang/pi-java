@@ -2,6 +2,7 @@ package com.pijava.mcp;
 
 import java.util.Map;
 
+import com.pijava.mcp.protocol.McpSubscriptionFilter;
 import com.pijava.mcp.protocol.jsonrpc.JsonRpcErrorCode;
 import com.pijava.mcp.protocol.jsonrpc.JsonRpcIds;
 import com.pijava.mcp.protocol.jsonrpc.JsonRpcMessages;
@@ -108,6 +109,8 @@ final class McpClientInbox {
             handleProgress(params);
         } else if ("notifications/cancelled".equals(method)) {
             handleCancelled(params);
+        } else if ("notifications/subscriptions/acknowledged".equals(method)) {
+            handleSubscriptionAcknowledgement(params);
         }
         for (var listener : client.registrations().notificationListenerSnapshot(method)) {
             try {
@@ -146,13 +149,23 @@ final class McpClientInbox {
         }
     }
 
-    /** client.ts:544-546 */
+    /** client.ts:876-880 / stateless.ts:110-130 */
+    private void handleSubscriptionAcknowledgement(Object raw) {
+        var id = McpSubscriptionFilter.subscriptionIdOf(raw);
+        if (id != null) {
+            client.registrations().acknowledgeSubscription(
+                    id, McpSubscriptionFilter.fromWire(raw));
+        }
+    }
+
+    /** client.ts:544-546,903-907 */
     private void handleCancelled(Object raw) {
         if (raw instanceof Map<?, ?> params && params.get("requestId") != null) {
             var signal = client.findIncoming(params.get("requestId"));
             if (signal != null) {
                 signal.abort();
             }
+            client.registrations().endSubscription(params.get("requestId"));
         }
     }
 

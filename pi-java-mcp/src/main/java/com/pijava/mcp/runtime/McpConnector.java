@@ -9,7 +9,9 @@ import com.pijava.mcp.McpClientOptions;
 import com.pijava.mcp.McpRequestOptions;
 import com.pijava.mcp.config.McpServerConfig;
 import com.pijava.mcp.protocol.McpProtocolMode;
+import com.pijava.mcp.protocol.McpSubscriptionFilter;
 import com.pijava.mcp.protocol.McpTool;
+import com.pijava.mcp.protocol.McpVersion;
 import com.pijava.mcp.protocol.Root;
 import com.pijava.mcp.transport.McpTransport;
 import com.pijava.mcp.transport.StdioTransport;
@@ -22,6 +24,9 @@ final class McpConnector {
 
     /** Delays between attempts to connect to an HTTP server that failed with a transient error. */
     private static final long[] CONNECT_RETRY_DELAYS_MS = {250, 1_000};
+
+    /** Delays before reopening a stateless tool-change subscription (runtime.ts:63). */
+    private static final long[] LISTEN_RETRY_DELAYS_MS = {1_000, 5_000, 30_000};
 
     /** How much of a failed stdio server's stderr is kept ({@code runtime.ts:48}). */
     private static final int STDERR_TAIL_CHARS = 2_000;
@@ -97,6 +102,11 @@ final class McpConnector {
             conn.error = null;
             conn.options.onTools().accept(conn);
             conn.changed();
+            if (McpVersion.STATELESS.equals(client.protocolVersion())
+                    && capabilities.tools() != null
+                    && Boolean.TRUE.equals(capabilities.tools().listChanged())) {
+                Thread.startVirtualThread(() -> watchToolChanges(conn, client));
+            }
             return client;
         } catch (Exception failure) {
             try {
@@ -162,6 +172,47 @@ final class McpConnector {
                     + McpConnectionSupport.errorMessage(McpConnectionSupport.unwrap(failure));
         }
         conn.changed();
+    }
+
+    /** stateless.ts:437-500: keep one tool-change subscription open while connected. */
+    private static void watchToolChanges(McpServerConnection conn, McpClient client) {
+        var lastDelay = LISTEN_RETRY_DELAYS_MS[LISTEN_RETRY_DELAYS_MS.length - 1];
+        var ends = 0;
+        for (var opened = 0; current(conn, client); opened++) {
+            var openedAt = System.currentTimeMillis();
+            try {
+                var subscription = client.listen(
+                        new McpSubscriptionFilter(true, null, null, null),
+                        McpRequestOptions.none()).get();
+                if (!Boolean.TRUE.equals(subscription.notifications().toolsListChanged())) {
+                    subscription.close();
+                    return;
+                }
+                if (opened > 0) {
+                    refreshTools(conn, client);
+                }
+                subscription.closed().get();
+            } catch (Exception ignored) {
+                // An ended or failed subscription is reopened below.
+            }
+            ends = System.currentTimeMillis() - openedAt > lastDelay ? 1 : ends + 1;
+            var delay = ends - 1 < LISTEN_RETRY_DELAYS_MS.length
+                    ? LISTEN_RETRY_DELAYS_MS[ends - 1] : -1;
+            if (delay < 0 || !current(conn, client)) {
+                return;
+            }
+            try {
+                Thread.sleep(delay);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+        }
+    }
+
+    private static boolean current(McpServerConnection conn, McpClient client) {
+        return conn.client == client && !conn.closed
+                && "connected".equals(client.connectionState());
     }
 
 }

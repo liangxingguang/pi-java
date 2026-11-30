@@ -2,10 +2,15 @@ package com.pijava.mcp;
 
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 import org.jspecify.annotations.Nullable;
+
+import com.pijava.mcp.protocol.McpSubscriptionFilter;
+import com.pijava.mcp.protocol.jsonrpc.JsonRpcIds;
 
 /**
  * Handlers and listener subscriptions of an {@link McpClient}
@@ -18,6 +23,11 @@ final class McpClientRegistrations {
             new java.util.HashMap<>();
     private final List<Consumer<Throwable>> errorListeners = new CopyOnWriteArrayList<>();
     private final List<Runnable> closeListeners = new CopyOnWriteArrayList<>();
+    private final Map<Long, Subscription> subscriptions = new ConcurrentHashMap<>();
+
+    /** One open subscription (client.ts:617-634). */
+    record Subscription(CompletableFuture<McpSubscriptionFilter> acknowledge, Runnable end) {
+    }
 
     /** Register (replace) a handler for a server request (client.ts:262-267). */
     Runnable setRequestHandler(String method, RequestHandler handler) {
@@ -91,5 +101,38 @@ final class McpClientRegistrations {
         for (var listener : closeListeners) {
             listener.run();
         }
+    }
+
+    /** Track a subscription by its request id. */
+    void addSubscription(long id, CompletableFuture<McpSubscriptionFilter> acknowledge,
+                         Runnable end) {
+        subscriptions.put(id, new Subscription(acknowledge, end));
+    }
+
+    /** Forget a subscription once its stream closes. */
+    void removeSubscription(long id) {
+        subscriptions.remove(id);
+    }
+
+    /** Acknowledge a subscription using the id in {@code params._meta}. */
+    void acknowledgeSubscription(Object rawId, McpSubscriptionFilter filter) {
+        var subscription = find(rawId);
+        if (subscription != null && !subscription.acknowledge().isDone()) {
+            subscription.acknowledge().complete(filter);
+        }
+    }
+
+    /** End a subscription cancelled by the server. */
+    void endSubscription(Object rawId) {
+        var subscription = find(rawId);
+        if (subscription != null) {
+            subscription.end().run();
+        }
+    }
+
+    private @Nullable Subscription find(Object rawId) {
+        var normalized = JsonRpcIds.normalizeOwnRequestId(rawId);
+        return normalized instanceof Number number
+                ? subscriptions.get(number.longValue()) : null;
     }
 }
