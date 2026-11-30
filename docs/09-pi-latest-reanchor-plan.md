@@ -6,24 +6,14 @@
 
 ## 1. 剩余差距总览
 
-> L0 telemetry、L1 AI（B304 已闭环）、L2 agent-core、L6 会话/评测与 L8 examples 不在本稿范围。
+> L0 telemetry、L1 AI（B304 已闭环）、L2 agent-core、L5 coding-agent（B305 已闭环）、L6 会话/评测与 L8 examples 不在本稿范围。
 
 | 层 | 当前读数 | 未对齐项 |
 |---|---:|---|
-| L5 coding-agent（map/04） | **455.5/462＝98.6%** | 4 项：`notices.*`／`E3-18`／`project_trust`／`--agent-dir` |
 | L7 TUI/web（map/05） | **245.5/251＝97.8%** | 4 项：`K27`／`R14`／`K18`／OSC 7577 |
-| **合计 L0–L7** | **1,385.0/1,397＝99.1%** | 切锚前为 1,381.5/1,384＝99.8% |
+| **合计 L0–L7** | **1,391.5/1,397＝99.6%** | 切锚前为 1,381.5/1,384＝99.8% |
 
-## 2. L5 coding-agent（4 项，ΔΣw +4、扣 2.5）
-
-| 单元 | 权重 | 扣分 | 缺口摘要 | 详情 |
-|---|---:|---:|---|---|
-| `E2-14` → `notices.*` | 1→4 | 1.0 | `showCacheMissNotices` 已拆为 4 个 `notices.*` 键，pi-java 仍单键 | `docs/04` §1.5 |
-| `E3-18` bash 执行条目 | 1 | 0.5 | 无 `acceptingOutput` 等价状态，命令结束后余留输出仍可能累计 | 同上 |
-| `project_trust` | 2 | 1.0 | 未采用 `ExtensionBlockedStatus.permission` 形态 | 同上 |
-| CLI `--agent-dir` | 1 | 0 | 缺失，仅环境变量 | 同上 |
-
-## 3. L7 TUI/web（4 项，ΔΣw +1、扣 2.0）
+## 2. L7 TUI/web（4 项，ΔΣw +1、扣 2.0）
 
 | 单元 | 权重 | 扣分 | 缺口摘要 | 详情 |
 |---|---:|---:|---|---|
@@ -32,7 +22,7 @@
 | `K18` 键位提示 | 2 | 1.0 | 设置选择器硬编码 `Enter/Space to change · Esc to cancel` | 同上 |
 | OSC 7577 会话恢复 | 1 | 0 | 报告 resume 命令，pi-java 无 | 同上 |
 
-## 4. 关闭口径
+## 3. 关闭口径
 
 1. 逐项修完后回填对应 `docs/map/` 行、`docs/05` §1 与 `docs/04` §1，读数按加权公式复算。
 2. 无法消除的差异登记 D 窄差后再复算；未编号前不进入发布读数。

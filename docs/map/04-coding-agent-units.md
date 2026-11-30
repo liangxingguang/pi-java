@@ -1,7 +1,7 @@
 ﻿# 04 CLI 宿主 / 产品层（pi-java-coding-agent）
 
 > 【背景摘要】本图是 coding-agent（CLI 宿主 / 产品层）的全量加权盘点：CLI 参数、子命令、slash 命令、扩展系统、settings 键、会话管理、包管理器等逐单元判定与证据。开放缺口的权威台账是 [`../04-open-items-register.md`](../04-open-items-register.md)。
-> **当前锚点 `31f506b8b`**：读数 **`455.5/462＝98.6%`**（`notices.*`／`E3-18`／`project_trust`／`--agent-dir`，见 [`../04` §1.5](../04-open-items-register.md)）；旧锚点 `a00a5048d` 为 458/458。
+> **当前锚点 `31f506b8b`**：读数 **`462/462＝100%`**（B305 四项收口，见 [`../04` §1.5](../04-open-items-register.md)）；旧锚点 `a00a5048d` 为 458/458。
 
 ## 基准与口径
 
