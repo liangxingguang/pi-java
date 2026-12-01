@@ -8,8 +8,8 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 会话 → 自包含 HTML 导出（P6-12）。
@@ -424,7 +424,7 @@ public final class HtmlExporter {
     private String pretty(JsonNode node) {
         try {
             return json.writerWithDefaultPrettyPrinter().writeValueAsString(node);
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             return node.toString();
         }
     }

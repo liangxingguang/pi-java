@@ -2,7 +2,7 @@ package com.pijava.ai.api;
 
 import java.util.List;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.ai.message.ContentBlock;
 import com.pijava.ai.model.ModelId;
 

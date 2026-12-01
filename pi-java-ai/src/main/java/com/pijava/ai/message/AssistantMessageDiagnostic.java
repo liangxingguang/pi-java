@@ -1,7 +1,7 @@
 package com.pijava.ai.message;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 助手消息上的一条 provider/运行时诊断（pi {@code AssistantMessageDiagnostic}，

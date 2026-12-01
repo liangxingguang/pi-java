@@ -6,11 +6,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import com.pijava.agent.context.ContextUsageEstimator;
 import com.pijava.ai.message.Message;
 import com.pijava.coding.agent.core.Settings;
@@ -148,7 +148,7 @@ public final class BugReport {
             var copy = MAPPER.createObjectNode();
             value.properties().forEach(field -> {
                 if (isSensitiveKey(field.getKey())) {
-                    copy.set(field.getKey(), TextNode.valueOf(REDACTED));
+                    copy.set(field.getKey(), StringNode.valueOf(REDACTED));
                 } else {
                     copy.set(field.getKey(), redactJsonValue(field.getValue()));
                 }
@@ -160,12 +160,12 @@ public final class BugReport {
             var result = MAPPER.createArrayNode();
             copy.forEach(element -> result.add(
                 element.isTextual()
-                    ? TextNode.valueOf(redactUrl(element.textValue()))
+                    ? StringNode.valueOf(redactUrl(element.textValue()))
                     : redactJsonValue(element)));
             return result;
         }
         if (value.isTextual()) {
-            return TextNode.valueOf(redactUrl(value.textValue()));
+            return StringNode.valueOf(redactUrl(value.textValue()));
         }
         return value;
     }

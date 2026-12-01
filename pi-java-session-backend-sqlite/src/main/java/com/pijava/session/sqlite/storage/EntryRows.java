@@ -4,7 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.agent.entry.Entry;
 import com.pijava.agent.session.EntryCursor;
 import com.pijava.agent.session.EntryOrder;
@@ -32,7 +32,7 @@ public final class EntryRows {
     public static String entryPayload(Entry entry) {
         try {
             JsonNode node = com.pijava.agent.session.jsonl.SessionWireShape.toPiTree(entry);
-            var object = (com.fasterxml.jackson.databind.node.ObjectNode) node;
+            var object = (tools.jackson.databind.node.ObjectNode) node;
             object.remove("id");
             object.remove("seq");
             object.remove("parentId");

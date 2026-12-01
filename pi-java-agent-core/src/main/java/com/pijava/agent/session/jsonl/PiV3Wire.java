@@ -5,9 +5,9 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.agent.entry.Entry;
 import com.pijava.agent.session.SessionJson;
 import com.pijava.agent.session.SessionMutation;
@@ -88,7 +88,7 @@ public final class PiV3Wire {
         }
         try {
             return SessionJson.mapper().writeValueAsString(node) + "\n";
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to encode header", e);
         }
     }

@@ -1,6 +1,6 @@
 package com.pijava.ai.telemetry;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.telemetry.TelemetryAttributeDefinition;
 import com.pijava.telemetry.TelemetryAttributeDefinition.NumberAttribute;
 import com.pijava.telemetry.TelemetryAttributeDefinition.StringAttribute;

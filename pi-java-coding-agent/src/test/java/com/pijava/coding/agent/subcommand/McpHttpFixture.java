@@ -63,7 +63,7 @@ final class McpHttpFixture {
         }
     }
 
-    private static String reply(com.fasterxml.jackson.databind.JsonNode request) {
+    private static String reply(tools.jackson.databind.JsonNode request) {
         var result = switch (request.path("method").asText()) {
             case "initialize" -> "{\"protocolVersion\":\"2025-11-25\","
                     + "\"capabilities\":{\"tools\":{}},"

@@ -10,7 +10,7 @@ import java.util.concurrent.Executor;
 
 import org.jspecify.annotations.Nullable;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.coding.agent.core.AgentSession;
 import com.pijava.coding.agent.extension.DefaultExtensionContext;
 import com.pijava.coding.agent.extension.ExtensionContext;
@@ -249,7 +249,7 @@ public final class McpExtension implements PiExtension {
             handle.extensionPath = registered.extensionPath();
             try {
                 handle.registeredConfig = json.writeValueAsString(registered.config());
-            } catch (com.fasterxml.jackson.core.JsonProcessingException impossible) {
+            } catch (tools.jackson.core.JacksonException impossible) {
                 handle.registeredConfig = String.valueOf(registered.config());
             }
             servers.add(handle);

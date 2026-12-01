@@ -2,8 +2,9 @@ package com.pijava.coding.agent.mode;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import com.pijava.agent.tool.ToolResult;
 import com.pijava.ai.Usage;
@@ -36,7 +37,7 @@ import com.pijava.coding.agent.core.WireJson;
  */
 public final class JsonEventMapper {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper()
+    private static final ObjectMapper MAPPER = JsonMapper.builder()
         .addMixIn(StreamEvent.class, StreamEventMixin.class)
         .addMixIn(Message.class, MessageMixin.class)
         // 包⑩（原 docs/37）**止血**：此前这里是**裸** ObjectMapper ⇒ 带 `Instant` 的消息
@@ -44,7 +45,8 @@ public final class JsonEventMapper {
         // 给每条消息都挂了 `Instant.now()` ⇒ 生产上 RPC 客户端**收不到 agent_end**
         // （`SessionEventHub` 逐个 listener catch 掉该帧，见 原 docs/33 §5-N1）。
         // 包⑪ 把同一手法提成 `WireJson`（同一成因还咬了命令线，台账 B52）。
-        .registerModule(WireJson.instantAsEpochMillis());
+        .addModule(WireJson.instantAsEpochMillis())
+        .build();
 
     /** 对 StreamEvent 全变体忽略 {@code partial} 字段。 */
     @JsonIgnoreProperties("partial")
@@ -252,7 +254,7 @@ public final class JsonEventMapper {
         try {
             var terminal = terminalWireNode(event);
             return MAPPER.writeValueAsString(terminal != null ? terminal : event);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             return "{}";
         }
     }
@@ -268,7 +270,7 @@ public final class JsonEventMapper {
      * <p>终局事件多一个取处：{@code StreamDone.usage}（事件级计量副本，
      * {@code partial.usage()} 才是权威）。</p>
      */
-    private static com.fasterxml.jackson.databind.JsonNode normalizedUsage(StreamEvent event) {
+    private static tools.jackson.databind.JsonNode normalizedUsage(StreamEvent event) {
         var partial = event.partial();
         var info = partial == null ? null : partial.usage();
         if (info == null && event instanceof StreamEvent.StreamDone done) {
@@ -366,7 +368,7 @@ public final class JsonEventMapper {
      * <p><b>public 且被 web 面复用</b>（包⑦）：两个面（RPC 与 web）必须给出**同一个**
      * 形状，而「省哪三个键」是个容易两边写歪的细节 ⇒ 只留一处定义。</p>
      */
-    public static com.fasterxml.jackson.databind.JsonNode toolPayload(Object payload) {
+    public static tools.jackson.databind.JsonNode toolPayload(Object payload) {
         if (!(payload instanceof ToolResult<?> result)) {
             return MAPPER.valueToTree(payload);
         }

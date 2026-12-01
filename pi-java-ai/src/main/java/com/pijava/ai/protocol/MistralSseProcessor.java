@@ -4,8 +4,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.SubmissionPublisher;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 import com.pijava.ai.api.ProviderHooks;
 import com.pijava.ai.catalog.ModelInfo;
@@ -224,7 +224,7 @@ final class MistralSseProcessor {
                 }
             }
 
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             // Skip unparseable data lines
         }
     }

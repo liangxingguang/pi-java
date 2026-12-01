@@ -77,7 +77,7 @@ public final class Settings {
      * 非数组/非字符串成员不抛，消费点经
      * {@link ToolSelection#normalizeDefaultTools} 归一）。</p>
      */
-    public com.fasterxml.jackson.databind.JsonNode defaultTools;
+    public tools.jackson.databind.JsonNode defaultTools;
     public String doubleEscapeAction;
     public String treeFilterMode;
     public Integer editorPaddingX;

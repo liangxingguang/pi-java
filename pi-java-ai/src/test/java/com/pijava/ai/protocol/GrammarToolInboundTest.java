@@ -13,7 +13,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.Flow;
 import java.util.concurrent.TimeUnit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 
 import com.pijava.ai.api.ApiOptions;
@@ -242,13 +242,13 @@ class GrammarToolInboundTest {
     }
 
     private static String chunkFrame(
-            com.fasterxml.jackson.databind.node.ObjectNode delta,
+            tools.jackson.databind.node.ObjectNode delta,
             String finishReason) throws Exception {
         return chunkFrame(delta, finishReason, "c1");
     }
 
     private static String chunkFrame(
-            com.fasterxml.jackson.databind.node.ObjectNode delta,
+            tools.jackson.databind.node.ObjectNode delta,
             String finishReason, String responseId) throws Exception {
         var choice = JSON.createObjectNode();
         choice.put("index", 0);

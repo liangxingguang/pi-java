@@ -3,7 +3,7 @@ package com.pijava.web;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.ai.message.ContentBlock;
 import com.pijava.ai.message.Message;
 import com.pijava.ai.message.StopReason;
@@ -112,14 +112,14 @@ class WebWireJsonTest {
     /** 批 5（B148/B234）：assistant 五件新字段上 wire，缺席省略（含批 4 漏同步的 providerThinkingLevel）。 */
     @Test
     void assistantBatch5FieldsOnWire() {
-        var details = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode()
+        var details = new tools.jackson.databind.ObjectMapper().createObjectNode()
             .put("status", 500);
         var diagnostics = List.of(
             new com.pijava.ai.message.AssistantMessageDiagnostic(
                 "anthropic_input_transformations", 123L, null,
-                new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode()
+                new tools.jackson.databind.ObjectMapper().createObjectNode()
                     .set("transformations",
-                        new com.fasterxml.jackson.databind.ObjectMapper().createArrayNode())));
+                        new tools.jackson.databind.ObjectMapper().createArrayNode())));
         var m = new Message.AssistantMessage(
             List.of(new ContentBlock.TextContent("hi")),
             StopReason.STOP, null,
@@ -139,7 +139,7 @@ class WebWireJsonTest {
         assertThat(node.get("durationMs").asLong()).isEqualTo(88L);
         // 键序：model, responseModel, providerThinkingLevel, thinkingLevel, diagnostics
         var names = new java.util.ArrayList<String>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         assertThat(names.indexOf("model") + 1).isEqualTo(names.indexOf("responseModel"));
         assertThat(names.indexOf("responseModel") + 1)
             .isEqualTo(names.indexOf("providerThinkingLevel"));

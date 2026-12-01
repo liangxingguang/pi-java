@@ -6,7 +6,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.codemode.api.CodeModeData;
 import com.pijava.codemode.api.Protocol;
 import com.pijava.codemode.api.CodeModeVmLauncher.VmEvents;

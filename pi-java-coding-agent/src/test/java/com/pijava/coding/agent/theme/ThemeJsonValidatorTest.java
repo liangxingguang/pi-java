@@ -1,6 +1,6 @@
 package com.pijava.coding.agent.theme;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import org.junit.jupiter.api.Test;
 

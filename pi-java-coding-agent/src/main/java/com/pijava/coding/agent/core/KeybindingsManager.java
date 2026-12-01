@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -218,7 +218,7 @@ public final class KeybindingsManager {
             return Map.of();
         }
         var raw = new LinkedHashMap<String, JsonNode>();
-        for (var it = root.fields(); it.hasNext();) {
+        for (var it = root.properties().iterator(); it.hasNext();) {
             var entry = it.next();
             if ("$schema".equals(entry.getKey())) {
                 continue;

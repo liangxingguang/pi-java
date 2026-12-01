@@ -8,8 +8,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.agent.tool.AgentTool;
 import com.pijava.agent.tool.ExecutionMode;
 import com.pijava.agent.tool.FileInfo;
@@ -158,7 +158,7 @@ public final class EditTool {
                 if (editsRaw instanceof String json) {
                     try {
                         editsRaw = JSON.readValue(json, Object.class);
-                    } catch (JsonProcessingException ignored) {
+                    } catch (JacksonException ignored) {
                         editsRaw = null;
                     }
                 }

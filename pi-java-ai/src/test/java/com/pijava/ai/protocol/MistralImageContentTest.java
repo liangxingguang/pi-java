@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import com.pijava.ai.api.ApiOptions;
 import com.pijava.ai.api.StreamRequest;
@@ -67,7 +67,7 @@ class MistralImageContentTest {
             "buildRequestBodyMap", StreamRequest.class);
         method.setAccessible(true);
         var request = new StreamRequest(model, null, messages, List.of(), -1, -1);
-        return new com.fasterxml.jackson.databind.ObjectMapper()
+        return new tools.jackson.databind.ObjectMapper()
             .writeValueAsString(method.invoke(api, request));
     }
 

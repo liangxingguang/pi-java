@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import com.pijava.ai.api.ApiOptions;
 import com.pijava.ai.api.StreamRequest;
@@ -126,7 +126,7 @@ class CompletionsCacheControlWireTest {
 
     private static void collect(JsonNode node, String path, List<String> out) {
         if (node.isObject()) {
-            node.fieldNames().forEachRemaining(name -> {
+            node.propertyNames().forEach(name -> {
                 if ("cache_control".equals(name)) {
                     out.add(path + ".cache_control");
                 }

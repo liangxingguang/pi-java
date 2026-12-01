@@ -93,9 +93,9 @@ public final class FileOperationLists {
 
         /** pi {@code addFileOp}（utils.ts:47-60）的嵌套调用形（参数是 JsonNode）。 */
         private void addFromNestedCall(String toolName,
-                                       com.fasterxml.jackson.databind.JsonNode arguments) {
+                                       tools.jackson.databind.JsonNode arguments) {
             if (arguments == null
-                    || !(arguments.get("path") instanceof com.fasterxml.jackson.databind.JsonNode pathNode)
+                    || !(arguments.get("path") instanceof tools.jackson.databind.JsonNode pathNode)
                     || !pathNode.isTextual()) {
                 return;
             }

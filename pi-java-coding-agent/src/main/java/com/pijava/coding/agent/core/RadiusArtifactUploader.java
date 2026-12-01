@@ -8,8 +8,8 @@ import java.net.http.HttpResponse;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.ai.provider.builtin.RadiusProvider;
 
 /** Uploads the current branch as a Radius organization artifact. */
@@ -49,7 +49,7 @@ public final class RadiusArtifactUploader {
             JsonNode json = null;
             try {
                 json = JSON.readTree(response.body());
-            } catch (IOException ignored) {
+            } catch (tools.jackson.core.JacksonException ignored) {
                 // pi response.json().catch(() => null)
             }
             var artifact = json == null ? null : json.path("artifact");

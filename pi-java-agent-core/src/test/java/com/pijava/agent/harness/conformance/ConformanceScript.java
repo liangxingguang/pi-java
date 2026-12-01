@@ -1,15 +1,14 @@
 package com.pijava.agent.harness.conformance;
 
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * L5 差分剧本（{@code conformance/scripts/S*.json}）的 Java 侧模型。
@@ -153,8 +152,8 @@ record ConformanceScript(
         JsonNode root;
         try {
             root = MAPPER.readTree(Files.readString(file));
-        } catch (IOException e) {
-            throw new UncheckedIOException("cannot read script " + file, e);
+        } catch (IOException | tools.jackson.core.JacksonException e) {
+            throw new IllegalStateException("cannot read script " + file, e);
         }
         var tools = new ArrayList<Tool>();
         for (var node : root.path("tools")) {
@@ -271,7 +270,7 @@ record ConformanceScript(
         if (!node.isObject()) {
             return Map.of();
         }
-        return MAPPER.convertValue(node, new com.fasterxml.jackson.core.type.TypeReference<>() { });
+        return MAPPER.convertValue(node, new tools.jackson.core.type.TypeReference<>() { });
     }
 
     private static List<String> chunksOf(JsonNode node) {

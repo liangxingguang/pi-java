@@ -199,7 +199,7 @@ public final class PipeTransport extends AbstractMcpTransport {
     private void deliver(byte[] line) {
         try {
             emitMessage(McpJson.mapper().readValue(line, Object.class));
-        } catch (IOException error) {
+        } catch (tools.jackson.core.JacksonException error) {
             emitError(error);
         }
     }

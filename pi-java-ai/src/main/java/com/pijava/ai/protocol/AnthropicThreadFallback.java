@@ -108,7 +108,7 @@ final class AnthropicThreadFallback {
      */
     static AssistantMessageDiagnostic diagnostic(Decision decision,
                                                  AnthropicServiceException error) {
-        var details = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode();
+        var details = new tools.jackson.databind.ObjectMapper().createObjectNode();
         details.put("reason", decision.reason());
         return new AssistantMessageDiagnostic(
             "anthropic_thread_fallback",

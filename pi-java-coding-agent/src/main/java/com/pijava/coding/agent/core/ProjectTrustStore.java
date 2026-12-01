@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 批 23（docs/34 T3，裁决②）：pi {@code ProjectTrustStore}（trust-manager.ts:210-246）
@@ -162,7 +162,7 @@ public final class ProjectTrustStore {
                 text = text.substring(1);
             }
             parsed = MAPPER.readTree(text);
-        } catch (IOException e) {
+        } catch (IOException | tools.jackson.core.JacksonException e) {
             throw new IllegalStateException(
                 "Failed to read trust store " + trustPath + ": " + e.getMessage(), e);
         }
@@ -204,6 +204,8 @@ public final class ProjectTrustStore {
                 StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
+        } catch (tools.jackson.core.JacksonException e) {
+            throw new UncheckedIOException(new java.io.IOException(e));
         }
     }
 

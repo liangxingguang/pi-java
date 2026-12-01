@@ -3,7 +3,7 @@ package com.pijava.session.sqlite.storage;
 import java.util.List;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.agent.session.SessionError;
 import com.pijava.agent.session.SessionErrorCode;
 import com.pijava.agent.session.SessionJson;

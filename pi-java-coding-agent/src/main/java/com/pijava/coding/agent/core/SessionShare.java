@@ -6,8 +6,8 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 会话分享（P6-13）：把会话 JSONL 发布为 GitHub gist。
@@ -78,7 +78,7 @@ public final class SessionShare {
         JsonNode node;
         try {
             node = JSON.readTree(response.body());
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IOException("Gist response is not valid JSON", e);
         }
         var url = node.hasNonNull("html_url") ? node.get("html_url").asText() : null;

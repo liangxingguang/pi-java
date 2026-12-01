@@ -10,11 +10,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.function.Supplier;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.agent.tool.AgentTool;
 import com.pijava.agent.tool.ExecutionMode;
 import com.pijava.agent.tool.ToolContext;
@@ -212,7 +212,7 @@ public final class EvalFixtures {
             "cost", Map.of("input", 0, "output", 0, "cacheRead", 0, "cacheWrite", 0))));
         try {
             return MAPPER.writeValueAsString(Map.of("providers", Map.of(provider, definition)));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to render the models.json fixture", e);
         }
     }
@@ -258,7 +258,7 @@ public final class EvalFixtures {
         result.put("outputTokens", probe.outputTokens());
         try {
             return MAPPER.writeValueAsString(result);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to serialize the probe result", e);
         }
     }
@@ -436,7 +436,7 @@ public final class EvalFixtures {
         result.put("totalModels", added.totalModels());
         try {
             return MAPPER.writeValueAsString(result);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to serialize the added model", e);
         }
     }

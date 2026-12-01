@@ -1,8 +1,9 @@
 package com.pijava.mcp;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Jackson binding for the MCP wire format (snake_case; unknown {@code _meta}
@@ -13,9 +14,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public final class McpJson {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper()
+    private static final ObjectMapper MAPPER = JsonMapper.builder()
             .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-            .setSerializationInclusion(JsonInclude.Include.NON_NULL);
+            .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(
+                JsonInclude.Include.NON_NULL))
+            .build();
 
     private McpJson() {
     }

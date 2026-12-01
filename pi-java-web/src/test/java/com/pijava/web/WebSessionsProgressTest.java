@@ -161,7 +161,7 @@ class WebSessionsProgressTest {
 
     @Test
     void wireShapes() throws Exception {
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var mapper = new tools.jackson.databind.ObjectMapper();
         var progress = mapper.writeValueAsString(new WebProtocol.WebServerMessage.SessionsProgress(
             10, 25, List.of()));
         assertThat(progress).contains("\"type\":\"sessionsProgress\"")

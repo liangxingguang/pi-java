@@ -16,8 +16,9 @@ class RemoteModelWireTest {
 
     @Test
     void parsesFullPiModelAndIgnoresUnknownFields() throws Exception {
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper()
-            .disable(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+        var mapper = tools.jackson.databind.json.JsonMapper.builder()
+            .disable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .build();
         // pi Model 完整形状的超集：含 Java 不消费的 api/baseUrl/compat/tiers 等。
         var json = """
             {
@@ -64,7 +65,7 @@ class RemoteModelWireTest {
 
     @Test
     void absentOptionalFieldsDefaultSafely() throws Exception {
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var mapper = new tools.jackson.databind.ObjectMapper();
         var wire = mapper.readValue("""
             {"id":"m","contextWindow":1000,"maxTokens":100}""",
             RemoteModelWire.class);

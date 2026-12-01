@@ -6,7 +6,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.TimeUnit;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import com.pijava.ai.AbortSignal;
 import com.pijava.coding.agent.extension.ExtensionUiDialogOptions;
@@ -57,7 +57,7 @@ class RpcExtensionUITest {
     }
 
     /** 序列化后的平铺 JSON（pi 线格式断言面）。 */
-    private static com.fasterxml.jackson.databind.JsonNode wire(RpcExtensionUIRequest request)
+    private static tools.jackson.databind.JsonNode wire(RpcExtensionUIRequest request)
             throws Exception {
         return JSON.readTree(JSON.writeValueAsString(request));
     }

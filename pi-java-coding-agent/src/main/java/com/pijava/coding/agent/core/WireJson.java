@@ -1,12 +1,10 @@
 package com.pijava.coding.agent.core;
-
-import java.io.IOException;
 import java.time.Instant;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.module.SimpleModule;
 
 /**
  * 线格式共用的 Jackson 片段：给**写得出消息**的 mapper 补 {@code Instant} 处理。
@@ -39,10 +37,9 @@ public final class WireJson {
     }
 
     /** {@code Instant} → Unix 毫秒整数（pi 的 {@code timestamp: number}）。 */
-    public static final class EpochMilliSerializer extends JsonSerializer<Instant> {
+    public static final class EpochMilliSerializer extends ValueSerializer<Instant> {
         @Override
-        public void serialize(Instant value, JsonGenerator gen, SerializerProvider serializers)
-                throws IOException {
+        public void serialize(Instant value, JsonGenerator gen, SerializationContext serializers) {
             gen.writeNumber(value.toEpochMilli());
         }
     }

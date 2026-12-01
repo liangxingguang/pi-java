@@ -4,7 +4,8 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.pijava.coding.agent.core.WireJson;
 
@@ -23,8 +24,9 @@ public final class JsonlWriter {
      * ObjectMapper ⇒ 传 {@code success:false}（台账 B52）。同形止血见
      * {@link WireJson}。
      */
-    private static final ObjectMapper JSON = new ObjectMapper()
-        .registerModule(WireJson.instantAsEpochMillis());
+    private static final ObjectMapper JSON = JsonMapper.builder()
+        .addModule(WireJson.instantAsEpochMillis())
+        .build();
 
     private final OutputStream out;
 

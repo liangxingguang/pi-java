@@ -36,8 +36,8 @@ import org.junit.jupiter.api.Test;
  */
 class ResponsesReasoningCaptureTest {
 
-    private static final com.fasterxml.jackson.databind.ObjectMapper MAPPER =
-        new com.fasterxml.jackson.databind.ObjectMapper();
+    private static final tools.jackson.databind.ObjectMapper MAPPER =
+        new tools.jackson.databind.ObjectMapper();
 
     private HttpServer server;
 

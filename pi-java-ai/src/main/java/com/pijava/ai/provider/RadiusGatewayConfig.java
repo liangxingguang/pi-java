@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.ai.catalog.ModelCompat;
 import com.pijava.ai.catalog.ModelInfo;
 import com.pijava.ai.model.ModelCapability;
@@ -172,7 +172,7 @@ public record RadiusGatewayConfig(String baseUrl, List<ModelInfo> models,
             return ThinkingLevelMap.empty();
         }
         Map<ModelThinkingLevel, Optional<String>> entries = new LinkedHashMap<>();
-        node.fields().forEachRemaining(entry -> ModelThinkingLevel.parse(entry.getKey())
+        node.properties().forEach(entry -> ModelThinkingLevel.parse(entry.getKey())
             .ifPresent(level -> entries.put(level,
                 entry.getValue().isTextual() ? Optional.of(entry.getValue().textValue()) : Optional.empty())));
         return ThinkingLevelMap.of(entries);

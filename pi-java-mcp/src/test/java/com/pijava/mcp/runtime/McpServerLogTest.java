@@ -27,7 +27,7 @@ class McpServerLogTest {
     private static Object params(String json) {
         try {
             return McpJson.mapper().readTree(json);
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalArgumentException(json, e);
         }
     }

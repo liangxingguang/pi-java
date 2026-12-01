@@ -27,7 +27,7 @@ class JsonEventMapperExtensionErrorTest {
         assertThat(node.get("error").asText()).isEqualTo("boom");
         assertThat(node.has("stack")).as("stack 不上线（pi 同）").isFalse();
         var keys = new java.util.ArrayList<String>();
-        node.fieldNames().forEachRemaining(keys::add);
+        node.propertyNames().forEach(keys::add);
         assertThat(keys).containsExactlyInAnyOrder(
             "type", "extensionPath", "event", "error");
     }

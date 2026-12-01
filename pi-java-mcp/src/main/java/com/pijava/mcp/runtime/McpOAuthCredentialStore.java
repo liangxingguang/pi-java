@@ -19,10 +19,9 @@ import java.util.function.Function;
 
 import org.jspecify.annotations.Nullable;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.mcp.McpJson;
 import com.pijava.mcp.config.JsJson;
 import com.pijava.mcp.config.McpServerConfigs;
@@ -44,8 +43,7 @@ public final class McpOAuthCredentialStore {
     private static final String INDENT = "  ";
 
     /** Three states that are absent are omitted, the way JS omits {@code undefined}. */
-    private static final ObjectMapper STATES = McpJson.mapper().copy()
-            .setSerializationInclusion(JsonInclude.Include.NON_NULL);
+    private static final ObjectMapper STATES = McpJson.mapper();
 
     private static final long REFRESH_LOCK_WAIT_MS = 25_000;
     private static final long REFRESH_LOCK_RETRY_MS = 100;
@@ -148,7 +146,7 @@ public final class McpOAuthCredentialStore {
         JsonNode parsed;
         try {
             parsed = McpJson.mapper().readTree(content);
-        } catch (JsonProcessingException error) {
+        } catch (JacksonException error) {
             return new LinkedHashMap<>();
         }
         if (parsed == null || !parsed.isObject()) {

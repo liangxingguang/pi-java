@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.agent.session.SessionJson;
 import com.pijava.ai.Usage;
 import com.pijava.ai.api.ToolDefinition;
@@ -108,7 +108,7 @@ final class MessageJsonCodec {
             throw JsonlCodec.DecodeError.schema("has invalid sections");
         }
         var sections = new LinkedHashMap<String, String>();
-        node.fields().forEachRemaining(entry -> {
+        node.properties().forEach(entry -> {
             if (entry.getValue().isNull()) {
                 sections.put(entry.getKey(), null);
                 return;
@@ -185,7 +185,7 @@ final class MessageJsonCodec {
                 var variants = new java.util.LinkedHashMap<String, String>();
                 var variantsNode = node.get("variants");
                 if (variantsNode != null && variantsNode.isObject()) {
-                    var fields = variantsNode.fields();
+                    var fields = variantsNode.properties().iterator();
                     while (fields.hasNext()) {
                         var entry = fields.next();
                         if (!entry.getValue().isTextual()) {
@@ -314,7 +314,7 @@ final class MessageJsonCodec {
         }
         try {
             return SessionJson.mapper().convertValue(node,
-                new com.fasterxml.jackson.core.type.TypeReference<
+                new tools.jackson.core.type.TypeReference<
                     List<com.pijava.ai.message.AssistantMessageDiagnostic>>() {});
         } catch (IllegalArgumentException e) {
             throw JsonlCodec.DecodeError.schema("has invalid diagnostics entry");

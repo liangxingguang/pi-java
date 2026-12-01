@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.agent.session.SessionJson;
 
 /**
@@ -63,7 +63,7 @@ final class LegacyPiVersionMigrator {
         for (var entry : entries) {
             try {
                 rewritten.append(SessionJson.mapper().writeValueAsString(entry)).append('\n');
-            } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            } catch (tools.jackson.core.JacksonException e) {
                 throw new IllegalStateException("Failed to rewrite migrated session", e);
             }
         }
@@ -84,7 +84,7 @@ final class LegacyPiVersionMigrator {
                 if (node instanceof ObjectNode object) {
                     entries.add(object);
                 }
-            } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            } catch (tools.jackson.core.JacksonException e) {
                 // pi 的 JSON.parse 在该行失败时 catch 后跳过（session-manager.ts:361-366）。
             }
         }
@@ -97,7 +97,7 @@ final class LegacyPiVersionMigrator {
         String line = index >= 0 ? content.substring(0, index) : content;
         try {
             return SessionJson.mapper().readTree(line);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             return null;
         }
     }

@@ -197,7 +197,7 @@ class BashExecutionWireTest {
     }
 
     /** 读一个会话文件的所有行（跳过空行）。 */
-    private static java.util.List<com.fasterxml.jackson.databind.JsonNode> lines(Path file)
+    private static java.util.List<tools.jackson.databind.JsonNode> lines(Path file)
             throws Exception {
         var mapper = com.pijava.agent.session.SessionJson.mapper();
         return Files.readAllLines(file).stream()

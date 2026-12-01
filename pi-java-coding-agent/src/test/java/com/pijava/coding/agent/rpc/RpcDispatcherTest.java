@@ -28,8 +28,8 @@ import com.pijava.coding.agent.support.RecordingChatProvider;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -56,7 +56,7 @@ class RpcDispatcherTest {
         assertThat(output).contains("\"type\":\"agent_end\"");
         assertThat(output).contains("\"type\":\"agent_settled\"");
         // 事件信封不带顶层 id（无关联通知流）；response 行除外。
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var mapper = new tools.jackson.databind.ObjectMapper();
         assertThat(output.lines()
             .filter(l -> !l.isBlank())
             .map(l -> {
@@ -431,9 +431,9 @@ class RpcDispatcherTest {
             .anyMatch(text -> text.startsWith("<conversation>")
                 && text.endsWith("\n\nAdditional focus: Focus on auth"));
         var payload = payloadOf(output, "1");
-        var fieldNames = ((com.fasterxml.jackson.databind.node.ObjectNode) payload).fieldNames();
+        var fieldNames = ((tools.jackson.databind.node.ObjectNode) payload).propertyNames();
         var names = new java.util.ArrayList<String>();
-        fieldNames.forEachRemaining(names::add);
+        fieldNames.forEach(names::add);
         assertThat(names)
             .as("pi compaction.ts:926-931：恰好 5 个键，estimatedTokensAfter 不上线")
             .containsExactlyInAnyOrder(

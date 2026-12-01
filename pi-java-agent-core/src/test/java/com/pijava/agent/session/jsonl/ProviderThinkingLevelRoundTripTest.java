@@ -33,7 +33,7 @@ class ProviderThinkingLevelRoundTripTest {
 
         assertThat(node.get("providerThinkingLevel").asText()).isEqualTo("high");
         var names = new java.util.ArrayList<String>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         // 键序紧跟 model（pi types.ts 的声明位置）。
         assertThat(names.indexOf("model") + 1).isEqualTo(names.indexOf("providerThinkingLevel"));
     }

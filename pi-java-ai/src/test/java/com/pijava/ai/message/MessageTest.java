@@ -162,7 +162,7 @@ class MessageTest {
                 .withDurationMs(42L)
                 .withDiagnostics(List.of(new AssistantMessageDiagnostic(
                     "pi_messages_rewrite", 123L, null,
-                    new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode()
+                    new tools.jackson.databind.ObjectMapper().createObjectNode()
                         .put("policyId", "p"))))
                 .withUsage(new com.pijava.ai.stream.StreamEvent.UsageInfo(7, 3, null, usage));
 

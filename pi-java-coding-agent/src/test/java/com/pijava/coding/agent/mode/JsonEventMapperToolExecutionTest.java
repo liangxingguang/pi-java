@@ -78,7 +78,7 @@ class JsonEventMapperToolExecutionTest {
 
         assertThat(node.get("durationMs").asLong()).isEqualTo(37L);
         var names = new java.util.ArrayList<String>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         assertThat(names).containsExactly(
             "type", "toolCallId", "toolName", "result", "isError", "durationMs");
     }

@@ -222,7 +222,7 @@ class SystemThemeTest {
             .hasMessage("Variable reference not found: nope");
     }
 
-    private static com.fasterxml.jackson.databind.JsonNode parseLenient(String json) {
+    private static tools.jackson.databind.JsonNode parseLenient(String json) {
         try {
             return com.pijava.coding.agent.core.Json.mapper().readTree(json);
         } catch (Exception e) {

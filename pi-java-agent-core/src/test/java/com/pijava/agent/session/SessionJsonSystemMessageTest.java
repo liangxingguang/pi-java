@@ -8,8 +8,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.ai.api.ToolDefinition;
 import com.pijava.ai.api.ToolReference;
 import com.pijava.ai.message.ContentBlock;
@@ -36,7 +36,7 @@ class SessionJsonSystemMessageTest {
 
     private static List<String> fieldNames(JsonNode node) {
         var names = new ArrayList<String>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         return names;
     }
 

@@ -1,7 +1,7 @@
 package com.pijava.ai.auth;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.URI;
@@ -199,7 +199,7 @@ public final class AnthropicOAuthFlow {
         String body;
         try {
             body = JSON.writeValueAsString(fields);
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IOException("Failed to encode OAuth token request", e);
         }
         var request = HttpRequest.newBuilder(URI.create(tokenUrl))
@@ -227,7 +227,7 @@ public final class AnthropicOAuthFlow {
         JsonNode node;
         try {
             node = JSON.readTree(response.body());
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IOException(errorPrefix + "; invalid JSON: " + response.body(), e);
         }
         var access = text(node, "access_token");

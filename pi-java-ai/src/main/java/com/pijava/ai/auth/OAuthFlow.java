@@ -1,7 +1,7 @@
 package com.pijava.ai.auth;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.awt.Desktop;
 import java.io.IOException;
@@ -222,7 +222,7 @@ public final class OAuthFlow {
         JsonNode node;
         try {
             node = JSON.readTree(response.body());
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IOException("OAuth token response is not valid JSON", e);
         }
         var access = text(node, "access_token");

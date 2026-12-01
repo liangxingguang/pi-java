@@ -12,9 +12,9 @@ import java.util.stream.Collectors;
 
 import org.jspecify.annotations.Nullable;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 
 /**
  * Validation of one server entry and the exposure rules built on it
@@ -350,7 +350,7 @@ public final class McpServerConfigs {
         if (toolExposure != null && toolExposure.isObject()) {
             var tools = (ObjectNode) toolExposure;
             var names = new ArrayList<String>();
-            tools.fieldNames().forEachRemaining(names::add);
+            tools.propertyNames().forEach(names::add);
             for (var tool : names) {
                 tools.set(tool, resolveExposureAlias(tools.get(tool)));
             }
@@ -364,7 +364,7 @@ public final class McpServerConfigs {
             return value;
         }
         var exposure = EXPOSURE_ALIASES.get(value.textValue());
-        return exposure == null ? value : TextNode.valueOf(exposure.wire());
+        return exposure == null ? value : StringNode.valueOf(exposure.wire());
     }
 
     /** {@code ^pattern$} with {@code *} as the only wildcard ({@code :198-204}). */

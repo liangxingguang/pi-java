@@ -86,7 +86,7 @@ final class McpClientWires {
     /** Convert a typed params object to a wire map. */
     static Map<String, Object> toWire(Object value) {
         return McpJson.mapper().convertValue(value,
-                new com.fasterxml.jackson.core.type.TypeReference<Map<String, Object>>() {
+                new tools.jackson.core.type.TypeReference<Map<String, Object>>() {
                 });
     }
 

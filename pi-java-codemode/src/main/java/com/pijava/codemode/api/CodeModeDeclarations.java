@@ -1,6 +1,6 @@
 package com.pijava.codemode.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.codemode.api.CodeModeSchemaTypes.DeclarationOptions;
 import com.pijava.codemode.api.CodeModeSchemaTypes.RenderOptions;
 import com.pijava.codemode.api.CodeModeSchemaTypes.ToolSchema;

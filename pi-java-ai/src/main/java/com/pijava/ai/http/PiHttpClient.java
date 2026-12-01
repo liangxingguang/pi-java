@@ -239,7 +239,7 @@ public final class PiHttpClient implements AutoCloseable {
             return "";
         }
         try {
-            var root = new com.fasterxml.jackson.databind.ObjectMapper().readTree(body);
+            var root = new tools.jackson.databind.ObjectMapper().readTree(body);
             var error = root.path("error");
             if (!error.isMissingNode() && error.has("message")) {
                 return error.get("message").asText("");

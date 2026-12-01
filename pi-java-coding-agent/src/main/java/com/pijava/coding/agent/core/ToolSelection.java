@@ -66,7 +66,7 @@ public final class ToolSelection {
      * tools.filter(typeof === "string") : []}）：非数组 ⇒ 空表；非字符串成员滤掉。
      */
     public static List<String> normalizeDefaultTools(
-            com.fasterxml.jackson.databind.@org.jspecify.annotations.Nullable JsonNode raw) {
+            tools.jackson.databind.@org.jspecify.annotations.Nullable JsonNode raw) {
         if (raw == null || !raw.isArray()) {
             return List.of();
         }

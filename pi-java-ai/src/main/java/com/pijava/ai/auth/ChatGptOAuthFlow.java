@@ -1,7 +1,7 @@
 package com.pijava.ai.auth;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.IOException;
 import java.net.BindException;
@@ -274,7 +274,7 @@ public final class ChatGptOAuthFlow {
         JsonNode node;
         try {
             node = JSON.readTree(response.body());
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IOException("OpenAI OAuth token response must be an object", e);
         }
         if (!node.isObject()) {

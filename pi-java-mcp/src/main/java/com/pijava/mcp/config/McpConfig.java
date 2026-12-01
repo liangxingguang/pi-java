@@ -11,8 +11,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.jspecify.annotations.Nullable;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import com.pijava.mcp.McpJson;
 
@@ -371,7 +371,7 @@ public final class McpConfig {
         JsonNode parsed;
         try {
             parsed = text == null ? McpJson.mapper().createObjectNode() : McpJson.mapper().readTree(text);
-        } catch (IOException error) {
+        } catch (tools.jackson.core.JacksonException error) {
             throw new McpConfigError(path + ": " + error.getMessage(), error);
         }
         if (!parsed.isObject() || (parsed.has("mcpServers") && !parsed.get("mcpServers").isObject())) {

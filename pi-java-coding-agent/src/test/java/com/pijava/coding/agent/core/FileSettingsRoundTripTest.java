@@ -8,8 +8,8 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -165,7 +165,7 @@ class FileSettingsRoundTripTest {
 
         String text = Files.readString(dir.resolve("settings.json"));
         JsonNode images = MAPPER.readTree(text).path("images");
-        assertThat(images.fieldNames()).toIterable()
+        assertThat(images.propertyNames())
             .containsExactly("blockImages");
         assertThat(images.path("blockImages").asBoolean()).isTrue();
     }

@@ -21,8 +21,8 @@ import com.pijava.coding.agent.cli.ArgsParser;
 import com.pijava.coding.agent.rpc.JsonlWriter;
 import com.pijava.coding.agent.rpc.RpcDispatcher;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;

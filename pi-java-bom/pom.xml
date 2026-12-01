@@ -17,7 +17,12 @@
         <java.release>25</java.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 
-        <version.jackson>2.19.2</version.jackson>
+        <!-- Jackson 3 core/databind（tools.jackson.*） -->
+        <version.jackson>3.3.0</version.jackson>
+        <!-- Jackson 3 仍依赖 Jackson 2 线的注解（com.fasterxml.jackson.annotation.*） -->
+        <version.jackson-annotations>2.23</version.jackson-annotations>
+        <!-- 第三方 SDK 仍用 Jackson 2，仅作传递依赖收敛 -->
+        <version.jackson2>2.19.2</version.jackson2>
         <version.tamboui>0.4.0</version.tamboui>
         <version.sqlite>3.47.1.0</version.sqlite>
         <version.picocli>4.7.7</version.picocli>
@@ -103,21 +108,22 @@
                 <version>${project.version}</version>
             </dependency>
 
-            <!-- Jackson -->
+            <!-- Jackson 3（tools.jackson.*） -->
             <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
+                <groupId>tools.jackson.core</groupId>
                 <artifactId>jackson-core</artifactId>
                 <version>${version.jackson}</version>
             </dependency>
             <dependency>
-                <groupId>com.fasterxml.jackson.core</groupId>
+                <groupId>tools.jackson.core</groupId>
                 <artifactId>jackson-databind</artifactId>
                 <version>${version.jackson}</version>
             </dependency>
+            <!-- 注解仍是 Jackson 2 线（Jackson 3 官方依赖） -->
             <dependency>
                 <groupId>com.fasterxml.jackson.core</groupId>
                 <artifactId>jackson-annotations</artifactId>
-                <version>${version.jackson}</version>
+                <version>${version.jackson-annotations}</version>
             </dependency>
 
             <!-- TamboUI -->
@@ -230,21 +236,31 @@
                 <version>${version.google-genai}</version>
             </dependency>
 
-            <!-- Force convergence for transitive SDK conflicts -->
+            <!-- Force convergence for transitive SDK conflicts（第三方 SDK 仍用 Jackson 2） -->
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-core</artifactId>
+                <version>${version.jackson2}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.fasterxml.jackson.core</groupId>
+                <artifactId>jackson-databind</artifactId>
+                <version>${version.jackson2}</version>
+            </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.datatype</groupId>
                 <artifactId>jackson-datatype-jsr310</artifactId>
-                <version>${version.jackson}</version>
+                <version>${version.jackson2}</version>
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.datatype</groupId>
                 <artifactId>jackson-datatype-jdk8</artifactId>
-                <version>${version.jackson}</version>
+                <version>${version.jackson2}</version>
             </dependency>
             <dependency>
                 <groupId>com.fasterxml.jackson.module</groupId>
                 <artifactId>jackson-module-kotlin</artifactId>
-                <version>${version.jackson}</version>
+                <version>${version.jackson2}</version>
             </dependency>
             <dependency>
                 <groupId>org.jetbrains.kotlin</groupId>

@@ -163,7 +163,7 @@ public final class StdioTransport extends AbstractMcpTransport {
             try {
                 var value = com.pijava.mcp.McpJson.mapper().readValue(line, Object.class);
                 emitMessage(value);
-            } catch (IOException error) {
+            } catch (tools.jackson.core.JacksonException error) {
                 emitError(error);
             }
         }, this::emitError);

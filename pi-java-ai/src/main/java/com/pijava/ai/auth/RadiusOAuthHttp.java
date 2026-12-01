@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /** Radius OAuth discovery/device/token HTTP details. */
 final class RadiusOAuthHttp {
@@ -77,11 +77,11 @@ final class RadiusOAuthHttp {
             verificationUri, node.path("interval").asLong(5), node.path("expires_in").asLong());
     }
 
-    private static boolean nonEmptyText(com.fasterxml.jackson.databind.JsonNode node) {
+    private static boolean nonEmptyText(tools.jackson.databind.JsonNode node) {
         return node.isTextual() && !node.textValue().isEmpty();
     }
 
-    private static boolean nonZeroNumber(com.fasterxml.jackson.databind.JsonNode node) {
+    private static boolean nonZeroNumber(tools.jackson.databind.JsonNode node) {
         return node.isNumber() && node.asDouble() != 0;
     }
 

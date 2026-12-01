@@ -348,7 +348,7 @@ final class McpLifecycle {
         try {
             return extension.json().writeValueAsString(
                 credentials().tokens(connection.name(), url.toString()));
-        } catch (com.fasterxml.jackson.core.JsonProcessingException impossible) {
+        } catch (tools.jackson.core.JacksonException impossible) {
             return "null";
         }
     }

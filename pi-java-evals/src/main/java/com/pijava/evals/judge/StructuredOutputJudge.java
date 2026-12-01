@@ -3,11 +3,11 @@ package com.pijava.evals.judge;
 import java.util.Map;
 import java.util.Objects;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.IntNode;
-import com.fasterxml.jackson.databind.node.NullNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.IntNode;
+import tools.jackson.databind.node.NullNode;
 import com.pijava.evals.harness.HarnessRun;
 
 /**
@@ -92,7 +92,7 @@ public final class StructuredOutputJudge implements Judge {
         if (actual instanceof String text) {
             try {
                 return MAPPER.readTree(text);
-            } catch (JsonProcessingException ignored) {
+            } catch (JacksonException ignored) {
                 return MAPPER.getNodeFactory().textNode(text);
             }
         }
@@ -147,7 +147,7 @@ public final class StructuredOutputJudge implements Judge {
 
     private static Diff compareObjects(String path, JsonNode expected, JsonNode actual,
                                        boolean allowExtras, double numericTolerance) {
-        var fields = expected.fieldNames();
+        var fields = expected.propertyNames().iterator();
         while (fields.hasNext()) {
             var field = fields.next();
             var actualChild = actual.get(field);
@@ -161,7 +161,7 @@ public final class StructuredOutputJudge implements Judge {
             }
         }
         if (!allowExtras) {
-            var actualFields = actual.fieldNames();
+            var actualFields = actual.propertyNames().iterator();
             while (actualFields.hasNext()) {
                 var field = actualFields.next();
                 if (!expected.has(field)) {

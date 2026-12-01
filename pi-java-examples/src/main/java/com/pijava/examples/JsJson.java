@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * 批 28（docs/40 T8，F2 取证）：{@code JSON.stringify} 语义的序列化臂——
@@ -101,7 +101,7 @@ final class JsJson {
     private static java.util.List<String> orderedKeys(JsonNode node) {
         var intKeys = new ArrayList<Map.Entry<Long, String>>();
         var rest = new ArrayList<String>();
-        node.fieldNames().forEachRemaining(key -> {
+        node.propertyNames().forEach(key -> {
             var index = arrayIndex(key);
             if (index != null) {
                 intKeys.add(Map.entry(index, key));

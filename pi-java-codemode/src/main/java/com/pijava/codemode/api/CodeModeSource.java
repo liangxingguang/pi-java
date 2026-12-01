@@ -1,8 +1,8 @@
 package com.pijava.codemode.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import java.util.Map;
 
 /** Codemode source format: JavaScript, optionally preceded by one options line. */
@@ -81,7 +81,7 @@ public final class CodeModeSource {
         JsonNode value;
         try {
             value = MAPPER.readTree(directive);
-        } catch (JsonProcessingException exception) {
+        } catch (JacksonException exception) {
             throw new CodeModeSourceException("@options must be valid JSON with supported fields "
                     + SUPPORTED_FIELDS_TEXT + ": " + jacksonMessage(exception));
         }
@@ -125,7 +125,7 @@ public final class CodeModeSource {
         return number >= 0 && number <= 9_007_199_254_740_991L;
     }
 
-    private static String jacksonMessage(JsonProcessingException exception) {
+    private static String jacksonMessage(JacksonException exception) {
         String message = exception.getOriginalMessage();
         return message == null ? exception.toString() : message;
     }

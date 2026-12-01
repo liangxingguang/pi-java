@@ -7,7 +7,7 @@ import java.util.Map;
 import com.pijava.ai.message.ContentBlock;
 import com.pijava.ai.message.Message;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * turn-prefix 摘要请求里的会话序列化（B171，{@code docs/18}；pi
@@ -100,7 +100,7 @@ public final class ConversationSerializer {
     private static String jsonStringify(Object value) {
         try {
             return JSON.writeValueAsString(value);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalStateException("Failed to stringify tool-call argument", e);
         }
     }

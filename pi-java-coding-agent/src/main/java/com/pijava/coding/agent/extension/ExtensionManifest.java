@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.jar.JarFile;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 扩展清单，供 {@code pi-java package list} 展示（P6-16）。
@@ -42,7 +42,7 @@ public record ExtensionManifest(
                 strings(node, "commands"),
                 strings(node, "providers"),
                 strings(node, "skills")));
-        } catch (IOException e) {
+        } catch (IOException | tools.jackson.core.JacksonException e) {
             return Optional.empty();
         }
     }

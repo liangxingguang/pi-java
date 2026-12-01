@@ -75,7 +75,7 @@ class RpcModeEndToEndTest {
 
         String output = stdout.toString(StandardCharsets.UTF_8);
         // 响应：type=response + command=prompt + success=true（字段顺序由 record 决定，按 JSON 解析断言）
-        var mapper = new com.fasterxml.jackson.databind.ObjectMapper();
+        var mapper = new tools.jackson.databind.ObjectMapper();
         var first = mapper.readTree(output.lines().findFirst().orElse(""));
         assertThat(first.get("type").asText()).isEqualTo("response");
         assertThat(first.get("command").asText()).isEqualTo("prompt");

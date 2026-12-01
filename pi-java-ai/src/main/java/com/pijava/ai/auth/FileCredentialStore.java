@@ -13,8 +13,8 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * File-based credential store backed by {@code ~/.pi-java/auth.json}.
@@ -211,7 +211,7 @@ public final class FileCredentialStore implements CredentialStore {
         }
         try {
             return MAPPER.readValue(bytes, new TypeReference<HashMap<String, String>>() {});
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             return new HashMap<>();
         }
     }

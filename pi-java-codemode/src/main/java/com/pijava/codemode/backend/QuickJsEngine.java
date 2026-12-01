@@ -2,9 +2,9 @@ package com.pijava.codemode.backend;
 
 import java.util.Objects;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.codemode.api.JsEngine;
 import com.pijava.codemode.api.JsEngineException;
 
@@ -61,7 +61,7 @@ public final class QuickJsEngine implements JsEngine {
             }
             JsonNode value = node.get("value");
             return value == null || value.isNull() ? "" : value.asText();
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new JsEngineException("JavaScript engine returned malformed JSON", e);
         }
     }

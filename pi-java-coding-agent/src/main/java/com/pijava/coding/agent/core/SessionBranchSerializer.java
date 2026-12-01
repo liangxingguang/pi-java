@@ -3,7 +3,7 @@ package com.pijava.coding.agent.core;
 import java.util.ArrayList;
 import java.util.UUID;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.agent.entry.Entry;
 import com.pijava.agent.session.ContextEntries;
 import com.pijava.agent.session.SessionJson;

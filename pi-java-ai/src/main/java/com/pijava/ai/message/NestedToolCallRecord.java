@@ -1,7 +1,7 @@
 package com.pijava.ai.message;
 
 import com.fasterxml.jackson.annotation.JsonValue;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * A tool call that another tool made while it ran, for example from a codemode

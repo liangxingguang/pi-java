@@ -130,9 +130,9 @@ final class CompletionToolWire {
     /** Serialize tool-call arguments, falling back to "{}". */
     static String argumentsJson(Map<String, Object> arguments) {
         try {
-            return new com.fasterxml.jackson.databind.ObjectMapper()
+            return new tools.jackson.databind.ObjectMapper()
                 .writeValueAsString(arguments);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             return "{}";
         }
     }

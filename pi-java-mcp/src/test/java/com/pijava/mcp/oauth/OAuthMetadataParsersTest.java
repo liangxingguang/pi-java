@@ -17,7 +17,7 @@ class OAuthMetadataParsersTest {
     private static Map<String, Object> map(String json) {
         try {
             return McpJson.mapper().readValue(json,
-                    new com.fasterxml.jackson.core.type.TypeReference<>() { });
+                    new tools.jackson.core.type.TypeReference<>() { });
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }

@@ -129,7 +129,7 @@ class JevRouterExtensionTest {
     }
 
     private static ModelRouteRequest request(ModelRouteReason reason,
-            com.fasterxml.jackson.databind.JsonNode state,
+            tools.jackson.databind.JsonNode state,
             ModelRouteRequest.RoutePrevious previous, List<Message> messages) {
         return new ModelRouteRequest(
                 ModelId.of(JevRouterExtension.VIRTUAL_PROVIDER,

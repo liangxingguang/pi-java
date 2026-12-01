@@ -71,7 +71,7 @@ public final class BugReportUpload {
             Thread.currentThread().interrupt();
             throw new IOException("Bug report upload interrupted", e);
         }
-        com.fasterxml.jackson.databind.JsonNode json = null;
+        tools.jackson.databind.JsonNode json = null;
         try {
             json = BugReport.MAPPER.readTree(response.body());
         } catch (Exception ignored) {

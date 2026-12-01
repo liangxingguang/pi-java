@@ -197,7 +197,7 @@ final class StreamableHttpStreams {
                     try {
                         raw = com.pijava.mcp.McpJson.mapper()
                                 .readValue(event.data(), Object.class);
-                    } catch (IOException parseError) {
+                    } catch (tools.jackson.core.JacksonException parseError) {
                         transport.fail(parseError);
                         return;
                     }

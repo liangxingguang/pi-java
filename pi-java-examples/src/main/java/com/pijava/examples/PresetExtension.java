@@ -7,7 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.agent.entry.Entry;
 import com.pijava.ai.model.ModelId;
 import com.pijava.coding.agent.extension.ExtensionContext;
@@ -200,7 +200,7 @@ public final class PresetExtension implements PiExtension {
         try {
             var tree = MAPPER.readTree(Files.readString(path));
             var out = new LinkedHashMap<String, Preset>();
-            tree.fields().forEachRemaining(entry -> {
+            tree.properties().forEach(entry -> {
                 var node = entry.getValue();
                 var tools = new ArrayList<String>();
                 if (node.has("tools") && node.get("tools").isArray()) {
@@ -217,7 +217,7 @@ public final class PresetExtension implements PiExtension {
         }
     }
 
-    private static String text(com.fasterxml.jackson.databind.JsonNode node, String field) {
+    private static String text(tools.jackson.databind.JsonNode node, String field) {
         return node.has(field) && !node.get(field).isNull() ? node.get(field).asText() : null;
     }
 

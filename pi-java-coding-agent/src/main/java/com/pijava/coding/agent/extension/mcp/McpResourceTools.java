@@ -317,7 +317,7 @@ public final class McpResourceTools {
     private static String json(Map<String, Object> payload) {
         try {
             return McpJson.mapper().writeValueAsString(payload);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException error) {
+        } catch (tools.jackson.core.JacksonException error) {
             throw new IllegalStateException(error);
         }
     }

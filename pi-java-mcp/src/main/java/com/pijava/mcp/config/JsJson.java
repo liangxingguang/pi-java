@@ -4,8 +4,8 @@ import java.util.regex.Pattern;
 
 import org.jspecify.annotations.Nullable;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.StringNode;
 
 /**
  * {@code JSON.stringify(value, null, indent)} over a parsed tree
@@ -62,7 +62,7 @@ public final class JsJson {
                 return;
             }
             out.append("{\n");
-            var fields = node.fields();
+            var fields = node.properties().iterator();
             while (fields.hasNext()) {
                 var field = fields.next();
                 out.append(indent.repeat(depth + 1)).append(quote(field.getKey())).append(": ");
@@ -106,6 +106,6 @@ public final class JsJson {
     }
 
     private static String quote(String value) {
-        return TextNode.valueOf(value).toString();
+        return StringNode.valueOf(value).toString();
     }
 }

@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import com.pijava.ai.message.Message;
 import com.pijava.ai.stream.StreamEvent;
@@ -234,7 +234,7 @@ final class AgentEventTranslator {
      * 复制一份才是真风险（改了这头忘那头）。`pi-java-web` 本就依赖
      * `pi-java-coding-agent`，不引入新依赖方向。</p>
      */
-    private static com.fasterxml.jackson.databind.JsonNode toolPayload(Object payload) {
+    private static tools.jackson.databind.JsonNode toolPayload(Object payload) {
         return com.pijava.coding.agent.mode.JsonEventMapper.toolPayload(payload);
     }
 

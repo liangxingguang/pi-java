@@ -14,9 +14,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.function.Function;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * OAuth 凭证存储，文件 {@code ~/.pi-java/auth-oauth.json}（P6-17）。
@@ -26,9 +27,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
  */
 public final class OAuthCredentialStore {
 
-    private static final ObjectMapper MAPPER = new ObjectMapper()
-        .configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
-            false);
+    private static final ObjectMapper MAPPER = JsonMapper.builder()
+        .disable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        .build();
     private static final TypeReference<HashMap<String, OAuthCredential>> MAP_TYPE =
         new TypeReference<>() {};
     private final Path path;
@@ -241,7 +242,7 @@ public final class OAuthCredentialStore {
         }
         try {
             return MAPPER.readValue(bytes, MAP_TYPE);
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             // 旧 readAll 语义：坏 JSON ⇒ 空表（pi parseStorageData 容忍同）。
             return new HashMap<>();
         }
@@ -263,7 +264,7 @@ public final class OAuthCredentialStore {
         try {
             var root = MAPPER.readTree(bytes);
             return root == null || !root.isObject() ? null : root;
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             return null;
         }
     }

@@ -25,9 +25,9 @@ import org.junit.jupiter.api.Test;
  */
 class ThoughtSignaturePersistenceTest {
 
-    private static List<String> fieldNames(com.fasterxml.jackson.databind.JsonNode node) {
+    private static List<String> fieldNames(tools.jackson.databind.JsonNode node) {
         var names = new ArrayList<String>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
         return names;
     }
 

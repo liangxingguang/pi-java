@@ -46,7 +46,7 @@ public interface SettingsStorage {
                     writeProject(parsed);
                 }
             }
-        } catch (java.io.IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new SettingsStorageException("Cannot read-modify-write settings", e);
         }
     }

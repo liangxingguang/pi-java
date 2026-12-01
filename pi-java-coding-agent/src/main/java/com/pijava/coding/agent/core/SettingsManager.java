@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Settings lifecycle: load, global/project deep merge, project trust,
@@ -313,7 +313,7 @@ public final class SettingsManager {
                 object.remove("showCacheMissNotices");
             }
             return Json.mapper().writerWithDefaultPrettyPrinter().writeValueAsString(object);
-        } catch (java.io.IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new SettingsStorageException("Cannot merge settings field: " + field, e);
         }
     }

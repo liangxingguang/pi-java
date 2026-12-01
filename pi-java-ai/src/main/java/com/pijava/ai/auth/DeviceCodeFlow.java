@@ -13,8 +13,8 @@ import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * OAuth2 RFC 8628 device-code 流程（pi {@code auth/oauth/device-code.ts}）。
@@ -330,7 +330,7 @@ public final class DeviceCodeFlow {
     private static JsonNode parseJson(HttpResponse<String> response) throws IOException {
         try {
             return JSON.readTree(response.body());
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IOException("OAuth response is not valid JSON", e);
         }
     }
@@ -338,7 +338,7 @@ public final class DeviceCodeFlow {
     private static JsonNode tryParseJson(HttpResponse<String> response) {
         try {
             return JSON.readTree(response.body());
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             return JSON.getNodeFactory().objectNode();
         }
     }

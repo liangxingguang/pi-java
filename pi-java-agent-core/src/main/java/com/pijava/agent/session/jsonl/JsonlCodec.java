@@ -4,8 +4,8 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.agent.entry.Entry;
 import com.pijava.agent.record.LaneRecord;
 import com.pijava.agent.session.SessionJson;
@@ -369,7 +369,7 @@ public final class JsonlCodec {
         if (!value.isObject()) {
             throw DecodeError.schema("has invalid " + field);
         }
-        return SessionJson.mapper().convertValue(value, new com.fasterxml.jackson.core.type.TypeReference<>() {});
+        return SessionJson.mapper().convertValue(value, new tools.jackson.core.type.TypeReference<>() {});
     }
 
     /**

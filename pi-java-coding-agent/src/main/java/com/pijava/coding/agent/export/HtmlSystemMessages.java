@@ -1,6 +1,6 @@
 package com.pijava.coding.agent.export;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * L5 W8 拆件（docs/04 结构债惯例）：{@link HtmlExporter} 的系统消息渲染簇——

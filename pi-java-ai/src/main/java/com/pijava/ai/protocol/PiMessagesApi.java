@@ -5,9 +5,9 @@ import java.util.Iterator;
 import java.util.Map;
 import java.util.concurrent.SubmissionPublisher;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import com.pijava.ai.api.ApiOptions;
 import com.pijava.ai.api.ProviderHooks;
@@ -315,7 +315,8 @@ public final class PiMessagesApi extends AbstractChatApi {
         details.put("url", baseUrl + "/messages");
         details.put("status", http.statusCode());
         details.put("statusText", ProviderErrors.reasonPhrase(http.statusCode()));
-        JsonNode errorNode = ProviderErrors.parsePiMessagesErrorNode(http.body());
+        var sdkErrorNode = ProviderErrors.parsePiMessagesErrorNode(http.body());
+        JsonNode errorNode = sdkErrorNode == null ? null : JSON.readTree(sdkErrorNode.toString());
         JsonNode codeNode = null;
         if (errorNode != null) {
             details.set("error", errorNode);

@@ -9,7 +9,7 @@ import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.coding.agent.core.Json;
 import com.pijava.coding.agent.pkg.ParsedSource.GitSource;
 import com.pijava.coding.agent.pkg.ParsedSource.NpmSource;
@@ -173,7 +173,7 @@ public final class InstallLayout {
             JsonNode pkg = Json.mapper().readTree(stripBom(content));
             var version = pkg.get("version");
             return version != null && version.isTextual() ? version.asText() : null;
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             return null;
         }
     }

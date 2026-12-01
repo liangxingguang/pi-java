@@ -35,7 +35,7 @@ final class AnthropicStrictFallback {
      * details:{reason:"strict_tool_limits_exceeded"}}}。
      */
     static AssistantMessageDiagnostic diagnostic(String message) {
-        var details = new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode();
+        var details = new tools.jackson.databind.ObjectMapper().createObjectNode();
         details.put("reason", "strict_tool_limits_exceeded");
         return new AssistantMessageDiagnostic(
             "anthropic_strict_tools_fallback",

@@ -11,8 +11,9 @@ import java.util.Map;
 import java.util.Optional;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * {@link ModelsStore} 的文件实现：单文件 {@code models-store.json}，
@@ -29,8 +30,9 @@ public final class FileModelsStore implements ModelsStore {
     /** File name inside the agent directory. */
     public static final String FILE_NAME = "models-store.json";
 
-    private static final ObjectMapper JSON = new ObjectMapper()
-        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES);
+    private static final ObjectMapper JSON = JsonMapper.builder()
+        .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+        .build();
 
     /** One persisted provider entry (pi wire). */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -178,7 +180,7 @@ public final class FileModelsStore implements ModelsStore {
                 .constructMapType(LinkedHashMap.class, String.class, StoredEntry.class);
             Map<String, StoredEntry> map = JSON.readValue(bytes, type);
             return map != null ? map : new LinkedHashMap<>();
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             // Corrupt cache: treat as empty; next write recreates the file.
             return new LinkedHashMap<>();
         }

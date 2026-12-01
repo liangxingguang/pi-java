@@ -2,7 +2,7 @@ package com.pijava.ai.protocol;
 
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * pi {@code TextSignatureV1}（{@code ai/src/types.ts:358-365}）的编解码 —— 逐行照

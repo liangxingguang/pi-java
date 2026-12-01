@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import com.pijava.coding.agent.core.source.SourceInfo;
 
@@ -137,7 +137,9 @@ public final class ExtensionChangelogs {
     }
 
     private static String jsonString(String value) {
-        return new String(com.fasterxml.jackson.core.io.JsonStringEncoder.getInstance()
-            .quoteAsString(value == null ? "" : value));
+        var out = new StringBuilder();
+        tools.jackson.core.io.JsonStringEncoder.getInstance()
+            .quoteAsString(value == null ? "" : value, out);
+        return out.toString();
     }
 }

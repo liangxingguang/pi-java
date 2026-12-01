@@ -12,8 +12,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import com.pijava.ai.AbortSignal;
 import com.pijava.ai.auth.RecordedCredential;
@@ -109,7 +109,7 @@ public final class OpenRouterPersonalization {
         JsonNode root;
         try {
             root = JSON.readTree(body);
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalStateException("Invalid OpenRouter model list response", e);
         }
         if (root == null || !root.isObject() || !root.path("data").isArray()) {

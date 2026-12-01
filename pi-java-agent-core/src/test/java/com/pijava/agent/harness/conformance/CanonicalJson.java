@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * pi 侧 {@code canonical()} 的等价实现（{@code 原 docs/23c §2.3}）：对象键递归按字典序排列、
@@ -26,7 +26,7 @@ final class CanonicalJson {
     static String render(Object value) {
         try {
             return MAPPER.writeValueAsString(canonical(value));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("cannot render frame", e);
         }
     }

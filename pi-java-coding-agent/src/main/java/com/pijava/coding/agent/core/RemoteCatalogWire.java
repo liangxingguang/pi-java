@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import com.pijava.ai.AbortSignal;
 import com.pijava.ai.catalog.ModelInfo;
@@ -67,18 +67,18 @@ final class RemoteCatalogWire {
         JsonNode root;
         try {
             root = JSON.readTree(body);
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalStateException(
                 "Invalid model catalog for provider \"" + providerId + "\"", e);
         }
         List<JsonNode> entries;
         if (root != null && root.isArray()) {
-            entries = drain(root.elements());
+            entries = drain(root.values().iterator());
         } else if (root != null && root.isObject()
                 && root.has("models") && root.get("models").isArray()) {
-            entries = drain(root.get("models").elements());
+            entries = drain(root.get("models").values().iterator());
         } else if (root != null && root.isObject()) {
-            entries = drain(root.elements());
+            entries = drain(root.values().iterator());
         } else {
             throw new IllegalStateException(
                 "Invalid model catalog for provider \"" + providerId + "\"");

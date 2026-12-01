@@ -246,7 +246,7 @@ class PiV3UsageEntryTest {
         session.storage().drain();
         Path file = repo.list(JsonlSessionListOptions.all()).getFirst().path();
 
-        var byId = new java.util.HashMap<String, com.fasterxml.jackson.databind.JsonNode>();
+        var byId = new java.util.HashMap<String, tools.jackson.databind.JsonNode>();
         lines(file).stream()
             .filter(n -> n.has("id") && n.path("type").asText().equals("usage"))
             .forEach(n -> byId.put(n.path("id").asText(), n));
@@ -284,7 +284,7 @@ class PiV3UsageEntryTest {
     }
 
     /** 读一个会话文件的所有行（跳过空行）。 */
-    private static java.util.List<com.fasterxml.jackson.databind.JsonNode> lines(Path file)
+    private static java.util.List<tools.jackson.databind.JsonNode> lines(Path file)
             throws Exception {
         var mapper = com.pijava.agent.session.SessionJson.mapper();
         return Files.readAllLines(file).stream()

@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.zip.GZIPInputStream;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.slf4j.Logger;
@@ -194,7 +194,7 @@ public final class HttpNpmResolver implements NpmResolver {
         var versionsNode = packument.get("versions");
         var versions = new ArrayList<String>();
         if (versionsNode != null && versionsNode.isObject()) {
-            versionsNode.fieldNames().forEachRemaining(versions::add);
+            versionsNode.propertyNames().forEach(versions::add);
         }
         return versions;
     }

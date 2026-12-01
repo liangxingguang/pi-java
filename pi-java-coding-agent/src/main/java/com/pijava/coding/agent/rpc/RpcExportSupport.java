@@ -5,9 +5,10 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.util.ArrayList;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import com.pijava.agent.entry.Entry;
 import com.pijava.coding.agent.core.AgentSession;
@@ -29,8 +30,9 @@ final class RpcExportSupport {
      * 此前这里是**裸** ObjectMapper ⇒ {@code export_html} 抛（台账 B52）。同形止血见
      * {@link WireJson}。
      */
-    private static final ObjectMapper JSON = new ObjectMapper()
-        .registerModule(WireJson.instantAsEpochMillis());
+    private static final ObjectMapper JSON = JsonMapper.builder()
+        .addModule(WireJson.instantAsEpochMillis())
+        .build();
 
     private RpcExportSupport() {
     }

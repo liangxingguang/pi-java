@@ -46,7 +46,7 @@ class AgentEventTranslatorToolCallVisibilityTest {
         return msgs.stream().map(AgentEventTranslatorToolCallVisibilityTest::type).toList();
     }
 
-    private static com.fasterxml.jackson.databind.JsonNode event(WebServerMessage msg) {
+    private static tools.jackson.databind.JsonNode event(WebServerMessage msg) {
         return ((WebServerMessage.AgentEvent) msg).event();
     }
 

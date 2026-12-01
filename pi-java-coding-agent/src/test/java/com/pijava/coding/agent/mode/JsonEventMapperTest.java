@@ -169,7 +169,7 @@ class JsonEventMapperTest {
             .withDiagnostics(List.of(
                 new com.pijava.ai.message.AssistantMessageDiagnostic(
                     "pi_messages_rewrite", 1L, null,
-                    new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode())));
+                    new tools.jackson.databind.ObjectMapper().createObjectNode())));
         var done = JsonEventMapper.toStreamEventWire(
             new StreamEvent.StreamDone(StopReason.STOP, null, stamped));
         assertThat(done).doesNotContain("responseModel")
@@ -187,7 +187,7 @@ class JsonEventMapperTest {
         var diagnostics = List.of(
             new com.pijava.ai.message.AssistantMessageDiagnostic(
                 "pi_messages_rewrite", 9L, null,
-                new com.fasterxml.jackson.databind.ObjectMapper().createObjectNode()
+                new tools.jackson.databind.ObjectMapper().createObjectNode()
                     .put("policyId", "p1")));
         var message = new Message.AssistantMessage(
             List.of(new ContentBlock.TextContent("hi")),

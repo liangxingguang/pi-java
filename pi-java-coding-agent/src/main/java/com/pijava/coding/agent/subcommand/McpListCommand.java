@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 
 import org.jspecify.annotations.Nullable;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.mcp.McpJson;
 import com.pijava.mcp.config.JsJson;
 import com.pijava.mcp.config.LoadedMcpConfig;

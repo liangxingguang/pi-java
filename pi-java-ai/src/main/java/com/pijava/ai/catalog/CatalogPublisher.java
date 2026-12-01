@@ -12,7 +12,7 @@ import java.util.HexFormat;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 模型目录发布工具 —— 校验 / 合并 / ETag 生成 / HTTP PUT 上传（设计 §7.2）。

@@ -5,7 +5,7 @@ import java.util.Set;
 import java.util.concurrent.SubmissionPublisher;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.ai.api.ApiOptions;
 import com.pijava.ai.api.ChatApi;
 import com.pijava.ai.api.ProviderApi;
@@ -159,7 +159,7 @@ public final class FauxProvider implements Provider {
     private static String json(java.util.Map<String, Object> args) {
         try {
             return JSON.writeValueAsString(args);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalArgumentException("Faux tool arguments must be JSON values", e);
         }
     }

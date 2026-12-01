@@ -106,7 +106,7 @@ public final class ChatApiConformanceSuite implements EvalSuite {
             if (!node.isObject()) {
                 throw new AssertionError("tool JSON is not an object: " + json);
             }
-        } catch (java.io.IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new AssertionError("invalid tool JSON: " + e.getMessage(), e);
         }
     }

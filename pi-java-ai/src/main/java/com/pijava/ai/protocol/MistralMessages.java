@@ -6,7 +6,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import com.pijava.ai.api.StreamRequest;
 import com.pijava.ai.api.TranscriptContext;
@@ -249,7 +249,7 @@ final class MistralMessages {
             // pi :863 JSON.stringify(block.arguments || {})；紧凑无空格。
             // 参数是 JSON 值 Map，Jackson 序列化只会在内存错误时失败 ⇒ 包装成非检查异常。
             fn.put("arguments", MAPPER.writeValueAsString(tu.arguments()));
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalStateException(e);
         }
         var call = new LinkedHashMap<String, Object>();

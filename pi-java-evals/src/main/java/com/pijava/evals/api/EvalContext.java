@@ -1,6 +1,6 @@
 package com.pijava.evals.api;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.agent.harness.AgentHarness;
 import com.pijava.ai.api.ChatApi;
 import com.pijava.ai.provider.Provider;

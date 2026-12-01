@@ -10,9 +10,9 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 import com.pijava.ai.catalog.BuiltinCatalog;
 import com.pijava.ai.catalog.ModelCatalog;
@@ -127,7 +127,7 @@ public final class BuiltinModelCatalogs {
     private static ModelCatalog load(String providerId) {
         try (var in = openResource(providerId + ".json")) {
             return BuiltinCatalog.of(loadChatModels(providerId, MAPPER.readTree(in)));
-        } catch (IOException e) {
+        } catch (IOException | tools.jackson.core.JacksonException e) {
             throw new IllegalStateException(
                 "Failed to read builtin model catalog: catalog/" + providerId + ".json", e);
         }
@@ -143,7 +143,7 @@ public final class BuiltinModelCatalogs {
                 + "\": shard root must be a JSON object");
         }
         var models = new ArrayList<ModelInfo>();
-        var groups = root.fields();
+        var groups = root.properties().iterator();
         while (groups.hasNext()) {
             var group = groups.next();
             var groupKey = group.getKey();
@@ -151,7 +151,7 @@ public final class BuiltinModelCatalogs {
                 throw new IllegalStateException("builtin catalog \"" + providerId
                     + "\": api group \"" + groupKey + "\" must be a JSON object");
             }
-            var entries = group.getValue().fields();
+            var entries = group.getValue().properties().iterator();
             while (entries.hasNext()) {
                 var entry = entries.next();
                 if ("chat".equals(entry.getValue().path("type").asText(""))) {
@@ -177,7 +177,7 @@ public final class BuiltinModelCatalogs {
     private static ModelCatalog loadImages(String providerId) {
         try (var in = openResource(providerId + ".json")) {
             return BuiltinCatalog.of(loadImageModels(providerId, MAPPER.readTree(in)));
-        } catch (IOException e) {
+        } catch (IOException | tools.jackson.core.JacksonException e) {
             throw new IllegalStateException(
                 "Failed to read builtin image catalog: catalog/" + providerId + ".json", e);
         }
@@ -190,7 +190,7 @@ public final class BuiltinModelCatalogs {
                 + "\": shard root must be a JSON object");
         }
         var models = new ArrayList<ModelInfo>();
-        var groups = root.fields();
+        var groups = root.properties().iterator();
         while (groups.hasNext()) {
             var group = groups.next();
             var groupKey = group.getKey();
@@ -198,7 +198,7 @@ public final class BuiltinModelCatalogs {
                 throw new IllegalStateException("builtin catalog \"" + providerId
                     + "\": api group \"" + groupKey + "\" must be a JSON object");
             }
-            var entries = group.getValue().fields();
+            var entries = group.getValue().properties().iterator();
             while (entries.hasNext()) {
                 var entry = entries.next();
                 if ("image".equals(entry.getValue().path("type").asText(""))) {
@@ -274,7 +274,7 @@ public final class BuiltinModelCatalogs {
         if (node.has("cost") && node.get("cost").isObject()) {
             try {
                 cost = MAPPER.treeToValue(node.get("cost"), ModelsJsonSchema.Cost.class);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new IllegalStateException("builtin catalog \"" + providerId
                     + "\": cannot parse image cost \"" + entryKey + "\"", e);
             }
@@ -283,7 +283,7 @@ public final class BuiltinModelCatalogs {
         if (node.has("inputLimits") && node.get("inputLimits").isObject()) {
             try {
                 limits = MAPPER.treeToValue(node.get("inputLimits"), ModelsJsonSchema.InputLimitsDef.class);
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new IllegalStateException("builtin catalog \"" + providerId
                     + "\": cannot parse image inputLimits \"" + entryKey + "\"", e);
             }
@@ -316,7 +316,7 @@ public final class BuiltinModelCatalogs {
         ModelDef def;
         try {
             def = MAPPER.treeToValue(node, ModelDef.class);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("builtin catalog \"" + providerId
                 + "\": cannot parse chat entry \"" + entryKey + "\"", e);
         }
@@ -408,7 +408,8 @@ public final class BuiltinModelCatalogs {
                     "catalog/.manifest.json schemaVersion is not 6");
             }
             return Instant.parse(raw);
-        } catch (IOException | java.time.format.DateTimeParseException e) {
+        } catch (IOException | java.time.format.DateTimeParseException
+                | tools.jackson.core.JacksonException e) {
             throw new IllegalStateException(
                 "Failed to read catalog/.manifest.json generatedAt", e);
         }

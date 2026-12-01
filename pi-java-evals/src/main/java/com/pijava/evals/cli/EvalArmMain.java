@@ -9,8 +9,8 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.evals.api.EvalReporter;
 import com.pijava.evals.api.EvalSuite;
 import com.pijava.evals.harness.HarnessCase;
@@ -194,7 +194,7 @@ public final class EvalArmMain {
         node.put("case", caseName);
         try {
             return MAPPER.writeValueAsString(node);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new IllegalArgumentException("Case descriptor is not JSON-serializable", e);
         }
     }

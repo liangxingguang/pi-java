@@ -86,7 +86,7 @@ class SessionBranchSerializerTest {
         }
     }
 
-    private static com.fasterxml.jackson.databind.JsonNode read(String line) {
+    private static tools.jackson.databind.JsonNode read(String line) {
         try {
             return SessionJson.mapper().readTree(line);
         } catch (Exception e) {

@@ -1,8 +1,8 @@
 package com.pijava.ai.protocol;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import com.openai.core.JsonValue;
 import com.openai.models.responses.Response;
@@ -42,7 +42,7 @@ final class ResponsesInputTransformations {
         if (raw == null) {
             return;
         }
-        JsonNode transformations = raw.convert(JsonNode.class);
+        JsonNode transformations = JSON.valueToTree(raw.convert(Object.class));
         if (transformations == null || !transformations.isArray()) {
             return;
         }

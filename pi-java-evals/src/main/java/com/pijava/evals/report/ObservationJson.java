@@ -14,11 +14,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.evals.harness.HarnessUsage;
 import com.pijava.evals.plan.DocumentationVariant;
 
@@ -71,7 +71,7 @@ public final class ObservationJson {
         node.set("metrics", MAPPER.valueToTree(observation.metrics()));
         try {
             return MAPPER.writeValueAsString(node);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Observation is not JSON-serializable", e);
         }
     }
@@ -87,7 +87,7 @@ public final class ObservationJson {
         JsonNode node;
         try {
             node = MAPPER.readTree(line);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalArgumentException("Observation is not valid JSON", e);
         }
         if (node == null || !node.isObject()) {

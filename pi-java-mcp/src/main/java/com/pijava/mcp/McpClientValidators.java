@@ -99,7 +99,7 @@ final class McpClientValidators {
         // content is required by the spec, but the SDK defaults it too.
         var content = map.get("content") == null ? List.<com.pijava.mcp.protocol.content.McpContentBlock>of()
                 : McpJson.mapper().convertValue(map.get("content"),
-                        new com.fasterxml.jackson.core.type.TypeReference<
+                        new tools.jackson.core.type.TypeReference<
                                 List<com.pijava.mcp.protocol.content.McpContentBlock>>() { });
         // An explicit JSON null must stay distinguishable from an absent field: pi's
         // `structuredContent !== undefined` is true for it, and the fallback prints `null`.

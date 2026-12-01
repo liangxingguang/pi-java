@@ -63,7 +63,7 @@ class MistralSurrogateSanitizeTest {
         method.setAccessible(true);
         var request = new StreamRequest(ModelId.of("mistral", "devstral-medium-latest"),
             systemPrompt, messages, List.of(), 100, 0.5);
-        return new com.fasterxml.jackson.databind.ObjectMapper()
+        return new tools.jackson.databind.ObjectMapper()
             .writeValueAsString(method.invoke(api, request));
     }
 

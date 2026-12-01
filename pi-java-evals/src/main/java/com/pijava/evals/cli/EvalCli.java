@@ -14,10 +14,10 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.evals.api.EvalReporter;
 import com.pijava.evals.api.EvalSuite;
 import com.pijava.evals.contents.ContentsCatalog;
@@ -431,7 +431,7 @@ public final class EvalCli {
         try {
             return MAPPER.writerWithDefaultPrettyPrinter().writeValueAsString(node)
                 + System.lineSeparator();
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Failed to render eval report JSON", e);
         }
     }

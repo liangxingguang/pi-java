@@ -3,7 +3,7 @@ package com.pijava.session.sqlite.storage;
 import java.time.Instant;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.agent.record.LaneRecord;
 import com.pijava.agent.session.EntryOrder;
 import com.pijava.agent.session.RecordQuery;

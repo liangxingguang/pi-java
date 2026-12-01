@@ -6,7 +6,7 @@ import java.util.Map;
 import org.jspecify.annotations.Nullable;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Result of {@code tools/call} ({@code content.ts:65-70}).
@@ -15,7 +15,7 @@ import com.fasterxml.jackson.databind.JsonNode;
  * @param structuredContent any JSON value, including arrays and {@code null}
  *                          (MCP 2026-07-28; earlier revisions allowed only objects).
  *                          Absent is Java {@code null}, an explicit JSON {@code null} is
- *                          {@link com.fasterxml.jackson.databind.node.NullNode}.
+ *                          {@link tools.jackson.databind.node.NullNode}.
  * @param error             whether the tool reported an error
  * @param meta              optional {@code _meta}
  */

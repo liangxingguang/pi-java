@@ -4,9 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.codemode.api.JsEngine;
 import com.pijava.codemode.backend.QuickJsEngine;
 
@@ -63,13 +63,13 @@ public final class HljsHighlighter {
             if (node.hasNonNull("html") && !node.hasNonNull("error")) {
                 return node.get("html").asText();
             }
-        } catch (RuntimeException | IOException failure) {
+        } catch (RuntimeException failure) {
             return MarkdownToHtml.escape(code);
         }
         return MarkdownToHtml.escape(code);
     }
 
-    private static String expression(String code, String lang) throws JsonProcessingException {
+    private static String expression(String code, String lang) throws JacksonException {
         String jsonCode = JSON.writeValueAsString(code);
         String jsonLang = lang == null ? "null" : JSON.writeValueAsString(lang);
         return "(function () {\n"

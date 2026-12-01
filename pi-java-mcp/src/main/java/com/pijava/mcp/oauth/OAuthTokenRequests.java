@@ -9,7 +9,7 @@ import java.util.Map;
 
 import org.jspecify.annotations.Nullable;
 
-import com.fasterxml.jackson.core.type.TypeReference;
+import tools.jackson.core.type.TypeReference;
 import com.pijava.mcp.JdkMcpFetch;
 import com.pijava.mcp.McpFetch;
 import com.pijava.mcp.McpJson;
@@ -181,7 +181,7 @@ final class OAuthTokenRequests {
     private static @Nullable Object parseOrNull(String text) {
         try {
             return McpJson.mapper().readValue(text, Object.class);
-        } catch (IOException error) {
+        } catch (tools.jackson.core.JacksonException error) {
             return null;
         }
     }

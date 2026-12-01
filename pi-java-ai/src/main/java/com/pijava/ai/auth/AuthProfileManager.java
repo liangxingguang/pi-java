@@ -11,8 +11,8 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 多 profile 认证：记录每个 provider 当前激活的 profile 名（P6-18）。
@@ -80,7 +80,7 @@ public final class AuthProfileManager {
             }
             return MAPPER.readValue(path.toFile(),
                 new TypeReference<HashMap<String, String>>() {});
-        } catch (IOException e) {
+        } catch (IOException | tools.jackson.core.JacksonException e) {
             return new HashMap<>();
         }
     }
@@ -98,7 +98,7 @@ public final class AuthProfileManager {
                  FileLock ignored = channel.lock()) {
                 channel.write(ByteBuffer.wrap(MAPPER.writeValueAsBytes(data)));
             }
-        } catch (IOException e) {
+        } catch (IOException | tools.jackson.core.JacksonException e) {
             throw new UnsupportedOperationException(
                     "Failed to write auth profiles file: " + path, e);
         }

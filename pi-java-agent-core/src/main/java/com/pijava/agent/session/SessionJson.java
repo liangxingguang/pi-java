@@ -1,20 +1,20 @@
 package com.pijava.agent.session;
 
-import java.io.IOException;
 import java.time.Instant;
 
-import com.fasterxml.jackson.core.JsonGenerator;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.JsonSerializer;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializerProvider;
-import com.fasterxml.jackson.databind.module.SimpleModule;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.core.JsonGenerator;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.databind.ValueSerializer;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.agent.entry.CustomMessageContent;
 import com.pijava.agent.entry.ProvisionedEntry;
 import com.pijava.ai.api.Transcripts;
@@ -279,9 +279,6 @@ public final class SessionJson {
     }
 
     private static ObjectMapper createMapper() {
-        var mapper = new ObjectMapper();
-        mapper.setSerializationInclusion(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL);
-        mapper.configure(com.fasterxml.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
         var module = new SimpleModule("pi-session");
         module.addSerializer(Instant.class, new InstantEpochMsSerializer());
         module.addDeserializer(Instant.class, new InstantEpochMsDeserializer());
@@ -292,42 +289,44 @@ public final class SessionJson {
         @SuppressWarnings({ "rawtypes", "unchecked" })
         Class provisionedEntryType = ProvisionedEntry.class;
         module.addSerializer(provisionedEntryType,
-            (com.fasterxml.jackson.databind.JsonSerializer) new ProvisionedEntrySerializer());
-        mapper.registerModule(module);
-        return mapper;
+            (tools.jackson.databind.ValueSerializer) new ProvisionedEntrySerializer());
+        return JsonMapper.builder()
+            .disable(tools.jackson.databind.DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+            .enable(tools.jackson.databind.SerializationFeature.FAIL_ON_EMPTY_BEANS)
+            .changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(
+                com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL))
+            .addModule(module)
+            .build();
     }
 
     /** Serialize {@link Instant} as integer epoch milliseconds. */
-    static final class InstantEpochMsSerializer extends JsonSerializer<Instant> {
+    static final class InstantEpochMsSerializer extends ValueSerializer<Instant> {
         @Override
-        public void serialize(Instant value, JsonGenerator gen, SerializerProvider serializers)
-                throws IOException {
+        public void serialize(Instant value, JsonGenerator gen, SerializationContext serializers) {
             gen.writeNumber(value.toEpochMilli());
         }
     }
 
     /** Deserialize integer epoch milliseconds into {@link Instant}. */
-    static final class InstantEpochMsDeserializer extends JsonDeserializer<Instant> {
+    static final class InstantEpochMsDeserializer extends ValueDeserializer<Instant> {
         @Override
-        public Instant deserialize(JsonParser p, DeserializationContext ctxt) throws IOException {
+        public Instant deserialize(JsonParser p, DeserializationContext ctxt) {
             return Instant.ofEpochMilli(p.getLongValue());
         }
     }
 
     /** Serialize a {@link Message} as {@code {role, content}} (pi shape). */
-    static final class MessageSerializer extends JsonSerializer<Message> {
+    static final class MessageSerializer extends ValueSerializer<Message> {
         @Override
-        public void serialize(Message value, JsonGenerator gen, SerializerProvider serializers)
-                throws IOException {
+        public void serialize(Message value, JsonGenerator gen, SerializationContext serializers) {
             gen.writeTree(messageNode(value));
         }
     }
 
     /** Serialize a {@link ContentBlock} with its explicit {@code type} field. */
-    static final class ContentBlockSerializer extends JsonSerializer<ContentBlock> {
+    static final class ContentBlockSerializer extends ValueSerializer<ContentBlock> {
         @Override
-        public void serialize(ContentBlock value, JsonGenerator gen, SerializerProvider serializers)
-                throws IOException {
+        public void serialize(ContentBlock value, JsonGenerator gen, SerializationContext serializers) {
             gen.writeTree(blockNode(value));
         }
     }
@@ -335,7 +334,7 @@ public final class SessionJson {
     /** Build the pi-shaped JSON node for custom-message content (bare string or block array). */
     public static JsonNode contentNode(CustomMessageContent content) {
         return switch (content) {
-            case CustomMessageContent.Text t -> TextNode.valueOf(t.text());
+            case CustomMessageContent.Text t -> StringNode.valueOf(t.text());
             case CustomMessageContent.Blocks b -> {
                 ArrayNode array = MAPPER.createArrayNode();
                 for (var block : b.blocks()) {
@@ -347,10 +346,9 @@ public final class SessionJson {
     }
 
     /** Serialize {@link CustomMessageContent} as a bare string or block array (pi shape). */
-    static final class CustomMessageContentSerializer extends JsonSerializer<CustomMessageContent> {
+    static final class CustomMessageContentSerializer extends ValueSerializer<CustomMessageContent> {
         @Override
-        public void serialize(CustomMessageContent value, JsonGenerator gen, SerializerProvider serializers)
-                throws IOException {
+        public void serialize(CustomMessageContent value, JsonGenerator gen, SerializationContext serializers) {
             gen.writeTree(contentNode(value));
         }
     }
@@ -359,10 +357,10 @@ public final class SessionJson {
      * Serialize a {@link ProvisionedEntry} as its inner entry, preserving the
      * polymorphic {@code type} field (Jackson drops it through wildcard types).
      */
-    static final class ProvisionedEntrySerializer extends JsonSerializer<ProvisionedEntry<?>> {
+    static final class ProvisionedEntrySerializer extends ValueSerializer<ProvisionedEntry<?>> {
         @Override
         public void serialize(ProvisionedEntry<?> value, JsonGenerator gen,
-                              SerializerProvider serializers) throws IOException {
+                              SerializationContext serializers) {
             gen.writeTree(MAPPER.valueToTree(value.entry()));
         }
     }

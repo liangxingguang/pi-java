@@ -1,8 +1,8 @@
 package com.pijava.agent.session.jsonl;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ObjectNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.StringNode;
 import com.pijava.agent.entry.Entry;
 import com.pijava.agent.session.SessionJson;
 
@@ -88,7 +88,7 @@ public final class SessionWireShape {
     private static JsonNode remap(JsonNode node) {
         if (node.isObject()) {
             var result = SessionJson.mapper().createObjectNode();
-            node.fields().forEachRemaining(field -> result.set(
+            node.properties().forEach(field -> result.set(
                 remapKey(field.getKey(), field.getValue()),
                 remap(remapValue(field.getKey(), field.getValue()))));
             return result;
@@ -109,10 +109,10 @@ public final class SessionWireShape {
 
     private static JsonNode remapValue(String key, JsonNode value) {
         if ("role".equals(key) && value.isTextual() && "tool".equals(value.textValue())) {
-            return TextNode.valueOf("toolResult");
+            return StringNode.valueOf("toolResult");
         }
         if ("type".equals(key) && value.isTextual() && "tool_use".equals(value.textValue())) {
-            return TextNode.valueOf("toolCall");
+            return StringNode.valueOf("toolCall");
         }
         return value;
     }

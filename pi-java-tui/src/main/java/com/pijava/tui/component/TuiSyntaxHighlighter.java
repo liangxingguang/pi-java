@@ -8,9 +8,9 @@ import java.util.ArrayList;
 import java.util.Deque;
 import java.util.List;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.codemode.api.JsEngine;
 import com.pijava.codemode.backend.QuickJsEngine;
 import com.pijava.coding.agent.theme.ThemeToken;
@@ -112,13 +112,13 @@ public final class TuiSyntaxHighlighter {
             if (node.hasNonNull("html") && !node.hasNonNull("error")) {
                 return parseHtml(node.get("html").asText());
             }
-        } catch (RuntimeException | IOException failure) {
+        } catch (RuntimeException failure) {
             return fallback(code);
         }
         return fallback(code);
     }
 
-    private static String expression(String code, String lang) throws JsonProcessingException {
+    private static String expression(String code, String lang) throws JacksonException {
         return "(function () {\n"
             + "  var html = null;\n"
             + "  var error = null;\n"
@@ -133,7 +133,7 @@ public final class TuiSyntaxHighlighter {
     private static String quote(String value) {
         try {
             return JSON.writeValueAsString(value);
-        } catch (JsonProcessingException failure) {
+        } catch (JacksonException failure) {
             return "\"\"";
         }
     }

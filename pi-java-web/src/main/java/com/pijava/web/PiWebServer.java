@@ -10,7 +10,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.coding.agent.cli.Args;
 import com.pijava.coding.agent.core.AgentSession;
 import com.sun.net.httpserver.HttpExchange;
@@ -320,7 +320,7 @@ public final class PiWebServer {
                 var json = JSON.writeValueAsString(msg);
                 LOG.info("[ws->client] {}", truncate(json, 400));
                 conn.send(json);
-            } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+            } catch (tools.jackson.core.JacksonException e) {
                 LOG.warn("Failed to serialize web message", e);
             }
         }

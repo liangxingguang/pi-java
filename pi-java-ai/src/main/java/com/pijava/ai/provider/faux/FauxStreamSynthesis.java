@@ -5,8 +5,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.SubmissionPublisher;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.ai.message.AssistantMessage;
 import com.pijava.ai.message.ContentBlock;
 import com.pijava.ai.message.StopReason;
@@ -121,7 +121,7 @@ final class FauxStreamSynthesis {
     private static String json(Map<String, Object> arguments) {
         try {
             return JSON.writeValueAsString(arguments == null ? Map.of() : arguments);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("Faux tool arguments must be JSON values", e);
         }
     }

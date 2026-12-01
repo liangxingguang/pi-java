@@ -5,8 +5,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 import com.pijava.ai.Usage;
 import com.pijava.ai.api.TranscriptContext;
@@ -81,7 +83,9 @@ public final class Estimate {
     /** pi {@code estimate.ts:16} —— 一张图折 4800 字符（≈1372 token）。 */
     static final double ESTIMATED_IMAGE_CHARS = 4800;
 
-    private static final ObjectMapper MAPPER = new ObjectMapper();
+    private static final ObjectMapper MAPPER = JsonMapper.builder()
+        .enable(SerializationFeature.FAIL_ON_EMPTY_BEANS)
+        .build();
 
     /**
      * pi {@code estimate.ts:18-20} —— provider 报的用量折成「上下文占用」。
@@ -114,7 +118,7 @@ public final class Estimate {
         }
         try {
             return MAPPER.writeValueAsString(jsNumbers(value));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             return "[unserializable]";
         }
     }

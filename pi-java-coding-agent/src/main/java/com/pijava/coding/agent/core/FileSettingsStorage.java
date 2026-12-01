@@ -140,7 +140,7 @@ public final class FileSettingsStorage implements SettingsStorage {
         }
         try {
             return Json.mapper().readValue(path.toFile(), Settings.class);
-        } catch (IOException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             throw new SettingsStorageException(
                 "Cannot read settings: " + path, e);
         }
@@ -160,7 +160,7 @@ public final class FileSettingsStorage implements SettingsStorage {
             Json.mapper().writerWithDefaultPrettyPrinter().writeValue(temp.toFile(), settings);
             Files.move(temp, path, StandardCopyOption.REPLACE_EXISTING,
                 StandardCopyOption.ATOMIC_MOVE);
-        } catch (IOException e) {
+        } catch (IOException | tools.jackson.core.JacksonException e) {
             throw new SettingsStorageException(
                 "Cannot write settings: " + path, e);
         }

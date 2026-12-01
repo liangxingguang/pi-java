@@ -43,8 +43,8 @@ public final class StdioFixtureServer {
     }
 
     private static void handleMessage(
-            com.fasterxml.jackson.databind.ObjectMapper mapper,
-            com.fasterxml.jackson.databind.JsonNode message) throws Exception {
+            tools.jackson.databind.ObjectMapper mapper,
+            tools.jackson.databind.JsonNode message) throws Exception {
         var method = message.get("method").asText();
         var id = message.get("id");
         // Notifications (no id) carry no response; ignore them.

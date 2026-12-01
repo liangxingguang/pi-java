@@ -1,8 +1,8 @@
 package com.pijava.coding.agent.mode;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import com.pijava.ai.message.Message;
 
@@ -31,7 +31,7 @@ final class WireMessageNode {
         var node = mapper.createObjectNode();
         node.put("role", m instanceof Message.ToolResultMessage ? "toolResult" : m.role());
         var raw = (ObjectNode) mapper.valueToTree(m);
-        var fields = raw.fieldNames();
+        var fields = raw.propertyNames().iterator();
         while (fields.hasNext()) {
             var name = fields.next();
             // 工具结果：pi 的字段名是 toolCallId，Java 的 record 组件名是 toolUseId。
@@ -90,7 +90,7 @@ final class WireMessageNode {
             }
             default -> node.put("type", type);
         }
-        var fields = block.fieldNames();
+        var fields = block.propertyNames().iterator();
         while (fields.hasNext()) {
             var name = fields.next();
             if (!"type".equals(name)) {

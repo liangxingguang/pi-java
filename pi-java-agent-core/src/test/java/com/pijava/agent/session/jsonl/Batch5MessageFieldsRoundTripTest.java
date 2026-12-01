@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.time.Instant;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.JsonNodeFactory;
 import com.pijava.agent.session.SessionJson;
 import com.pijava.ai.Usage;
 import com.pijava.ai.message.AssistantMessageDiagnostic;
@@ -51,7 +51,7 @@ class Batch5MessageFieldsRoundTripTest {
     void assistantKeysWriteInPiOrder() {
         var node = SessionJson.messageNode(assistant());
         var names = new java.util.ArrayList<String>();
-        node.fieldNames().forEachRemaining(names::add);
+        node.propertyNames().forEach(names::add);
 
         assertThat(node.path("responseModel").asText()).isEqualTo("upstream-model");
         assertThat(node.path("providerThinkingLevel").asText()).isEqualTo("high");

@@ -7,7 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.coding.agent.extension.ExtensionContext;
 import com.pijava.coding.agent.extension.PiExtension;
 import com.pijava.coding.agent.extension.event.ExtensionEventSpec;

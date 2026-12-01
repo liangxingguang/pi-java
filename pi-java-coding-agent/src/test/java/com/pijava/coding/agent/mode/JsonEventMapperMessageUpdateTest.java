@@ -2,7 +2,7 @@ package com.pijava.coding.agent.mode;
 
 import java.util.List;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 import com.pijava.ai.Usage;
 import com.pijava.ai.message.AssistantMessage;
 import com.pijava.ai.message.ContentBlock;
@@ -112,7 +112,7 @@ class JsonEventMapperMessageUpdateTest {
         assertThat(delta.has("id")).isFalse();
         assertThat(delta.has("toolName")).isFalse();
         assertThat(delta.get("delta").asText()).isEqualTo("hello");
-        assertThat(delta.fieldNames()).toIterable()
+        assertThat(delta.propertyNames())
             .containsExactlyInAnyOrder("type", "contentIndex", "delta");
     }
 
@@ -137,7 +137,7 @@ class JsonEventMapperMessageUpdateTest {
         // 键序与 pi 的字面量同（json-event.ts:59-64）：type, usage, assistantMessageEvent。
         var node = JsonEventMapper.toWire(msgUpdate(
             new StreamEvent.TextDelta(0, "x", AssistantMessage.empty())));
-        assertThat(node.fieldNames()).toIterable()
+        assertThat(node.propertyNames())
             .containsExactly("type", "usage", "assistantMessageEvent");
     }
 
@@ -193,7 +193,7 @@ class JsonEventMapperMessageUpdateTest {
         assertThat(delta.get("reason").asText()).isEqualTo("stop");
         assertThat(delta.get("usage").get("totalTokens").asDouble()).isEqualTo(150.0);
         assertThat(delta.has("partial")).isFalse();
-        assertThat(delta.fieldNames()).toIterable()
+        assertThat(delta.propertyNames())
             .containsExactly("type", "reason", "usage");
         // 顶层 usage 照旧恒写（两处共用同一个归一）。
         assertThat(node.get("usage")).isNotNull();
@@ -212,7 +212,7 @@ class JsonEventMapperMessageUpdateTest {
         assertThat(delta.get("type").asText()).isEqualTo("error");
         assertThat(delta.get("reason").asText()).isEqualTo("error");
         assertThat(delta.get("errorMessage").asText()).isEqualTo("kaboom");
-        assertThat(delta.fieldNames()).toIterable()
+        assertThat(delta.propertyNames())
             .containsExactly("type", "reason", "errorMessage", "usage");
         // F6 的判别断言：Throwable 本体不再落线。
         assertThat(delta.has("error")).isFalse();
@@ -230,7 +230,7 @@ class JsonEventMapperMessageUpdateTest {
         var delta = JsonEventMapper.toWire(msgUpdate(err)).get("assistantMessageEvent");
 
         assertThat(delta.has("errorMessage")).isFalse();
-        assertThat(delta.fieldNames()).toIterable()
+        assertThat(delta.propertyNames())
             .containsExactly("type", "reason", "usage");
     }
 

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.agent.tool.AgentTool;
 import com.pijava.agent.tool.ToolNamespace;
 import com.pijava.codemode.api.CodeModeDeclarations;

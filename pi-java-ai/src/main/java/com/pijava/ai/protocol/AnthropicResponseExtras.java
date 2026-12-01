@@ -3,9 +3,9 @@ package com.pijava.ai.protocol;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ObjectNode;
 
 import com.anthropic.core.JsonValue;
 import com.anthropic.models.messages.Message;
@@ -81,7 +81,7 @@ final class AnthropicResponseExtras {
         // ⚠️ 2.66.0 制品里 JsonValue 继承裸类型 JsonField<T>，继承的 asObject()/
         // asString() 在调用点被擦成 Object 口径，故用 JsonValue 自声明的 convert(Class)。
         JsonNode raw = block._json()
-            .map(v -> v.convert(JsonNode.class))
+            .map(v -> (JsonNode) JSON.valueToTree(v.convert(Object.class)))
             .orElse(null);
         return raw != null && raw.isObject()
             && "fallback".equals(raw.path("type").asText(null));
@@ -118,7 +118,7 @@ final class AnthropicResponseExtras {
         }
         // 2.66.0 制品里 JsonValue 继承裸类型 JsonField<T>，asObject() 调用点被擦，
         // 用 JsonValue 自己声明的 convert(Class) 取 Jackson 树。
-        JsonNode node = raw.convert(JsonNode.class);
+        JsonNode node = JSON.valueToTree(raw.convert(Object.class));
         if (node == null || !node.isArray()) {
             return;
         }

@@ -10,7 +10,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import com.pijava.coding.agent.cli.Version;
 import com.pijava.coding.agent.core.FileSettingsStorage;
 import com.pijava.coding.agent.core.Json;

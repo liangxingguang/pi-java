@@ -109,14 +109,14 @@ final class McpCommandSupport {
      * {@code JSON.stringify(Number(value))}: an integral number loses its fraction, and
      * {@code NaN} becomes {@code null} — which is what the validator then reports.
      */
-    static com.fasterxml.jackson.databind.JsonNode numberNode(@Nullable Double value) {
+    static tools.jackson.databind.JsonNode numberNode(@Nullable Double value) {
         if (value == null) {
-            return com.fasterxml.jackson.databind.node.NullNode.getInstance();
+            return tools.jackson.databind.node.NullNode.getInstance();
         }
         if (value == Math.rint(value) && Math.abs(value) < 1e15) {
-            return com.fasterxml.jackson.databind.node.LongNode.valueOf(value.longValue());
+            return tools.jackson.databind.node.LongNode.valueOf(value.longValue());
         }
-        return com.fasterxml.jackson.databind.node.DoubleNode.valueOf(value);
+        return tools.jackson.databind.node.DoubleNode.valueOf(value);
     }
 
     /**

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Map;
 
 import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.openai.core.JsonValue;
 import com.openai.models.completions.CompletionUsage;
 import com.pijava.ai.api.ApiOptions;
@@ -54,7 +54,7 @@ class OpenRouterImagesApiTest {
 
     @Test
     void parseImagesExtractsDataUris() throws Exception {
-        var node = JSON.readTree(
+        var node = new com.fasterxml.jackson.databind.ObjectMapper().readTree(
             "[{\"image_url\":{\"url\":\"data:image/png;base64,AAAA\"}},"
             + "{\"image_url\":{\"url\":\"https://example.com/x.png\"}},"
             + "{\"image_url\":\"data:image/jpeg;base64,BBBB\"}]");

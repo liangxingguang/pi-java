@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.agent.tool.DefaultFileSystem;
 import com.pijava.agent.tool.DefaultShellExecutor;
 import com.pijava.agent.tool.ToolContext;
@@ -117,7 +117,7 @@ class PayloadRecordingStreamFnTest {
             var head = payload.get("messages").get(0);
             assertThat(head.get("role").asText()).isEqualTo("system");
             assertThat(head.get("content").get(0).get("text").asText()).isEmpty();
-            assertThat(head.get("sections").fieldNames()).toIterable()
+            assertThat(head.get("sections").propertyNames())
                 .as("提示段表：preamble 与 cwd 恒在，有工具时还有 tools/rules（pi 的段名）")
                 .contains("preamble", "cwd", "tools", "rules");
             assertThat(head.get("sections").get("preamble").asText())

@@ -10,7 +10,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 import com.pijava.coding.agent.core.FileSettingsStorage;
 import com.pijava.coding.agent.core.Json;
@@ -50,6 +50,9 @@ public final class ThemeCatalog {
                     java.nio.charset.StandardCharsets.UTF_8))));
         } catch (IOException e) {
             throw new UncheckedIOException("Cannot load built-in theme " + name, e);
+        } catch (tools.jackson.core.JacksonException e) {
+            throw new UncheckedIOException("Cannot load built-in theme " + name,
+                new java.io.IOException(e));
         }
     }
 
@@ -68,7 +71,7 @@ public final class ThemeCatalog {
         JsonNode json;
         try {
             json = Json.mapper().readTree(stripBom(content));
-        } catch (IOException | RuntimeException e) {
+        } catch (RuntimeException e) {
             throw new IllegalArgumentException("Failed to parse theme " + label + ": " + e);
         }
         return ThemeJsonValidator.validate(label, json);

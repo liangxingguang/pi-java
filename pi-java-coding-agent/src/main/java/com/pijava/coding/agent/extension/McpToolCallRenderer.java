@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 批 16（T4c，docs/27）：pi 内置 MCP 扩展的工具渲染器
@@ -125,7 +125,7 @@ public final class McpToolCallRenderer {
             return pretty
                 ? JSON.writerWithDefaultPrettyPrinter().writeValueAsString(value)
                 : JSON.writeValueAsString(value);
-        } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
+        } catch (tools.jackson.core.JacksonException e) {
             return String.valueOf(value); // pi 的 ?? String(value) 回落
         }
     }

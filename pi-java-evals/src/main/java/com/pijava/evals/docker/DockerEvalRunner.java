@@ -11,8 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.evals.plan.DocumentationVariant;
 import com.pijava.evals.plan.EvalCaseDescriptor;
 import com.pijava.evals.plan.TaskPlan;
@@ -183,7 +183,7 @@ public final class DockerEvalRunner {
                     throw new IllegalArgumentException("Invalid eval case line: " + line);
                 }
                 cases.add(new EvalCaseDescriptor(evalSet.asText(), caseName.asText()));
-            } catch (JsonProcessingException e) {
+            } catch (JacksonException e) {
                 throw new IllegalArgumentException("Invalid eval case line: " + line, e);
             }
         }

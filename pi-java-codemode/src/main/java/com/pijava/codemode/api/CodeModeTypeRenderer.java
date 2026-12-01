@@ -1,6 +1,6 @@
 package com.pijava.codemode.api;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -128,7 +128,7 @@ final class CodeModeTypeRenderer {
 
     private static JsonNode withType(JsonNode schema, JsonNode type) {
         JsonNode copy = schema.deepCopy();
-        ((com.fasterxml.jackson.databind.node.ObjectNode) copy).set("type", type);
+        ((tools.jackson.databind.node.ObjectNode) copy).set("type", type);
         return copy;
     }
 

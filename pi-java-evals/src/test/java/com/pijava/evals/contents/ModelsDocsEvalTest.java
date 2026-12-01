@@ -3,8 +3,8 @@ package com.pijava.evals.contents;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.evals.EvalTestRuns;
 import com.pijava.evals.fixtures.EvalFixtures;
 import com.pijava.evals.harness.PiCodingAgentHarness;
@@ -36,7 +36,7 @@ class ModelsDocsEvalTest {
     }
 
     @Test
-    void judgesAcceptExpectedObservation() throws JsonProcessingException {
+    void judgesAcceptExpectedObservation() throws JacksonException {
         var suite = new ModelsDocsEval();
         var run = EvalTestRuns.response(
             MAPPER.writeValueAsString(EvalFixtures.addedModelExpectation()),

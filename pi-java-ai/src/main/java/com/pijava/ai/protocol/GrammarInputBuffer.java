@@ -1,7 +1,7 @@
 package com.pijava.ai.protocol;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 
 /**
  * 原 docs/69：pi {@code GrammarToolInputJsonBuffer} ＋
@@ -111,7 +111,7 @@ final class GrammarInputBuffer {
     private static String quote(String value) {
         try {
             return JSON.writeValueAsString(value);
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new IllegalStateException("cannot escape a string", e);
         }
     }

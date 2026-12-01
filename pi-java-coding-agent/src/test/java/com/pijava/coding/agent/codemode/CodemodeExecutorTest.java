@@ -116,8 +116,8 @@ class CodemodeExecutorTest {
 
     /** Launcher that plays a scripted call/terminal exchange; no Endive runtime is started. */
     private static final class ScriptedLauncher implements Supplier<CodeModeVmLauncher> {
-        private static final com.fasterxml.jackson.databind.ObjectMapper JSON =
-            new com.fasterxml.jackson.databind.ObjectMapper();
+        private static final tools.jackson.databind.ObjectMapper JSON =
+            new tools.jackson.databind.ObjectMapper();
         private final CodeModeData.Result scripted;
         private final String callTool;
 

@@ -37,7 +37,7 @@ class AgentEventTranslatorTest {
         return ((WebServerMessage.AgentEvent) msg).event().get("type").asText();
     }
 
-    private static com.fasterxml.jackson.databind.JsonNode event(WebServerMessage msg) {
+    private static tools.jackson.databind.JsonNode event(WebServerMessage msg) {
         return ((WebServerMessage.AgentEvent) msg).event();
     }
 

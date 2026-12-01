@@ -130,7 +130,7 @@ public final class SessionRows {
                     "Invalid SQLite session " + sessionId + ": metadata must be an object");
             }
             return com.pijava.agent.session.SessionJson.mapper()
-                .convertValue(node, new com.fasterxml.jackson.core.type.TypeReference<>() {});
+                .convertValue(node, new tools.jackson.core.type.TypeReference<>() {});
         } catch (SessionError e) {
             throw e;
         } catch (Exception e) {

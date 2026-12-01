@@ -18,7 +18,7 @@ import java.util.Objects;
 import java.util.SplittableRandom;
 import java.util.function.Function;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -280,7 +280,8 @@ public final class JsonlFileTelemetry implements TelemetryContext {
                 w.write(mapper.writeValueAsString(line));
                 w.newLine();
                 w.flush();
-            } catch (IOException | UncheckedIOException e) {
+            } catch (IOException | UncheckedIOException
+                    | tools.jackson.core.JacksonException e) {
                 degraded = true;
                 LOG.warn("Trace file write failed; telemetry degraded to no-op: {}", e.toString());
             }

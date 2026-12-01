@@ -3,8 +3,8 @@ package com.pijava.coding.agent.rpc;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.coding.agent.extension.ExtensionUiDialogOptions;
 import com.pijava.coding.agent.extension.ExtensionWidgetContent;
 import com.pijava.coding.agent.extension.ExtensionWidgetOptions;

@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.OptionalInt;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.agent.entry.Entry;
 import com.pijava.agent.harness.Context;
 import com.pijava.agent.session.UuidV7;

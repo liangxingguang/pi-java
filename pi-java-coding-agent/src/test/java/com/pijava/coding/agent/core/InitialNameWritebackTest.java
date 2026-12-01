@@ -111,14 +111,14 @@ class InitialNameWritebackTest {
             var dispatcher = new com.pijava.coding.agent.rpc.RpcDispatcher(s,
                 new com.pijava.coding.agent.rpc.JsonlWriter(out),
                 ArgsParser.parse(new String[] {"--session-dir", tmp.toString()}));
-            java.util.function.Supplier<com.fasterxml.jackson.databind.JsonNode> state =
+            java.util.function.Supplier<tools.jackson.databind.JsonNode> state =
                 () -> {
                     try {
                         dispatcher.handleLine("{\"id\":\"1\",\"type\":\"get_state\"}");
                         var line = out.toString().lines()
                             .filter(l -> l.contains("\"command\":\"get_state\""))
                             .reduce((a, b) -> b).orElseThrow();
-                        return new com.fasterxml.jackson.databind.ObjectMapper()
+                        return new tools.jackson.databind.ObjectMapper()
                             .readTree(line).get("data");
                     } catch (Exception e) {
                         throw new RuntimeException(e);

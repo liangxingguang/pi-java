@@ -9,9 +9,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.pijava.codemode.api.JsEngine;
 import com.pijava.codemode.backend.QuickJsEngine;
 
@@ -71,7 +71,7 @@ public final class TuiMermaidRenderer {
                 return null;
             }
             return parseArt(art);
-        } catch (RuntimeException | IOException failure) {
+        } catch (RuntimeException failure) {
             return null;
         }
     }
@@ -108,7 +108,7 @@ public final class TuiMermaidRenderer {
     private static String quote(String value) {
         try {
             return JSON.writeValueAsString(value);
-        } catch (JsonProcessingException failure) {
+        } catch (JacksonException failure) {
             return "\"\"";
         }
     }
@@ -137,7 +137,7 @@ public final class TuiMermaidRenderer {
             warnings.add(warning.asText());
         }
         var classDefs = new LinkedHashMap<String, MermaidClassStyle>();
-        Iterator<Map.Entry<String, JsonNode>> fields = art.path("classDefs").fields();
+        Iterator<Map.Entry<String, JsonNode>> fields = art.path("classDefs").properties().iterator();
         while (fields.hasNext()) {
             var entry = fields.next();
             JsonNode style = entry.getValue();
