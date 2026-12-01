@@ -1,7 +1,7 @@
 ﻿# 05 用户界面层（pi-java-tui / pi-java-web）
 
 > 【背景摘要】本图是用户界面层（pi-java-tui 与 pi-java-web）的全量加权盘点：屏幕/面板、渲染特性、键绑定、TUI 组件、主题、web 面逐单元判定与证据。开放缺口的权威台账是 [`../04-open-items-register.md`](../04-open-items-register.md)。
-> **当前锚点 `31f506b8b`**：读数 **`245.5/251＝97.8%`**（`K27`／`R14`／`K18`＋OSC 7577，见 [`../04` §1.6](../04-open-items-register.md)）；旧锚点 `a00a5048d` 为 247.5/250。
+> **当前锚点 `31f506b8b`**：读数 **`251/251＝100%`**（B306 收口 `K27`／`R14`／`K18`＋OSC 7577，见 [`../04` §1.6](../04-open-items-register.md)）；旧锚点 `a00a5048d` 为 247.5/250。
 
 ## 基准与口径
 
@@ -353,3 +353,4 @@
 - **L7 W8（2026-11-24，[`docs/29`](../29-w8-design.md)）**：收尾段。K17 `keybindings.json` 用户覆盖（`KeybindingsManager.create/reload`＋legacy 名迁移＋空数组解绑；`KeybindingsNames` 拆出保 500 行限）缺失→**对齐**；S27 `/share` 复核（`destination` 现读＋W1 loader）存疑→**对齐** ⇒ **232.5/252＝92.3%**（未加权 133/153）。同段对账：missing-cwd 三选／reasoning drop 泛化／changelog 写回／model-selector 刷新保偏好已在此前落地（零代码）；"to resume" 独立成行＋flush、伙伴 `✦` 标记落地；品牌动画（N-W8-1）、彩蛋（D-W8-2）、`/export` 形状（D-W8-3）、流式组件不进 pending 区（D-W8-4）登记窄差；`tui.editor.*` 等直读键不消费覆盖（N-W8-2）。**#20（L6 context footer）仍开放**：`SessionSnapshot` 无上下文窗口字段，需改 record，未在本段处理（2026-11-24 B293 已落地：`ContextUsage`＋`StatusBar`，见 [`docs/31`](../31-l7-context-footer-design.md)）。
 - **无法闭环预判**（§6 of docs/21）：C21／R30（TamboUI 外部框架不可达）、K40/K12（JVM 无 signal API）、R33/行10（性能契约）按窄差 D 处置；正式权重归各段设计与 P12。
 - **P12 编号落定（2026-11-24）**：本节 W1–W8 的 N／D-W* 临时记法已统一并入 D 账 **D279–D316**（逐条边界见各层 `docs/map/` 的 D 节），原记法作废；本表行内仍保留临时标签以便对照，判定与权重不变。
+- **B306（2026-12-01，[`docs/04` §1.6](../04-open-items-register.md)）**：P13 四项收口——K27 提示历史 `addToHistory` 重复项前移去重（非相邻重复只留一份）、R14 `TerminalImage.imageIdFor` 内容稳定 ID（`[1,0x7fffffff]`）＋常规模式 `ScrollbackTranscript.printlnImage` 首帧 `a=t`/后续 placement-only、K18 `SettingsListElement`/警告/通告提示读 `KeybindingHints.actionKeys`（默认 `enter/space to change · escape/ctrl+c to cancel`）、OSC 7577 `ProgramResumeProtocol`/`ProgramResumeReporter` 新增（mac 校验、token 读后删除、退出 clear）；四项判定**对齐** ⇒ **251/251＝100%**（未加权 152/152）。

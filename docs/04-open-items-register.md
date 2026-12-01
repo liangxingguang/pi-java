@@ -8,12 +8,12 @@
 
 ## 0. 口径与读数
 
-- **B**：功能或行为缺口。编号已用到 **B304**（R30 行缓存 B299 已闭环；B300 发版质量门与环境隔离已闭环；B301 pi-java 自有品牌面已闭环；B302 e2e 回归追溯与离线 reasoning replay 覆盖已闭环；B303 MCP stateless 修订已闭环；B304 L1 AI 新锚点协议细节对齐已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B305** 起。
-- **D**：已登记的窄差。编号已用到 **D326**；新窄差从 **D327** 起，明细存于对应 `docs/map/`。
-- **当前正式读数（`31f506b8b`，2026-11-30 P13 切锚、B305 收口）**：L1 **100%**、L5 **100%**、L7 **97.8%**、MCP **100%**；L0／L2／L6／L8 维持 100%，L8 按件 **88/88**。合计 **`1,391.5/1,397＝99.6%`**（分层见 `docs/05` §1，逐项见本文 §1.4–§1.7）。
+- **B**：功能或行为缺口。编号已用到 **B306**（R30 行缓存 B299 已闭环；B300 发版质量门与环境隔离已闭环；B301 pi-java 自有品牌面已闭环；B302 e2e 回归追溯与离线 reasoning replay 覆盖已闭环；B303 MCP stateless 修订已闭环；B304 L1 AI 新锚点协议细节对齐已闭环；B305 L5 notices.*／--agent-dir 已闭环；B306 L7 K27／R14／K18＋OSC 7577 已闭环）；B288 已随 B161 落地（`AgentTool.prepareLoadout`）；新工单从 **B307** 起。
+- **D**：已登记的窄差。编号已用到 **D327**；新窄差从 **D328** 起，明细存于对应 `docs/map/`。
+- **当前正式读数（`31f506b8b`，2026-11-30 P13 切锚、B306 收口）**：L1 **100%**、L5 **100%**、L7 **100%**、MCP **100%**；L0／L2／L6／L8 维持 100%，L8 按件 **88/88**。合计 **`1,397/1,397＝100%`**（分层见 `docs/05` §1，逐项见本文 §1.4–§1.7）。
 - **切锚前读数（参照，旧锚点 `a00a5048d`）**：`1,381.5/1,384＝99.8%`；仅作对照，不再作为发布读数。
 - **为什么还有 D/B 条目却仍是接近满分**：读数按加权单元计；权重 0 的已裁决窄差、R5 面外项与持续约束不进分母。未结项只列在 §1。
-- **验证状态（2026-11-30）**：D3 切锚后全仓 `mvn clean verify -Dfrontend.skip=true`（JDK 25）复跑 **14/14 模块 SUCCESS**（含 `pi-java-dist` 的 4 个进程级 IT），Checkstyle 0 违规。B300 定向 12 测试（release gate 6／hermetic 2／eval gate 4）与三个 gate 脚本 `bash -n` 通过；B301 定向 29 测试（品牌资产 3／公告 1／隐藏命令 4／logo overlay 2／header 3／widget 高度 13／挂起回归 3）与干净 reactor 全绿；B302 定向 12 个测试类全绿（含新增 `ResponsesReasoningReplayWireTest`）；B303 定向 9 个测试类全绿（`JsonRpcIdsTest`／`McpClientIdMatchTest`／`McpConfigProtocolTest`／`McpDiscoverTest`／`McpHttpHeadersTest`／`StreamableHttpStatelessTest`／`McpClientHeaderTest`／`McpSubscriptionTest`／`McpExtensionResultTest`），收口前 SpotBugs 3 项已清零。离线 failsafe 插件缺失已通过在线下载解除；Windows GBK stderr 严格 UTF-8 解码失败已在 dist 冒烟 helper 固定子进程 `stdout.encoding`／`stderr.encoding` 后消除。B304 收口再次全仓 `mvn clean verify -Dfrontend.skip=true`（JDK 25）通过，定向测试覆盖 `ProviderRetryTest`／`AnthropicProviderHooksWireTest`／`OpenAiProviderHooksWireTest`／`RetryableErrorTest`／`OpenAICompletionsApiTest`／`AnthropicLegacyInputSchemaWireTest`／`ResponsesCompositeItemIdReplayTest`／`ResponsesGrammarToolsTest`／`GoogleThinkingWireTest`／`GoogleGenerativeAiApiTest`／`CompatResolverTest`／`ThinkingFormatWireTest` 全绿；SpotBugs 首轮 1 项已清零，终态 0 finding。
+- **验证状态（2026-12-01）**：D3 切锚后全仓 `mvn clean verify -Dfrontend.skip=true`（JDK 25）复跑 **14/14 模块 SUCCESS**（含 `pi-java-dist` 的 4 个进程级 IT），Checkstyle 0 违规。B300 定向 12 测试（release gate 6／hermetic 2／eval gate 4）与三个 gate 脚本 `bash -n` 通过；B301 定向 29 测试（品牌资产 3／公告 1／隐藏命令 4／logo overlay 2／header 3／widget 高度 13／挂起回归 3）与干净 reactor 全绿；B302 定向 12 个测试类全绿（含新增 `ResponsesReasoningReplayWireTest`）；B303 定向 9 个测试类全绿（`JsonRpcIdsTest`／`McpClientIdMatchTest`／`McpConfigProtocolTest`／`McpDiscoverTest`／`McpHttpHeadersTest`／`StreamableHttpStatelessTest`／`McpClientHeaderTest`／`McpSubscriptionTest`／`McpExtensionResultTest`），收口前 SpotBugs 3 项已清零。离线 failsafe 插件缺失已通过在线下载解除；Windows GBK stderr 严格 UTF-8 解码失败已在 dist 冒烟 helper 固定子进程 `stdout.encoding`／`stderr.encoding` 后消除。B304 收口再次全仓 `mvn clean verify -Dfrontend.skip=true`（JDK 25）通过，定向测试覆盖 `ProviderRetryTest`／`AnthropicProviderHooksWireTest`／`OpenAiProviderHooksWireTest`／`RetryableErrorTest`／`OpenAICompletionsApiTest`／`AnthropicLegacyInputSchemaWireTest`／`ResponsesCompositeItemIdReplayTest`／`ResponsesGrammarToolsTest`／`GoogleThinkingWireTest`／`GoogleGenerativeAiApiTest`／`CompatResolverTest`／`ThinkingFormatWireTest` 全绿；SpotBugs 首轮 1 项已清零，终态 0 finding。B306 收口定向 72 测试（EditorHistory 11／TerminalImage 15／SettingsListElement 7／ProgramResumeProtocol 9／ProgramResumeReporter 6／ScrollbackImage 1／PiTuiLauncherExit 3／SettingsScreen 6／SettingsFlow 3／InlineTuiShell 6／SuspendController 5）全绿；收口全仓 `mvn clean verify -Dfrontend.skip=true`（JDK 25）**15/15 reactor 条目 SUCCESS**（BOM＋14 模块），Checkstyle 0 违规、SpotBugs 0 finding。
 
 ## 1. 未结项
 
@@ -21,9 +21,9 @@
 
 无未结项（settings 四条已清：E2-32／E2-54 对齐、E2-43 重判、E2-50 按 R5 出分母，见 `map/04` E2 处置表）。L5 层读数见 §1.5（`462/462＝100%`）。
 
-### 1.2 L7 TUI（245.5/251＝97.8%）
+### 1.2 L7 TUI（251/251＝100%）
 
-计分缺口 4 项见 §1.6（K27／R14／K18／OSC 7577）。E5-31、B38、B39、B46、B145 已对齐（证据见 `docs/map/05`、`docs/map/04`）；E5-31 余 7 个成员无 TUI 面或由设置驱动，登记窄差 **D323**（权重 0）。B296 R7 收口后，背景填充与极端 ZWJ emoji 分段残差登记 **D324**（权重 0，见 `docs/map/05`）；B297 K12 收口后，外部 `kill -TSTP`（非 `Ctrl+Z` 入口）无 Java 公开 signal handler 可挂接，登记 **D325**（权重 0，见 `docs/map/05`）；B298 S2 收口后，CJK 选词词典差异（`BreakIterator` vs `Intl.Segmenter`）与 iTerm2 部分滚动整图重绘近似登记 **D326**（权重 0，见 `docs/map/05`）。B301 把 R22/R27 裁决为 pi 自身品牌/彩蛋面：pi-java 以自有公告、header logo 与隐藏命令闭环，两项出分母、不登记 D。
+无未结项（B306 四项已闭环：`K27`／`R14`／`K18`／OSC 7577，见 §1.6）。E5-31、B38、B39、B46、B145 已对齐（证据见 `docs/map/05`、`docs/map/04`）；E5-31 余 7 个成员无 TUI 面或由设置驱动，登记窄差 **D323**（权重 0）。B296 R7 收口后，背景填充与极端 ZWJ emoji 分段残差登记 **D324**（权重 0，见 `docs/map/05`）；B297 K12 收口后，外部 `kill -TSTP`（非 `Ctrl+Z` 入口）无 Java 公开 signal handler 可挂接，登记 **D325**（权重 0，见 `docs/map/05`）；B298 S2 收口后，CJK 选词词典差异（`BreakIterator` vs `Intl.Segmenter`）与 iTerm2 部分滚动整图重绘近似登记 **D326**（权重 0，见 `docs/map/05`）。B301 把 R22/R27 裁决为 pi 自身品牌/彩蛋面：pi-java 以自有公告、header logo 与隐藏命令闭环，两项出分母、不登记 D。
 
 R29 安装变更重启警告维持不做；若新的 `selfUpdateCommand` 形成真实安装变更通道，再重新裁决。
 
@@ -49,16 +49,11 @@ R29 安装变更重启警告维持不做；若新的 `selfUpdateCommand` 形成�
 
 **B3 修正**：`!!` 输出不计入上下文估算（`e73029b8e`）在 `ContextUsageEstimator` 无 `excludeFromContext` 分支，但 L2／L5 均无登记单元，故不扣分；登记 D 待补登。
 
-### 1.6 L7 TUI — P13 复测确认项（当前锚点 `31f506b8b`）
+### 1.6 L7 TUI — B306 已闭环（当前锚点 `31f506b8b`）
 
-> 单元与权重见 [`map/05-tui-web-units.md`](map/05-tui-web-units.md)。旧锚点 `247.5/250`；已确认 `Δ(w×c)=−2.0`、`ΔΣw=+1`（OSC 7577），当前 **`245.5/251＝97.8%`**。
+> 单元与权重见 [`map/05-tui-web-units.md`](map/05-tui-web-units.md)。旧锚点 `247.5/250`；B306 收回 `Δ(w×c)=−2.5`（K27 −0.5、R14 −0.5、K18 −1.0、OSC 7577 权重 1），`ΔΣw=+1`（OSC 7577），当前 **`251/251＝100%`**。无未结项。
 
-| 单元 | 缺口 | pi 证据 | 权重 | 计分变化 |
-|---|---|---|---:|---|
-| `K27` 提示历史 | 仅抑制与最近一条相同；pi 改为「重复提示前移去重」，非相邻重复仍会留两份 | `06a20368a` | 1 | −0.5 |
-| `R14` 图片渲染 | 常规模式无增量追加，Kitty 每图全量重绘；图像 ID 未显式限制在 signed 32 位 | `fd68df1cf`／`ed0f27d62` | 1 | −0.5 |
-| `K18` 键位提示 | 设置选择器仍硬编码 `Enter/Space to change · Esc to cancel`；pi 改读配置键位 | `b882d08f3` | 2 | −1.0 |
-| 新增：会话恢复协议 | OSC 7577 报告 resume 命令，pi-java 无 | `cf419553d` | 1 | `ΔΣw +1`、0 |
+**已闭环**：`K27` 提示历史改为重复项前移去重（非相邻重复只留一份并位于最近）；`R14` Kitty 图片 ID 收进 signed 32 位、常规模式消息提交时输出一次（首帧 `a=t`、后续 placement-only、按 `rows` 占位）；`K18` 设置列表/警告/通告提示读 `keybindings`（默认逐字 `enter/space to change · escape/ctrl+c to cancel`）；OSC 7577 程序恢复协议（`ProgramResumeProtocol`／`ProgramResumeReporter`，token 读后删除、mac 校验、退出 clear、`pi-java [--agent-dir …] [--session-dir …] --session <id>`）。逐提交见 git 历史。
 
 **非缺口／窄差 D**：`K24` 补全已在 `ChatInputPortal.applyCompletion`（`:117`）接线；Tabby 右键粘贴（pi-java 无右键粘贴臂，天然一致）；GNU screen 下忽略继承的 `COLORTERM`（`TerminalCapabilities` 未特判，登记 D）；OSC 8 超过 8192 字符不输出（普通链接本就走文本臂，仅图片文件名路径缺上限，登记 D）；Markdown 未闭合 `$`（`LatexInline` 无闭合即回原文）；Mermaid 超大图（`R7` 已缺失）。
 
@@ -88,7 +83,7 @@ R29 安装变更重启警告维持不做；若新的 `selfUpdateCommand` 形成�
 - **P13-A4（2026-11-30，当前锚点 `31f506b8b`）**：新增面计分口径——**入分母**：MCP `2026-07-28` 修订（`server/discover`、`subscriptions/listen`、`Mcp-Method`／`Mcp-Name`／`Mcp-Param-*` 头、配置 `protocol`、`connectTimeoutMs`）、`--agent-dir`、OSC 7577（`program-resume.ts`）、settings `notices.*` 拆分（含 `showCacheMissNotices` 迁移）；**出分母**：`pi-decision`（沿用 map/02 #94 分类器 API／适配器 R5）、`pi-image` 及 `ImagesOptions.aspectRatio/size`、`Usage.imageOutput`／`cost.imageOutput`（沿用 #92/#94“新增图片能力不扩主流分母”）。`json-request.ts`／`sse.ts` 属内部抽取，不新增单位；`openai-completions-reasoning.ts` 归入既有 `github-copilot` 单元。单位与权重在 B7／B4／B5 重测时定稿，单个协议修订不得压过既有主单位。
 - **模型可见面**：模型能读到的提示、工具声明、参数、结果和错误文本，优先逐字对齐。
 - **MCP 持续约束**（B185 SpotBugs 排除、B205 适配层位置、B208 参数序、B219 排序）与跨层转出清单见 `docs/map/07-mcp.md`；改动对应代码时必须回归。
-- **D 窄差总账**：122 条已裁决窄差按层见各层 `docs/map/` 的 D 节（L1 AI/协议 25、L6 评测 8＋产物 8、L8 examples 18、L5 4、L7 TUI 58，含 D323／D324／D325／D326；D316 随 B297 关闭、D325 新增；B298 关闭 S2 图像协议残差、D326 新增，L7 总数不变；S28 的 D-W8-3 随 B294 关闭，原 W8 草稿标签不另改总数口径），本表不复写。
+- **D 窄差总账**：123 条已裁决窄差按层见各层 `docs/map/` 的 D 节（L1 AI/协议 25、L6 评测 8＋产物 8、L8 examples 18、L5 4、L7 TUI 59，含 D323／D324／D325／D326／D327；D316 随 B297 关闭、D325 新增；B298 关闭 S2 图像协议残差、D326 新增，L7 总数不变；B306 关闭 OSC 7577 计分缺口，Java 无法删除进程环境变量登记 D327；S28 的 D-W8-3 随 B294 关闭，原 W8 草稿标签不另改总数口径），本表不复写。
 
 ## 3. 维护规则
 
