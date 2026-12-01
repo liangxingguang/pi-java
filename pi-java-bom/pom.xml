@@ -34,13 +34,17 @@
         <!-- 批 18 裁决⑥⑦：npm range 语义（^/~/x-range/||/hyphen）＋ .tgz 解包。 -->
         <version.semver4j>3.1.0</version.semver4j>
         <version.commons-compress>1.27.1</version.commons-compress>
+        <!-- google-genai 2.6.0 传递 commons-codec 1.18.0；与 commons-compress 的 1.17.1
+             冲突，统一收敛到 1.18.0。 -->
+        <version.commons-codec>1.18.0</version.commons-codec>
 
         <version.anthropic-java>2.66.0</version.anthropic-java>
-        <version.openai-java>4.96.0</version.openai-java>
+        <version.openai-java>4.115.0</version.openai-java>
         <!-- 包B84：1.15.0 的 FunctionResponse 无 parts 字段（javap 实测），且 Part.fromJson
              静默丢弃未知键 ⇒ pi 的 gemini 3+ 内嵌 functionResponse.parts 写不出来。
-             1.72.0 有 FunctionResponsePart（javap ＋ 序列化探针实测）。 -->
-        <version.google-genai>1.72.0</version.google-genai>
+             1.72.0 有 FunctionResponsePart（javap ＋ 序列化探针实测）；2.6.0 沿用同一形状，
+             GoogleFunctionResponsePartsSdkTest 已复验。 -->
+        <version.google-genai>2.6.0</version.google-genai>
 
         <version.junit>5.12.2</version.junit>
         <version.assertj>3.27.7</version.assertj>
@@ -201,6 +205,11 @@
                 <groupId>org.apache.commons</groupId>
                 <artifactId>commons-compress</artifactId>
                 <version>${version.commons-compress}</version>
+            </dependency>
+            <dependency>
+                <groupId>commons-codec</groupId>
+                <artifactId>commons-codec</artifactId>
+                <version>${version.commons-codec}</version>
             </dependency>
             <!-- JGit（P6-6 技能目录 .gitignore 语义；排除对象库/传输层依赖） -->
             <dependency>

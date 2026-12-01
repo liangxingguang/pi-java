@@ -38,16 +38,23 @@ final class ResponsesInputTransformations {
      * <p>旧服务器/代理会省略该字段，Codex 也容忍畸形条目 ⇒ 非数组、非对象一律跳过。</p>
      */
     static void appendReasoningRemovals(StreamPartialBuilder builder, Response response) {
-        JsonValue raw = response._additionalProperties().get("input_transformations");
-        if (raw == null) {
-            return;
-        }
-        JsonNode transformations = JSON.valueToTree(raw.convert(Object.class));
-        if (transformations == null || !transformations.isArray()) {
+        // 4.115 起 input_transformations 是强类型字段，不再落 _additionalProperties；
+        // asArray() 保留原始元素，畸形项（null/数字）仍按旧语义跳过。
+        var raw = response._inputTransformations().asArray();
+        if (raw.isEmpty()) {
             return;
         }
         var removals = JSON.createArrayNode();
-        for (JsonNode transformation : transformations) {
+        for (JsonValue entry : raw.get()) {
+            if (entry == null) {
+                continue;
+            }
+            JsonNode transformation;
+            try {
+                transformation = JSON.valueToTree(entry.convert(Object.class));
+            } catch (RuntimeException malformed) {
+                continue;
+            }
             if (transformation == null || !transformation.isObject()) {
                 continue;
             }
