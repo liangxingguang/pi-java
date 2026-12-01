@@ -144,9 +144,31 @@ public final class TerminalImage {
             .replaceAll("(?:\\u001b\\[\\d+A)?\\u001b\\]1337;File=[^\u0007]*\u0007", "");
     }
 
-    /** 随机 Kitty 图片 ID（1..0xfffffffe）。 */
+    /** 随机 Kitty 图片 ID（{@code [1,0x7fffffff]}，Konsole 按 signed 32 位解析）。 */
     public static int allocateImageId() {
-        return ThreadLocalRandom.current().nextInt(1, 0x7fffffff);
+        return ThreadLocalRandom.current().nextInt(1, Integer.MAX_VALUE);
+    }
+
+    private static final int MAX_CACHED_IMAGE_IDS = 1000;
+    private static final java.util.Map<String, Integer> IMAGE_IDS =
+        new java.util.LinkedHashMap<>(16, 0.75f, true) {
+            @Override
+            protected boolean removeEldestEntry(java.util.Map.Entry<String, Integer> eldest) {
+                return size() > MAX_CACHED_IMAGE_IDS;
+            }
+        };
+
+    /**
+     * 内容稳定的图片 ID（R14）：同一 base64 在消息重投影/增量帧里始终拿同一个
+     * ID，Kitty 只传输一次、后续走 placement-only；新内容经
+     * {@link #allocateImageId()} 分配 signed 32 位内的随机值。
+     *
+     * @param base64 图片数据
+     * @return Kitty 图片 ID
+     */
+    public static synchronized int imageIdFor(String base64) {
+        return IMAGE_IDS.computeIfAbsent(base64 == null ? "" : base64,
+            key -> allocateImageId());
     }
 
     /** 生成当前协议下的图片序列；不支持/解码失败 ⇒ null。 */

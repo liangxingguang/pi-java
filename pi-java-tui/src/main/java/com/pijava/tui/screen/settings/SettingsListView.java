@@ -1,5 +1,6 @@
 package com.pijava.tui.screen.settings;
 
+import com.pijava.coding.agent.core.KeybindingsManager;
 import com.pijava.tui.util.TamboUIAdapter;
 import dev.tamboui.toolkit.element.Element;
 
@@ -15,7 +16,13 @@ public final class SettingsListView {
 
     /** Render search, aligned rows, description wrap and pi's keyboard hints. */
     public static Element render(SettingsListModel model, Runnable activator) {
+        return render(model, activator, new KeybindingsManager());
+    }
+
+    /** Render with configured keybinding hints (L7 W6/K18). */
+    public static Element render(SettingsListModel model, Runnable activator,
+                                 KeybindingsManager keys) {
         return TamboUIAdapter.panel("Settings",
-            new SettingsListElement(model, activator)).fill();
+            new SettingsListElement(model, activator, keys)).fill();
     }
 }

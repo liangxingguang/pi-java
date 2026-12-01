@@ -70,6 +70,6 @@ class SettingsItemsTest {
     private static List<SettingsItem> build(boolean images) {
         var settings = SettingsManager.withStorage(new InMemorySettingsStorage());
         return SettingsItems.build(settings, ModelCatalog.empty(), null,
-            "system", List.of("system"), images, "Alt+Enter", "Shift+Tab");
+            "system", List.of("system"), images, "Alt+Enter", "Shift+Tab", "Ctrl+X");
     }
 }

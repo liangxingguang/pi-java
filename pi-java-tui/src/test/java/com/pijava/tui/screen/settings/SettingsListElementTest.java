@@ -2,11 +2,15 @@ package com.pijava.tui.screen.settings;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
+import com.pijava.coding.agent.core.KeybindingsManager;
 import com.pijava.tui.util.ElementRenderSupport;
 
 import dev.tamboui.buffer.Buffer;
@@ -29,6 +33,47 @@ class SettingsListElementTest {
             sb.append(buffer.get(x, y).symbol());
         }
         return sb.toString();
+    }
+
+    private static String hintRow(Buffer buffer) {
+        for (int y = 0; y < buffer.height(); y++) {
+            String row = row(buffer, y);
+            if (row.contains("to change")) {
+                return row;
+            }
+        }
+        return "";
+    }
+
+    @Test
+    void namesTheConfiguredSelectKeysInTheHint() throws Exception {
+        var buffer = ElementRenderSupport.render(
+            new SettingsListElement(model(10), null), 70, 14);
+        assertThat(hintRow(buffer).strip())
+            .isEqualTo("enter/space to change · escape/ctrl+c to cancel");
+
+        var searching = model(10);
+        searching.search("a");
+        buffer = ElementRenderSupport.render(
+            new SettingsListElement(searching, null), 80, 14);
+        assertThat(hintRow(buffer).strip()).isEqualTo(
+            "Type to search · enter/space to change · escape/ctrl+c to cancel");
+    }
+
+    @Test
+    void readsRemappedSelectKeys(@TempDir Path dir) throws Exception {
+        Files.writeString(dir.resolve("keybindings.json"),
+            "{\"tui.select.confirm\":\"ctrl+y\",\"tui.select.cancel\":\"ctrl+q\"}");
+        var buffer = ElementRenderSupport.render(
+            new SettingsListElement(model(10), null, keybindings(dir)), 70, 14);
+        assertThat(hintRow(buffer).strip())
+            .isEqualTo("ctrl+y/space to change · ctrl+q to cancel");
+    }
+
+    private static KeybindingsManager keybindings(Path dir) throws Exception {
+        var method = KeybindingsManager.class.getDeclaredMethod("create", Path.class);
+        method.setAccessible(true);
+        return (KeybindingsManager) method.invoke(null, dir);
     }
 
     @Test

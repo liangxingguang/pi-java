@@ -5,6 +5,7 @@ import java.util.List;
 
 import com.pijava.coding.agent.core.AgentSession;
 import com.pijava.tui.component.ChatMessage;
+import com.pijava.tui.component.ImagePlacement;
 
 import dev.tamboui.buffer.Buffer;
 import dev.tamboui.layout.Rect;
@@ -50,6 +51,14 @@ public final class TranscriptDump {
             @Override
             public void println(Line line) {
                 out.println(toAnsi(line, safeWidth));
+            }
+
+            @Override
+            public void printlnImage(ImagePlacement image) {
+                String sequence = TerminalImage.sequence(image.base64(), image.mimeType(),
+                    new TerminalImage.CellSize(image.columns(), image.rows()),
+                    image.imageId() > 0 ? image.imageId() : null, image.filename());
+                out.println(sequence == null ? "" : sequence);
             }
 
             @Override

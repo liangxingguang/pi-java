@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 import com.pijava.coding.agent.core.AgentSession;
+import com.pijava.coding.agent.core.KeybindingsManager;
+import com.pijava.tui.component.KeybindingHints;
 import com.pijava.tui.component.SelectList;
 import com.pijava.tui.screen.ScreenOverlay;
 import com.pijava.tui.util.TamboUIAdapter;
@@ -29,6 +31,7 @@ public final class NoticeSettingsScreen implements ScreenOverlay {
             "Show a notice when the provider drops reasoning content."));
 
     private final AgentSession session;
+    private final KeybindingsManager keys;
     private final List<Row> rows;
     private final SelectList<Row> list;
     private boolean done;
@@ -36,7 +39,13 @@ public final class NoticeSettingsScreen implements ScreenOverlay {
 
     /** Bind the notices submenu to the current session. */
     public NoticeSettingsScreen(AgentSession session) {
+        this(session, new KeybindingsManager());
+    }
+
+    /** Bind the notices submenu with configured keybinding hints (L7 W6/K18). */
+    public NoticeSettingsScreen(AgentSession session, KeybindingsManager keys) {
         this.session = session;
+        this.keys = keys == null ? new KeybindingsManager() : keys;
         var notices = session.services().settings().getNotices();
         this.rows = new ArrayList<>();
         for (var row : ROWS) {
@@ -86,10 +95,13 @@ public final class NoticeSettingsScreen implements ScreenOverlay {
 
     @Override
     public Element render() {
+        String hint = KeybindingHints.actionKeys(keys, KeybindingsManager.SELECT_CONFIRM)
+            + " to change · "
+            + KeybindingHints.actionKeys(keys, KeybindingsManager.SELECT_CANCEL) + " to go back";
         return TamboUIAdapter.panel("Notices",
             TamboUIAdapter.column(List.of(
                 list.render(),
-                TamboUIAdapter.text("Enter to change · Esc to go back").dim()))).fill();
+                TamboUIAdapter.text(hint).dim()))).fill();
     }
 
     /** One toggle row; {@code enabled} is refreshed on every toggle. */

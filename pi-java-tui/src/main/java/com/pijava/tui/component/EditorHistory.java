@@ -26,14 +26,15 @@ final class EditorHistory {
     private int index = -1;
     private Draft draft;
 
-    /** pi {@code addToHistory}：trim、空串不入、连续重复不叠、100 上限。 */
+    /** pi {@code addToHistory}：trim、空串不入、重复项前移去重、100 上限。 */
     void add(String text) {
         String trimmed = text == null ? "" : text.trim();
         if (trimmed.isEmpty()) {
             return;
         }
-        if (!entries.isEmpty() && entries.get(0).equals(trimmed)) {
-            return;
+        int existing = entries.indexOf(trimmed);
+        if (existing != -1) {
+            entries.remove(existing);
         }
         entries.add(0, trimmed);
         if (entries.size() > MAX) {

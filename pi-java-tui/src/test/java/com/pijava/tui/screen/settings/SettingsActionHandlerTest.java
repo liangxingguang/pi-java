@@ -17,7 +17,7 @@ class SettingsActionHandlerTest {
     void everyCycleRowHasARealWriteAction() throws Exception {
         try (var rig = new Rig()) {
             var items = SettingsItems.build(rig.session.services().settings(), ModelCatalog.empty(), null,
-                "system", java.util.List.of("system"), true, "Alt+Enter", "Shift+Tab");
+                "system", java.util.List.of("system"), true, "Alt+Enter", "Shift+Tab", "Ctrl+X");
             for (var item : items) {
                 if (item.submenu() != SettingsItem.Submenu.NONE) {
                     continue;

@@ -20,20 +20,33 @@ final class SuspendController {
     private final SignalGateway gateway;
     private final TerminalSuspendSupport terminal;
     private final Consumer<String> status;
+    private final Runnable onResume;
     private final SuspendKeepAlive keepAlive = new SuspendKeepAlive();
     private boolean suspended;
 
     SuspendController(SignalGateway gateway, TerminalSuspendSupport terminal,
                       Consumer<String> status) {
+        this(gateway, terminal, status, null);
+    }
+
+    SuspendController(SignalGateway gateway, TerminalSuspendSupport terminal,
+                      Consumer<String> status, Runnable onResume) {
         this.gateway = gateway;
         this.terminal = terminal;
         this.status = status;
+        this.onResume = onResume == null ? () -> { } : onResume;
     }
 
     /** 生产装配：FFM 信号 + TamboUI 终端 + 状态行提示；返回 router 的动作。 */
     static Runnable create(ChatScreen chatScreen, Supplier<ToolkitRunner> runner) {
+        return create(chatScreen, runner, null);
+    }
+
+    /** 生产装配（L7 W6：SIGCONT 后重报 OSC 7577 恢复命令）。 */
+    static Runnable create(ChatScreen chatScreen, Supplier<ToolkitRunner> runner,
+                           Runnable onResume) {
         var controller = new SuspendController(new JdkPosixSignals(),
-            new TuiTerminalSuspendSupport(runner), chatScreen::appendSystemText);
+            new TuiTerminalSuspendSupport(runner), chatScreen::appendSystemText, onResume);
         return controller::suspend;
     }
 
@@ -59,6 +72,7 @@ final class SuspendController {
             gateway.stopProcessGroup();
             terminal.resume();
             gateway.restoreSigint(previous);
+            onResume.run();   // pi SIGCONT once：programResume?.reportAgain()
         } catch (RuntimeException | Error error) {
             if (ignored) {
                 try {

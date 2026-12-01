@@ -10,6 +10,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 
+import com.pijava.tui.component.ImagePlacement;
+
 import dev.tamboui.buffer.Buffer;
 import dev.tamboui.inline.InlineDisplay;
 import dev.tamboui.layout.Rect;
@@ -159,6 +161,52 @@ public final class InlineTuiShell implements AutoCloseable {
         }
         display.println(toText(line));
         printedLines.incrementAndGet();
+    }
+
+    /**
+     * Appends one terminal image above the display area (regular mode, R14):
+     * first sight transmits ({@code a=t}) and registers with the Kitty cache;
+     * later frames of the same message would be placement-only, but a
+     * committed message prints once.
+     *
+     * @param image the image payload (may be {@code null} ⇒ blank line)
+     */
+    public void printlnImage(ImagePlacement image) {
+        String sequence = image == null ? null : imageSequence(image);
+        if (sequence == null) {
+            println("");
+            return;
+        }
+        // display.println inserts a line above the bottom region and writes
+        // through the backend's raw channel, so Kitty/iTerm2 bytes land in the
+        // scrollback without disturbing the pinned editor area.
+        display.println(sequence);
+        printedLines.incrementAndGet();
+    }
+
+    private static String imageSequence(ImagePlacement image) {
+        var protocol = TerminalCapabilities.get().images();
+        if (protocol == null) {
+            return null;
+        }
+        if (protocol == TerminalCapabilities.ImageProtocol.KITTY) {
+            int imageId = image.imageId();
+            if (imageId <= 0) {
+                return null;
+            }
+            int widthPx = image.widthPx() > 0 ? image.widthPx() : image.columns() * 9;
+            int heightPx = image.heightPx() > 0 ? image.heightPx() : image.rows() * 18;
+            var entry = new KittyImageRegistry.Entry(Math.max(1, image.columns()),
+                Math.max(1, image.rows()), widthPx, heightPx,
+                image.base64().length() + 64, (long) widthPx * heightPx * 4);
+            boolean first = KittyImageRegistry.get().needsTransmission(imageId, entry);
+            String placement = TerminalImage.placeKitty(imageId, image.columns(),
+                image.rows(), 0, 0);
+            return first
+                ? TerminalImage.transmitKitty(image.base64(), imageId) + placement
+                : placement;
+        }
+        return TerminalImage.encodeITerm2(image.base64(), image.columns(), image.filename());
     }
 
     /**

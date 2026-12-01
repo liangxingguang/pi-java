@@ -3,6 +3,7 @@ package com.pijava.tui.screen;
 import java.util.function.Consumer;
 
 import com.pijava.coding.agent.core.AgentSession;
+import com.pijava.coding.agent.core.KeybindingsManager;
 import com.pijava.coding.agent.theme.ThemeCatalog;
 import com.pijava.coding.agent.theme.ThemeController;
 import com.pijava.tui.screen.settings.NoticeSettingsScreen;
@@ -24,6 +25,7 @@ public final class SettingsScreen implements ScreenOverlay {
     private final ThemeController themeController;
     private final SettingsActionHandler actions;
     private final SettingsListModel model;
+    private final KeybindingsManager keys;
     private ScreenOverlay submenu;
     private boolean done;
     private boolean modelThinkingRequested;
@@ -49,8 +51,15 @@ public final class SettingsScreen implements ScreenOverlay {
     /** Create the selector with real settings writes and host effects. */
     public SettingsScreen(AgentSession session, ThemeController themeController,
                           SettingsActionHandler.Host host) {
+        this(session, themeController, host, null);
+    }
+
+    /** Create the selector with configured keybinding hints (L7 W6/K18). */
+    public SettingsScreen(AgentSession session, ThemeController themeController,
+                          SettingsActionHandler.Host host, KeybindingsManager keys) {
         this.session = session;
         this.themeController = themeController;
+        this.keys = keys == null ? new KeybindingsManager() : keys;
         this.actions = new SettingsActionHandler(session, host);
         var currentTheme = themeController != null
             ? themeController.getThemeSelection()
@@ -59,7 +68,9 @@ public final class SettingsScreen implements ScreenOverlay {
             session.services().settings(), session.modelCatalog(), session.harness().getModel(),
             currentTheme == null ? "system" : currentTheme, ThemeCatalog.getAvailableThemes(),
             // docs/26 §4.1（K35）：图片设置行只在终端支持图片协议时出现（pi 同门）。
-            TerminalCapabilities.get().images() != null, "Alt+Enter", "Shift+Tab"), 10);
+            TerminalCapabilities.get().images() != null, "Alt+Enter", "Shift+Tab",
+            com.pijava.tui.component.KeybindingHints.displayText(
+                this.keys.strokeFor(KeybindingsManager.MESSAGE_COPY))), 10);
     }
 
     @Override
@@ -125,8 +136,8 @@ public final class SettingsScreen implements ScreenOverlay {
 
     private void openSubmenu(SettingsItem.Submenu type) {
         switch (type) {
-            case WARNINGS -> submenu = new WarningSettingsScreen(session);
-            case NOTICES -> submenu = new NoticeSettingsScreen(session);
+            case WARNINGS -> submenu = new WarningSettingsScreen(session, keys);
+            case NOTICES -> submenu = new NoticeSettingsScreen(session, keys);
             case THEME -> {
                 themeRequested = true;
                 submenu = new ThemeSubmenuScreen(session, themeController);
@@ -213,6 +224,6 @@ public final class SettingsScreen implements ScreenOverlay {
     @Override
     public Element render() {
         return submenu == null
-            ? SettingsListView.render(model, this::activateSelected) : submenu.render();
+            ? SettingsListView.render(model, this::activateSelected, keys) : submenu.render();
     }
 }

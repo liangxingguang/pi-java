@@ -2,10 +2,12 @@ package com.pijava.tui.app;
 
 import java.io.IOException;
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.pijava.agent.harness.WatchHandle;
 import com.pijava.coding.agent.cli.Args;
 import com.pijava.coding.agent.core.AgentSession;
+import com.pijava.coding.agent.core.AgentSessionEvent;
 import com.pijava.coding.agent.core.KeybindingsManager;
 import com.pijava.coding.agent.core.slash.SlashContext;
 import com.pijava.coding.agent.modes.InteractiveMode;
@@ -45,6 +47,12 @@ public final class PiTuiApp {
     final boolean scrollInvert;
     /** B297（K12）：Ctrl+Z 挂起动作（控制台/测试可替换）。 */
     volatile Runnable suspendAction = () -> { };
+    /** L7 W6（OSC 7577）：挂起后恢复（SIGCONT）时重报恢复命令。 */
+    volatile Runnable suspendResumeReport = () -> { };
+    /** L7 W6（OSC 7577）：会话切换后重报恢复命令。 */
+    volatile Runnable sessionSwitchReport = () -> { };
+    /** L7 W6（OSC 7577）：会话事件旁路（首条消息/agent_settled ⇒ reportIfNone）。 */
+    volatile Consumer<AgentSessionEvent> sessionEventTap = event -> { };
     // 会话事件通道（pi subscribeToAgent）：唯一一处结构性接线，见 SessionEventChannel。
     private final SessionEventChannel sessionEvents;
     // 批 29（E1）：责任件（构造期仅持引用、不回调——原构造体语句序不变）。
@@ -102,7 +110,8 @@ public final class PiTuiApp {
         this.dispatcher = dispatcher;
         this.normalizer = new ScrollInputNormalizer(scrollConfig);
         this.scrollInvert = scrollConfig != null && scrollConfig.invert();
-        this.suspendAction = SuspendController.create(chatScreen, () -> runner);
+        this.suspendAction = SuspendController.create(chatScreen, () -> runner,
+            () -> suspendResumeReport.run());
         this.session = mode.session();
         this.slashFlow = new SlashFlowRouter(this, chatScreen, mode, dispatcher, keys);
         this.overlayManager = new OverlayManager(this, chatScreen, slashFlow);
@@ -115,7 +124,10 @@ public final class PiTuiApp {
         // 批 35：组件/屏幕装配移入 ChatScreenWiring（原构造体语句序不变；
         // sessionEvents 紧随其后构造，纯赋值无回调）。
         ChatScreenWiring.install(this, chatScreen, session, keys, slashFlow, extensionHostWiring);
-        this.sessionEvents = new SessionEventChannel(dispatcher, chatScreen::onSessionEvent);
+        this.sessionEvents = new SessionEventChannel(dispatcher, event -> {
+            chatScreen.onSessionEvent(event);
+            sessionEventTap.accept(event);
+        });
     }
 
     /** Attach to a runner: register the global key handler + snapshot feed. */
@@ -168,6 +180,21 @@ public final class PiTuiApp {
     /** Apply the CSS theme to the inline render context. */
     public void applyTheme(StyleEngine engine) {
         renderContext.setStyleEngine(engine);
+    }
+
+    /** L7 W6（OSC 7577）：会话切换后重报恢复命令。 */
+    void setSessionSwitchReport(Runnable hook) {
+        this.sessionSwitchReport = hook == null ? () -> { } : hook;
+    }
+
+    /** L7 W6（OSC 7577）：挂起恢复后重报恢复命令。 */
+    void setSuspendResumeReport(Runnable hook) {
+        this.suspendResumeReport = hook == null ? () -> { } : hook;
+    }
+
+    /** L7 W6（OSC 7577）：会话事件旁路（首条消息/agent_settled）。 */
+    void setSessionEventTap(Consumer<AgentSessionEvent> tap) {
+        this.sessionEventTap = tap == null ? event -> { } : tap;
     }
 
     // ── 批 29（E1）：启动通知委托（本体在 {@link StartupNotices}）──
@@ -408,6 +435,7 @@ public final class PiTuiApp {
         startupNotices.showRuntimeDiagnostics(); // L5 W5：替换会话后未上报的诊断上屏。
         // docs/65（R23，pi updateTerminalTitle 的 session_info_changed 时机对位）。
         startupNotices.applyTerminalTitle();
+        sessionSwitchReport.run();   // L7 W6（OSC 7577）：新会话的恢复命令重报。
     }
 
     /** Visible for testing（docs/16 ExitPathCloseTest 的退出驱动口）。 */

@@ -1,17 +1,16 @@
 package com.pijava.tui.util;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.pijava.ai.message.ContentBlock;
 import com.pijava.tui.component.ChatMessage;
+import com.pijava.tui.component.ImagePlacement;
 import com.pijava.tui.component.LogicalLine;
 import com.pijava.tui.component.MetaKind;
 import com.pijava.tui.component.MessageBubble;
 import com.pijava.tui.component.RenderRow;
 import com.pijava.tui.util.TextLayout;
 
-import dev.tamboui.style.Style;
 import dev.tamboui.text.Line;
 
 /**
@@ -31,6 +30,17 @@ public final class ScrollbackTranscript {
 
         /** Appends one styled line to the scrollback. */
         void println(Line line);
+
+        /**
+         * Appends one terminal image above the scrollback (regular mode, R14).
+         * The image occupies {@code placement.rows()} rows; the remaining rows
+         * arrive as empty {@link #println(Line)} calls from the same block.
+         *
+         * @param placement the image payload
+         */
+        default void printlnImage(ImagePlacement placement) {
+            println(Line.empty());
+        }
 
         /**
          * Rewrites the last {@code lineCount} printed lines in place (the
@@ -89,21 +99,19 @@ public final class ScrollbackTranscript {
     }
 
     private void printBlock(ChatMessage message, int width) {
-        for (Line line : blockLines(message, width)) {
-            sink.println(line);
+        for (RenderRow row : blockRows(message, width)) {
+            if (row.image() != null) {
+                sink.printlnImage(row.image());
+            } else {
+                sink.println(TextLayout.toLine(row));
+            }
         }
     }
 
     /** Wraps a message at the terminal width and styles each row. */
-    private static List<Line> blockLines(ChatMessage message, int width) {
+    private static List<RenderRow> blockRows(ChatMessage message, int width) {
         List<LogicalLine> logical = MessageBubble.lines(message);
-        List<RenderRow> rows = TextLayout.wrap(logical, Math.max(1, width));
-        var out = new ArrayList<Line>(rows.size());
-        for (RenderRow row : rows) {
-            // 批 25（docs/36 T2 补）：共享口——行 style 作底、span 优先。
-            out.add(TextLayout.toLine(row));
-        }
-        return out;
+        return TextLayout.wrap(logical, Math.max(1, width));
     }
 
 

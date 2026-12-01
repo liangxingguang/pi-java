@@ -10,6 +10,22 @@ import static org.assertj.core.api.Assertions.assertThat;
 class TerminalImageTest {
 
     @Test
+    void allocatedImageIdsFitSigned32Bit() {
+        for (int i = 0; i < 1000; i++) {
+            int id = TerminalImage.allocateImageId();
+            assertThat(id).isBetween(1, 0x7fffffff);
+        }
+    }
+
+    @Test
+    void imageIdIsStablePerContent() {
+        int id = TerminalImage.imageIdFor("QUJD");
+        assertThat(id).isBetween(1, 0x7fffffff);
+        assertThat(TerminalImage.imageIdFor("QUJD")).isEqualTo(id);
+        assertThat(TerminalImage.imageIdFor("REVG")).isNotEqualTo(id);
+    }
+
+    @Test
     void readsPngDimensions() {
         byte[] png = new byte[33];
         png[0] = (byte) 0x89;

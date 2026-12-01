@@ -7,6 +7,8 @@ import com.pijava.coding.agent.modes.InteractiveMode;
 import com.pijava.tui.screen.ChatScreen;
 import com.pijava.tui.util.InlineTuiShell;
 import com.pijava.tui.util.KittyImageRegistry;
+import com.pijava.tui.util.ProgramResumeProtocol;
+import com.pijava.tui.util.ProgramResumeReporter;
 import com.pijava.tui.util.ScrollConfig;
 import com.pijava.tui.util.TamboUIAdapter;
 import com.pijava.tui.util.TerminalCapabilities;
@@ -27,6 +29,9 @@ public final class PiTuiLauncher {
      * and run the TUI loop (Phase 3 design §11.1).
      */
     public static int runInteractive(Args args) {
+        // L7 W6（OSC 7577；pi main.ts:619 对位）：最先取 token——早于任何
+        // bash/扩展子进程，子进程继承 token 属登记窄差。
+        String resumeToken = ProgramResumeProtocol.takeToken();
         // IDE consoles have no PTY (System.console() == null); the
         // pi-java.dev.forceTui property lets IDEA "Emulate terminal" setups
         // that still lack a console object run the TUI anyway.
@@ -75,6 +80,15 @@ public final class PiTuiLauncher {
             () -> session.services().settings().uiPrefs().getFullscreenCopyOnSelect(),
             programStatus, terminalProgress);
         sessionRef.set(session);
+        // L7 W6（OSC 7577；pi interactive-mode.ts:733 对位）：有 token 才建报告器。
+        var programResume = resumeToken == null ? null
+            : new ProgramResumeReporter(resumeToken, sequence -> {
+                System.out.print(sequence);
+                System.out.flush();
+            }, () -> ResumeCommand.commandFor(session, args));
+        if (programResume != null) {
+            programResume.report();   // pi init（ui.start 后）── 装配期即报告命令。
+        }
         var mode = new InteractiveMode(session);
         // Windows Terminal/ConPTY send about one raw event per wheel notch
         // (VS Code class), so the per-notch density default is 1 instead of 3.
@@ -92,6 +106,17 @@ public final class PiTuiLauncher {
                 com.pijava.tui.util.WheelScrollAccelerator.defaultAccelerate());
         var app = new PiTuiApp(mode, chatScreen, keybindings, dispatcher, scrollConfig);
         app.wheelScroll = wheelScroll;
+        if (programResume != null) {
+            // pi：会话切换 report；SIGCONT 恢复 reportAgain；首条消息/agent_settled reportIfNone。
+            app.setSessionSwitchReport(programResume::report);
+            app.setSuspendResumeReport(programResume::reportAgain);
+            app.setSessionEventTap(event -> {
+                if (event instanceof com.pijava.coding.agent.core.AgentSessionEvent.MessageStart
+                        || event instanceof com.pijava.coding.agent.core.AgentSessionEvent.AgentSettled) {
+                    programResume.reportIfNone();
+                }
+            });
+        }
         // B145（pi interactive-mode.ts:1245-1252）：启动后台刷新模型目录；PI_OFFLINE
         // 真值门，失败静默（pi 的 .catch(() => {})）。网络超时由 provider 层兜底。
         var offline = System.getenv("PI_OFFLINE");
@@ -221,6 +246,10 @@ public final class PiTuiLauncher {
         } finally {
             // E2-32：退出停 OSC 9;4（幂等，未 active 不写）。
             terminalProgress.stop();
+            // L7 W6（OSC 7577；pi :4588）：用户退出 ⇒ 清除终端持有的恢复命令。
+            if (programResume != null) {
+                programResume.clear();
+            }
             // docs/26 §4.3（K39）：退出移除程序状态（幂等）。
             programStatus.clear();
             // 批 21（T7，pi main.ts:428/971/992 对位）：退出停主题监视器。
@@ -316,7 +345,7 @@ public final class PiTuiLauncher {
                 // 不倾倒 transcript——那不是正常退出）。
                 return 1;
             }
-            afterFullscreenExit(session, app.terminalCols(), System.out);
+            afterFullscreenExit(session, app.terminalCols(), System.out, args);
             return 0;
         } catch (Exception e) {
             // The backend may have entered the alternate screen / hidden the
@@ -358,7 +387,7 @@ public final class PiTuiLauncher {
             // 批 12 T10：regular 无 alt 屏——transcript 本就在主屏滚动回退里，
             // 两臂都不动；恢复提示同样接上（pi 非 fullscreen 也只打提示）。
             clearKittyImages(System.out);
-            printResumeHint(session, System.out);
+            ResumeCommand.print(session, args, System.out);
             return 0;
         } catch (Exception e) {
             System.err.println("TUI error: " + e.getMessage());
@@ -383,31 +412,19 @@ public final class PiTuiLauncher {
      */
     static void afterFullscreenExit(AgentSession session, int terminalCols,
                                     java.io.PrintStream out) {
+        afterFullscreenExit(session, terminalCols, out, null);
+    }
+
+    /** Fullscreen exit with the CLI args that shape the resume command (L7 W6/OSC 7577). */
+    static void afterFullscreenExit(AgentSession session, int terminalCols,
+                                    java.io.PrintStream out, Args args) {
         clearKittyImages(out);
         var uiPrefs = session.services().settings().uiPrefs();
         if (!"resume-hint".equals(uiPrefs.getFullscreenExitOutput())) {
             com.pijava.tui.util.TranscriptDump.print(
                 session, terminalCols, uiPrefs.getOutputPad(), out);
         }
-        printResumeHint(session, out);
-    }
-
-    /**
-     * 批 12 T10（pi {@code formatResumeCommand} :339-351＋:4322-4328 对位）：
-     * 仅会话已持久化时打印恢复提示（pi 另要 TTY——交互模式启动已检 console）。
-     * 窄差 D64：文案按 java CLI 能力成形（pi 打印精确
-     * {@code pi [--session-dir X] --session <id>}；java {@code -r} 是选择器
-     * 开关、无 {@code --session <id>} 直给——选择器随批 13）。
-     */
-    private static void printResumeHint(AgentSession session, java.io.PrintStream out) {
-        if (session.sessionFile() == null) {
-            return;
-        }
-        // L7 W8（漏项8，pi #12237）：命令独立成行，便于三击选中复制。
-        out.println("To resume this session:");
-        out.println("pi-java -r");
-        // L7 W8（漏项9，pi flushStdout #12133）：exit 前把队列里的终端恢复序列刷出去。
-        out.flush();
+        ResumeCommand.print(session, args, out);
     }
 
     private static String tuiModeFrom(Args args, AgentSession session) {

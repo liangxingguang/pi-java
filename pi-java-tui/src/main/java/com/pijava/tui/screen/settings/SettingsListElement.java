@@ -3,6 +3,8 @@ package com.pijava.tui.screen.settings;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.pijava.coding.agent.core.KeybindingsManager;
+import com.pijava.tui.component.KeybindingHints;
 import com.pijava.tui.theme.SemanticColors;
 import com.pijava.tui.util.TextColumns;
 
@@ -29,13 +31,19 @@ final class SettingsListElement extends StyledElement<SettingsListElement> {
     private static final int MAX_LABEL = 36;
     private final SettingsListModel model;
     private final Runnable activator;
+    private final KeybindingsManager keys;
     private Rect lastArea;
     private int firstRowY;
     private int visibleRows;
 
     SettingsListElement(SettingsListModel model, Runnable activator) {
+        this(model, activator, new KeybindingsManager());
+    }
+
+    SettingsListElement(SettingsListModel model, Runnable activator, KeybindingsManager keys) {
         this.model = model;
         this.activator = activator;
+        this.keys = keys == null ? new KeybindingsManager() : keys;
     }
 
     @Override
@@ -113,11 +121,19 @@ final class SettingsListElement extends StyledElement<SettingsListElement> {
         }
         if (y < area.bottom()) {
             String hint = model.query().isEmpty()
-                ? "  Enter/Space to change · Esc to cancel"
-                : "  Type to search · Enter/Space to change · Esc to cancel";
+                ? "  " + hintText()
+                : "  Type to search · " + hintText();
             buffer.setString(area.left(), y,
                 TextColumns.truncateToWidth(hint, area.width()), SemanticColors.dim());
         }
+    }
+
+    /** L7 W6/K18：{@code <confirm> to change · <cancel> to cancel}（读配置键位）。 */
+    private String hintText() {
+        String confirmKeys = KeybindingHints.actionKeys(keys, KeybindingsManager.SELECT_CONFIRM);
+        String confirm = confirmKeys.isEmpty() ? "space" : confirmKeys + "/space";
+        String cancel = KeybindingHints.actionKeys(keys, KeybindingsManager.SELECT_CANCEL);
+        return confirm + " to change · " + cancel + " to cancel";
     }
 
     private void renderItem(Buffer buffer, Rect area, int y, SettingsItem item,

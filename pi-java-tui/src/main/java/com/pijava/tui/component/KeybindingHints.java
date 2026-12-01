@@ -1,7 +1,9 @@
 package com.pijava.tui.component;
 
 import java.util.ArrayList;
+import java.util.List;
 
+import com.pijava.coding.agent.core.KeybindingsManager;
 import com.pijava.coding.agent.core.KeybindingsManager.KeyStroke;
 import com.pijava.tui.theme.SemanticColors;
 import com.pijava.tui.util.TamboUIAdapter;
@@ -49,6 +51,56 @@ public final class KeybindingHints {
         }
         parts.add(stroke.key());
         return String.join("+", parts);
+    }
+
+    /**
+     * 配置字面形键名（L7 W6/K18，pi {@code getKeys} 值）：{@code esc} 显示为
+     * {@code escape}、空格显示为 {@code space}——与 {@code keybindings.json}
+     * 的写法一致。
+     *
+     * @param stroke 中性键位（可为 null）
+     * @return 提示文本；{@code null} 或键名为空时返回空串
+     */
+    public static String configKeyText(KeyStroke stroke) {
+        var text = keyText(stroke);
+        if ("esc".equals(text)) {
+            return "escape";
+        }
+        if (" ".equals(text)) {
+            return "space";
+        }
+        return text;
+    }
+
+    /**
+     * 多键以 {@code /} 连接（pi {@code getKeys(...).join("/")}）。
+     *
+     * @param strokes 键位表（可为 null）
+     * @return 连接后的提示文本
+     */
+    public static String joinKeys(List<KeyStroke> strokes) {
+        if (strokes == null || strokes.isEmpty()) {
+            return "";
+        }
+        var parts = new ArrayList<String>(strokes.size());
+        for (var stroke : strokes) {
+            parts.add(configKeyText(stroke));
+        }
+        return String.join("/", parts);
+    }
+
+    /**
+     * 动作当前配置键（pi {@code getKeys(action).join("/")}）。
+     *
+     * @param keys     键位管理器
+     * @param actionId 动作 id
+     * @return 配置字面形键串（无绑定时为空串）
+     */
+    public static String actionKeys(KeybindingsManager keys, String actionId) {
+        if (keys == null) {
+            return "";
+        }
+        return joinKeys(keys.effectiveBindings().getOrDefault(actionId, List.of()));
     }
 
     /**

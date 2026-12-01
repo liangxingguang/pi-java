@@ -54,6 +54,37 @@ class EditorHistoryTest {
         assertThat(history.size()).isEqualTo(100);
     }
 
+    @Test
+    void movesNonConsecutiveDuplicateToMostRecent() {
+        var history = new EditorHistory();
+        history.add("p1");
+        history.add("p2");
+        history.add("p3");
+        history.add("p2");              // 非相邻重复 ⇒ 前移去重
+        assertThat(history.size()).isEqualTo(3);
+
+        var editor = editorWithHistory("p1", "p2", "p3", "p2");
+        editor.onKeyEvent(up());
+        assertThat(editor.getText()).isEqualTo("p2");
+        editor.onKeyEvent(up());
+        assertThat(editor.getText()).isEqualTo("p3");
+        editor.onKeyEvent(up());
+        assertThat(editor.getText()).isEqualTo("p1");
+    }
+
+    @Test
+    void repeatedPromptsDoNotGrowHistory() {
+        var editor = editorWithHistory("p1", "p2", "p3", "p1", "p2", "p3");
+        editor.onKeyEvent(up());
+        assertThat(editor.getText()).isEqualTo("p3");
+        editor.onKeyEvent(up());
+        assertThat(editor.getText()).isEqualTo("p2");
+        editor.onKeyEvent(up());
+        assertThat(editor.getText()).isEqualTo("p1");
+        editor.onKeyEvent(up());        // 已最旧 ⇒ 停住（没有第二份 p1）
+        assertThat(editor.getText()).isEqualTo("p1");
+    }
+
     // ── EditorComponent 导航 ────────────────────────────────
 
     private static EditorComponent editorWithHistory(String... submitted) {

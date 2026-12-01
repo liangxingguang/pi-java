@@ -17,7 +17,7 @@ public final class SettingsItems {
     public static List<SettingsItem> build(
             SettingsManager settings, ModelCatalog availableModels, ModelId<?> currentModel,
             String currentTheme, List<String> availableThemes, boolean supportsImages,
-            String followUpKey, String cycleThinkingKey) {
+            String followUpKey, String cycleThinkingKey, String copyKey) {
         var accessors = settings.accessors();
         var compaction = settings.compaction();
         var network = settings.network();
@@ -121,7 +121,8 @@ public final class SettingsItems {
             "Scrollbar behavior in fullscreen mode; has no effect in regular mode",
             ui.getFullscreenScrollbar(), "auto", "always", "hidden"));
         items.add(cycle("fullscreen-copy-on-select", "Fullscreen copy on select",
-            "Automatically copy selected text in fullscreen mode; disable to copy selections with Ctrl+X",
+            "Automatically copy selected text in fullscreen mode; disable to copy selections with "
+                + copyKey,
             bool(ui.getFullscreenCopyOnSelect()), "true", "false"));
         items.add(cycle("fullscreen-wheel-scroll-lines", "Fullscreen wheel scrolling",
             "Lines per mouse-wheel event in fullscreen mode; 'auto' speeds up fast wheel spins where the "

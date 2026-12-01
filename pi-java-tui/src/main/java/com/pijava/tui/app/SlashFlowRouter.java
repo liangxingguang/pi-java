@@ -174,7 +174,7 @@ final class SlashFlowRouter {
                         @Override public void rebuildAutocomplete() {
                             chatScreen.setSlashCommands(loadSlashItems());
                         }
-                    }));
+                    }, keys));
             case CommandRegistry.UI_LOGIN -> openLogin(input);
             case CommandRegistry.UI_SHARE -> new ShareFlow(new SessionShareService(app.session),
                 new ShareFlow.Host() {
