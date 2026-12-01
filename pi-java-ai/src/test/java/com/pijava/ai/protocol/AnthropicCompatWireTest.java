@@ -88,7 +88,7 @@ class AnthropicCompatWireTest {
         var params = buildParams(request(builtIn("claude-opus-4-8"),
             Optional.empty(), 0.5));
 
-        assertThat(params.temperature()).isEmpty();
+        assertThat(params._additionalBodyProperties()).doesNotContainKey("temperature");
     }
 
     @Test
@@ -97,8 +97,9 @@ class AnthropicCompatWireTest {
         var params = buildParams(request(builtIn("claude-sonnet-4-6"),
             Optional.empty(), 0.5));
 
-        assertThat(params.temperature()).isPresent();
-        assertThat(params.temperature().orElseThrow()).isEqualTo(0.5);
+        var temperature = params._additionalBodyProperties().get("temperature");
+        assertThat(temperature).isNotNull();
+        assertThat(temperature.toString()).isEqualTo("0.5");
     }
 
     // ── D4：中途系统消息的保留（supportsMidConvoSystemMessages）──

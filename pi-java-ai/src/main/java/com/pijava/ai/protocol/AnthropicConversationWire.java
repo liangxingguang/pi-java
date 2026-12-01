@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 
-import com.anthropic.core.JsonValue;
 import com.anthropic.core.ObjectMappers;
 import com.anthropic.models.messages.CacheControlEphemeral;
 import com.anthropic.models.messages.ContentBlockParam;
@@ -217,15 +216,20 @@ final class AnthropicConversationWire {
         }
 
         MessageParam toParam() {
-            var builder = MessageParam.builder()
-                .role(role)
-                .content(MessageParam.Content.ofBlockParams(blocks));
+            // 3.15.0 的 MessageParam 是 user/assistant/system 联合类型，SystemMessageParam.Content
+            // 只收 TextBlockParam；工具增删块仍走原始 JSON 未知变体直通（见 AnthropicToolWire）。
+            var mapper = ObjectMappers.jsonMapper();
+            var node = mapper.createObjectNode();
+            node.put("role", role.asString());
+            var content = node.putArray("content");
+            for (var block : blocks) {
+                content.add(mapper.valueToTree(block));
+            }
             if (messageExtra != null) {
                 // marker 形状：{role:"system", content:[], output_config:{effort}}
-                builder.putAdditionalProperty("output_config",
-                    JsonValue.from(messageExtra));
+                node.set("output_config", messageExtra);
             }
-            return builder.build();
+            return mapper.convertValue(node, MessageParam.class);
         }
     }
 

@@ -246,7 +246,8 @@ final class AnthropicRequestBuilder {
         if (request.temperature() >= 0 && request.reasoning().isEmpty()
                 && !Boolean.TRUE.equals(compat.supportsMidConvoEffort())
                 && compat.supportsTemperature()) {
-            builder.temperature(request.temperature());
+            // 3.15.0 的稳定参数类型不再建模 temperature；四重门不变，只改落线方式。
+            builder.putAdditionalBodyProperty("temperature", JsonValue.from(request.temperature()));
         }
 
         // B98（pi :1281-1284）：请求只发 model；provider/cost 是本地成本元数据（B148）。
@@ -298,9 +299,13 @@ final class AnthropicRequestBuilder {
         var extras = new java.util.TreeMap<String, JsonValue>(
             params._additionalBodyProperties());
         extras.remove("thread");
+        // 3.15.0 没有 _temperature()；temperature 已落进 extras。取出后仍占原来的槽位，
+        // 且缺席时拼空串（与 2.66.0 的 JsonField 缺失形态相同），避免重复计入。
+        var temperature = extras.remove("temperature");
         return params._model() + "|" + params._maxTokens() + "|" + params._system()
             + "|" + params._tools() + "|" + params._thinking() + "|" + params._outputConfig()
-            + "|" + params._toolChoice() + "|" + params._temperature()
+            + "|" + params._toolChoice()
+            + "|" + (temperature == null ? "" : temperature.toString())
             + "|" + extras
             + "|" + String.join(",", betas);
     }

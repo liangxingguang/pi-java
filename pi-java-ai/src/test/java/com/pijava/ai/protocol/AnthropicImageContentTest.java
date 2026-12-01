@@ -81,7 +81,7 @@ class AnthropicImageContentTest {
     private static List<String> render(MessageCreateParams params) {
         var out = new ArrayList<String>();
         for (var m : params.messages()) {
-            for (var b : m.content().asBlockParams()) {
+            for (var b : m.content().asContentBlockParams()) {
                 if (b.isText()) {
                     out.add("text:" + b.asText().text());
                 } else if (b.isImage()) {

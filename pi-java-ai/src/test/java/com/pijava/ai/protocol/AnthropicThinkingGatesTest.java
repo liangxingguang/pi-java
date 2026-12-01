@@ -79,7 +79,9 @@ class AnthropicThinkingGatesTest {
     void temperatureIsSentWhenThinkingIsOff() throws Exception {
         var params = buildParams(request(model(ModelCompat.NONE), Optional.empty(), 0.5));
 
-        assertThat(params.temperature()).contains(0.5);
+        var temperature = params._additionalBodyProperties().get("temperature");
+        assertThat(temperature).isNotNull();
+        assertThat(temperature.toString()).isEqualTo("0.5");
     }
 
     /** ⚠️ 开了思考 ⇒ 温度**不发**（pi 的 {@code !options?.thinkingEnabled} 门）。 */
@@ -90,7 +92,7 @@ class AnthropicThinkingGatesTest {
 
         // 前提：思考确实开了 —— 否则本断言可能因为别的原因恒真
         assertThat(params.thinking()).isPresent();
-        assertThat(params.temperature()).isEmpty();
+        assertThat(params._additionalBodyProperties()).doesNotContainKey("temperature");
     }
 
     /** adaptive 模型同样抑制（pi 的门只看 {@code thinkingEnabled}，不看形态）。 */
@@ -100,7 +102,7 @@ class AnthropicThinkingGatesTest {
             model(ModelCompatFactories.of(false, null, true, true)),
             Optional.of(new ThinkingLevel.High()), 0.5));
 
-        assertThat(params.temperature()).isEmpty();
+        assertThat(params._additionalBodyProperties()).doesNotContainKey("temperature");
     }
 
     // ── interleaved beta（pi :1018-1025）───────────────────────────────

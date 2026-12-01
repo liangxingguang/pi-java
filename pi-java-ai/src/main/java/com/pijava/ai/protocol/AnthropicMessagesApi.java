@@ -120,7 +120,9 @@ public final class AnthropicMessagesApi extends AbstractChatApi {
                     builder.putHeader("x-app", "cli");
                 }
             } else {
-                builder.apiKey(auth.value());
+                // 3.15.0 的 apiKey(...) 改发 Authorization: Bearer；pi 的 API_KEY 车道
+                // 仍要求 x-api-key，故直接落头，不再走 SDK credential。
+                builder.putHeader("x-api-key", auth.value());
             }
             if (options.baseUrl() != null && !options.baseUrl().isBlank()) {
                 builder.baseUrl(options.baseUrl());

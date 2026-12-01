@@ -38,14 +38,12 @@ class SdkJsonEscapeHatchTest {
         // 认不出的变体落进 _unknown，且 _json() 能读回原样。
         assertThat(block._json()).isPresent();
         assertThat(block._json().orElseThrow().toString()).contains("tool_addition");
-        // 与类型化的 text 块放进**同一条** content 列表 —— 这正是系统消息的块序形状。
-        var message = MessageParam.builder()
-            .role(MessageParam.Role.SYSTEM)
-            .content(MessageParam.Content.ofBlockParams(java.util.List.of(
-                ContentBlockParam.ofText(com.anthropic.models.messages.TextBlockParam.builder()
-                    .text("updated guidance").build()),
-                block)))
-            .build();
+        // 与 text 块放进**同一条** content 列表 —— 这正是系统消息的块序形状。
+        // 3.15.0 的 MessageParam 已改为联合类型，改从整条原始 JSON 回读（线格断言不变）。
+        var message = mapper.treeToValue(mapper.readTree(
+            "{\"role\":\"system\",\"content\":[{\"text\":\"updated guidance\",\"type\":\"text\"},"
+            + "{\"type\":\"tool_addition\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"late_tool\"}}]}"),
+            MessageParam.class);
 
         // 逐字节往返：整条消息序列化出来必须与 pi 的线格同形。
         assertThat(mapper.writeValueAsString(message)).isEqualTo(

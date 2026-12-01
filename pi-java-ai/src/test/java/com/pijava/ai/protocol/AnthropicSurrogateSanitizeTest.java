@@ -87,7 +87,7 @@ class AnthropicSurrogateSanitizeTest {
         var out = new ArrayList<String>();
         params.system().ifPresent(s -> s.asTextBlockParams().forEach(b -> out.add(b.text())));
         for (var m : params.messages()) {
-            for (var b : m.content().asBlockParams()) {
+            for (var b : m.content().asContentBlockParams()) {
                 if (b.isText()) {
                     out.add(b.asText().text());
                 } else if (b.isThinking()) {

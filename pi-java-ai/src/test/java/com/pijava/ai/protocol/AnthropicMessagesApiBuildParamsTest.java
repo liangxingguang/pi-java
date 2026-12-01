@@ -101,9 +101,9 @@ class AnthropicMessagesApiBuildParamsTest {
         // 与 pi transform-messages.ts:158-232 同形，预期 3 条而非 2 条。
         assertThat(messages).hasSize(3);
         var assistant = messages.get(1).content();
-        var blocks = assistant.asBlockParams();
+        var blocks = assistant.asContentBlockParams();
         assertThat(blocks).anyMatch(b -> b.isToolUse());
-        var trailing = messages.get(2).content().asBlockParams();
+        var trailing = messages.get(2).content().asContentBlockParams();
         assertThat(trailing).anyMatch(b -> b.isToolResult());
     }
 
@@ -128,7 +128,7 @@ class AnthropicMessagesApiBuildParamsTest {
         var messages = params.messages();
         assertThat(messages).hasSize(3);
         var result = messages.get(2).content();
-        var blocks = result.asBlockParams();
+        var blocks = result.asContentBlockParams();
         assertThat(blocks).anyMatch(b -> b.isToolResult());
     }
 
@@ -184,7 +184,7 @@ class AnthropicMessagesApiBuildParamsTest {
         // user, assistant, one merged user message carrying both tool_results
         assertThat(messages).hasSize(3);
         assertThat(messages.get(2).role()).isEqualTo(MessageParam.Role.USER);
-        var blocks = messages.get(2).content().asBlockParams();
+        var blocks = messages.get(2).content().asContentBlockParams();
         assertThat(blocks).filteredOn(b -> b.isToolResult()).hasSize(2);
     }
 
@@ -208,7 +208,7 @@ class AnthropicMessagesApiBuildParamsTest {
         // 包B14 步4：转录尾的 toolu_01 未答 ⇒ 第二遍补一条合成 tool_result ——
         // 与 pi transform-messages.ts:158-232 同形，预期 3 条而非 2 条。
         assertThat(messages).hasSize(3);
-        var blocks = messages.get(1).content().asBlockParams();
+        var blocks = messages.get(1).content().asContentBlockParams();
         var thinking = blocks.stream().filter(b -> b.isThinking()).findFirst().orElseThrow();
         assertThat(thinking.asThinking().thinking()).isEqualTo("I should list files.");
         assertThat(thinking.asThinking().signature()).isEqualTo("sig_abc");
@@ -229,7 +229,7 @@ class AnthropicMessagesApiBuildParamsTest {
 
         var messages = params.messages();
         assertThat(messages).hasSize(2);
-        var blocks = messages.get(1).content().asBlockParams();
+        var blocks = messages.get(1).content().asContentBlockParams();
         assertThat(blocks).noneMatch(b -> b.isThinking());
         assertThat(blocks).anyMatch(b -> b.isText()
             && b.asText().text().equals("implicit reasoning"));

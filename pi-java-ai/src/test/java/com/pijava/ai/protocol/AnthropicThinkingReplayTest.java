@@ -91,7 +91,7 @@ class AnthropicThinkingReplayTest {
     private static List<String> render(MessageCreateParams params) {
         var out = new ArrayList<String>();
         for (var message : params.messages()) {
-            for (var b : message.content().asBlockParams()) {
+            for (var b : message.content().asContentBlockParams()) {
                 if (b.isText()) {
                     out.add("text:" + b.asText().text());
                 } else if (b.isThinking()) {

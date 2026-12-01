@@ -91,7 +91,7 @@ class LaneTransformMessagesWiringTest {
         var options = new ApiOptions("https://example.test", "test-key", Duration.ofSeconds(1), 0, Map.of());
         var api = new AnthropicMessagesApi(options, "ANTHROPIC_API_KEY");
         var params = (com.anthropic.models.messages.MessageCreateParams) method.invoke(api, request);
-        var block = params.messages().get(1).content().asBlockParams().stream()
+        var block = params.messages().get(1).content().asContentBlockParams().stream()
             .filter(p -> p.isToolUse()).findFirst().orElseThrow().asToolUse();
         assertThat(block.id()).isEqualTo("call_illegal");
     }

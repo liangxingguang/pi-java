@@ -38,7 +38,7 @@
              冲突，统一收敛到 1.18.0。 -->
         <version.commons-codec>1.18.0</version.commons-codec>
 
-        <version.anthropic-java>2.66.0</version.anthropic-java>
+        <version.anthropic-java>3.15.0</version.anthropic-java>
         <version.openai-java>4.115.0</version.openai-java>
         <!-- 包B84：1.15.0 的 FunctionResponse 无 parts 字段（javap 实测），且 Part.fromJson
              静默丢弃未知键 ⇒ pi 的 gemini 3+ 内嵌 functionResponse.parts 写不出来。
