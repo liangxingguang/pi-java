@@ -138,9 +138,9 @@
 | 87 | Mistral compat | 元数据 | `src/providers/compat-schema.ts:513-521` | `AI/api/Transcripts.java:199-212` | 对齐 | 1 | — |
 | 90 | `Model.inputLimits` | 元数据 | `src/types.ts:846-848` | `AI/catalog/InputLimits.java:12-30`；`AI/provider/BuiltinModelCatalogs.java:206-210` | 对齐 | 1 | 数据刷新归 #34 |
 | 91 | `samplingParamsByThinkingLevel` | 元数据 | `src/types.ts:873-874` | `AI/catalog/ModelInfo.java:59-60`；`AI/protocol/SamplingParamsWriter.java:43-61` | 对齐 | 1 | — |
-| 92 | 统一模型类型系统 | 类型设施 | 非 chat 消费仍为 codemode／扩展 | Java chat/image 分面 | R5 | 0 | — |
+| 92 | 统一模型类型系统 | 类型设施 | 非 chat 消费仍为 codemode／扩展 | Java chat/image 分面 | R5 | 0 | B307 补齐图片选项／`imageOutput` 用量（出分母） |
 | 93 | `nestedCalls` | 元数据 | `src/types.ts:618-650`；`packages/coding-agent/src/core/agent-session.ts:1128`；`core/compaction/utils.ts:33` | `AI/message/NestedToolCalls.java:13-18`；`pi-java-coding-agent/.../NestedCallRecorder.java:134-145`；session/compaction 均有消费 | 对齐 | 1 | 扩展工具与压缩/HTML 是主流消费链；不再按 R5 排除 |
-| 94 | 分类器 API／4 适配器 | 分类器 | 固定消费为 codemode／llama 扩展 | Java 无 | R5 | 0 | 新增图片能力不扩主流分母 |
+| 94 | 分类器 API／4 适配器 | 分类器 | 固定消费为 codemode／llama 扩展 | Java 无 | R5 | 0 | 新增图片能力不扩主流分母；B307 落地 pi-image 图片协议（仍出分母） |
 
 ## 鉴权 / base-url / 环境变量
 
