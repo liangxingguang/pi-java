@@ -89,4 +89,24 @@ class OpenRouterCostTest {
 
         assertThat(pricing.inputPrice()).isEqualTo(0.123457);
     }
+
+    @Test
+    void imageOutputFallsBackToCompletionPrice() throws Exception {
+        var pricing = OpenRouterCost.fromWire(node("""
+            {"prompt":"0.000001","completion":"0.00004","image_output":"0.00012"}
+            """));
+
+        assertThat(pricing.imageOutputPrice()).isEqualTo(120);
+        assertThat(pricing.isImagePricingKnown()).isTrue();
+    }
+
+    @Test
+    void missingImageOutputLeavesTheRateUnknown() throws Exception {
+        var pricing = OpenRouterCost.fromWire(node("""
+            {"prompt":"0.000001","completion":"0.000002"}
+            """));
+
+        assertThat(pricing.imageOutputPrice()).isEqualTo(-1);
+        assertThat(pricing.isImagePricingKnown()).isFalse();
+    }
 }

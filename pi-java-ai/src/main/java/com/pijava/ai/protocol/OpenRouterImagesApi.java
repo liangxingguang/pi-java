@@ -6,20 +6,24 @@ import java.util.Map;
 import java.util.regex.Pattern;
 
 import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.JsonNode;
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.core.JsonValue;
+import com.openai.models.chat.completions.ChatCompletion;
 import com.openai.models.chat.completions.ChatCompletionContentPart;
 import com.openai.models.chat.completions.ChatCompletionContentPartImage;
 import com.openai.models.chat.completions.ChatCompletionContentPartText;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 
 import com.pijava.ai.AbortSignal;
+import com.pijava.ai.Usage;
 import com.pijava.ai.api.ApiOptions;
 import com.pijava.ai.api.ImageApi;
 import com.pijava.ai.api.ImageRequest;
 import com.pijava.ai.api.ImageResult;
 import com.pijava.ai.api.ImageStopReason;
+import com.pijava.ai.api.ImagesOptions;
 import com.pijava.ai.http.ProviderRetry;
 import com.pijava.ai.message.ContentBlock;
 import com.pijava.ai.utils.SanitizeUnicode;
@@ -60,7 +64,7 @@ public final class OpenRouterImagesApi implements ImageApi {
     public ImageResult generate(ImageRequest request, ApiOptions options) {
         long timestamp = System.currentTimeMillis();
         try {
-            var params = buildParams(request);
+            var params = buildParams(request, ImagesOptions.from(options));
             // A-14：非流式同样只包初始请求获取；调用期 options 优先于构造期。
             var retryOptions = options != null
                 ? ProviderRetry.optionsOf(options) : providerRetry;
@@ -79,7 +83,8 @@ public final class OpenRouterImagesApi implements ImageApi {
                     message._additionalProperties().get("images")));
             }
             return new ImageResult(request.model().provider(), request.model().modelName(),
-                output, ImageStopReason.STOP, null, timestamp, response.id());
+                output, ImageStopReason.STOP, null, timestamp, response.id(),
+                usageOf(response));
         } catch (Exception e) {
             var aborted = options != null && isAborted(options);
             // pi openrouter-images.ts:113-115 同样过 normalize/format（无 metadata 追加）。
@@ -93,18 +98,88 @@ public final class OpenRouterImagesApi implements ImageApi {
         }
     }
 
-    /** 构建 chat completions 请求：user 消息 content parts + modalities（包私有供测试）。 */
+    /** 构建 chat completions 请求（无尺寸选项；既有测试入口）。 */
     ChatCompletionCreateParams buildParams(ImageRequest request) {
+        return buildParams(request, ImagesOptions.empty());
+    }
+
+    /**
+     * 构建 chat completions 请求：user 消息 content parts + modalities +
+     * 可选的 {@code image_config}（pi {@code openrouter-images.ts:209-232}）。
+     */
+    ChatCompletionCreateParams buildParams(ImageRequest request, ImagesOptions options) {
         var content = request.input().stream()
             .map(this::toContentPart)
             .toList();
-        return ChatCompletionCreateParams.builder()
+        var builder = ChatCompletionCreateParams.builder()
             .model(request.model().modelName())
             .addUserMessageOfArrayOfContentParts(content)
             .modalities(List.of(
                 ChatCompletionCreateParams.Modality.Companion.of("image"),
-                ChatCompletionCreateParams.Modality.TEXT))
-            .build();
+                ChatCompletionCreateParams.Modality.TEXT));
+        var imageConfig = new java.util.LinkedHashMap<String, Object>();
+        if (options != null && options.aspectRatio() != null) {
+            imageConfig.put("aspect_ratio", options.aspectRatio());
+        }
+        if (options != null && options.size() != null) {
+            imageConfig.put("image_size", options.size());
+        }
+        if (!imageConfig.isEmpty()) {
+            builder.putAdditionalBodyProperty("image_config", JsonValue.from(imageConfig));
+        }
+        return builder.build();
+    }
+
+    /**
+     * OpenRouter 图片用量（pi {@code parseUsage}）：input 扣除缓存读写，
+     * {@code image_tokens} 缺席时 {@code imageOutput} 保持 {@code null}。
+     */
+    static Usage usageOf(ChatCompletion response) {
+        return response.usage().map(OpenRouterImagesApi::usageOf).orElse(null);
+    }
+
+    static Usage usageOf(com.openai.models.completions.CompletionUsage raw) {
+        double promptTokens = raw.promptTokens();
+        double reportedCached = raw.promptTokensDetails()
+            .flatMap(details -> details.cachedTokens()).orElse(0L);
+        double cacheWrite = additionalNumber(raw.promptTokensDetails().orElse(null),
+            "cache_write_tokens");
+        double cacheRead = cacheWrite > 0
+            ? Math.max(0, reportedCached - cacheWrite) : reportedCached;
+        double input = Math.max(0, promptTokens - cacheRead - cacheWrite);
+        double output = raw.completionTokens();
+        Double reasoning = raw.completionTokensDetails()
+            .flatMap(details -> details.reasoningTokens())
+            .map(Long::doubleValue).orElse(null);
+        Double imageOutput = additionalNullableNumber(
+            raw.completionTokensDetails().orElse(null), "image_tokens");
+        return new Usage(input, output, cacheRead, cacheWrite, null, reasoning,
+            imageOutput, input + output + cacheRead + cacheWrite, Usage.Cost.zero());
+    }
+
+    private static double additionalNumber(Object details, String key) {
+        Double value = additionalNullableNumber(details, key);
+        return value == null ? 0 : value;
+    }
+
+    private static Double additionalNullableNumber(Object details, String key) {
+        if (details == null) {
+            return null;
+        }
+        JsonValue raw;
+        if (details instanceof com.openai.models.completions.CompletionUsage.PromptTokensDetails p) {
+            raw = p._additionalProperties().get(key);
+        } else if (details instanceof com.openai.models.completions.CompletionUsage.CompletionTokensDetails c) {
+            raw = c._additionalProperties().get(key);
+        } else {
+            return null;
+        }
+        if (raw == null) {
+            return null;
+        }
+        JsonNode node = raw.convert(JsonNode.class);
+        return node != null && node.isNumber() && node.asDouble() >= 0
+            ? node.asDouble() : null;
     }
 
     /** ContentBlock → ChatCompletionContentPart（text / image_url data URI）。 */

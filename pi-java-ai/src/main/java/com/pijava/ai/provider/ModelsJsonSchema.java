@@ -349,8 +349,14 @@ public final class ModelsJsonSchema {
         @JsonProperty("output") Double output,
         @JsonProperty("cacheRead") Double cacheRead,
         @JsonProperty("cacheWrite") Double cacheWrite,
+        @JsonProperty("imageOutput") Double imageOutput,
         @JsonProperty("tiers") List<CostTierDef> tiers
     ) {
+        /** Pre-B307 shape：无 {@code imageOutput}。 */
+        public Cost(Double input, Double output, Double cacheRead, Double cacheWrite,
+                    List<CostTierDef> tiers) {
+            this(input, output, cacheRead, cacheWrite, null, tiers);
+        }
         /**
          * One request-wide pricing tier (pi {@code ModelCostTierSchema}：
          * 五个字段全部必填，缺任一 ⇒ 拒载，见 {@code ModelsJsonConfig#pricingFrom})。

@@ -19,6 +19,9 @@ import com.pijava.ai.Usage;
  *   <li><b>1h cache writes are priced at {@code 2 × inputRate}</b>, not at
  *       {@code cacheWriteRate}; the 5m remainder uses {@code cacheWriteRate}
  *       ({@code models.ts:911-917}).</li>
+ *   <li><b>Image-output tokens use {@code imageOutputPrice}</b> and the rest of
+ *       {@code output} uses {@code outputPrice}; without the provider's split all
+ *       output counts as image tokens ({@code models.ts:1303-1306}).</li>
  * </ol>
  *
  * <p><b>Declared deviation from pi:</b> pi mutates {@code usage.cost} in place and
@@ -66,8 +69,16 @@ public final class CostCalculator {
         double longWrite = usage.cacheWrite1h() == null ? 0 : usage.cacheWrite1h();
         double shortWrite = usage.cacheWrite() - longWrite;
 
+        // pi models.ts:1303-1306：图片模型按 imageOutput 价计图片 token，其余 output 走 output 价。
+        // 未报拆分时全部 output 视为图片 token（图片价不会少收）；无图片价 ⇒ 旧行为。
+        double imageRate = pricing.imageOutputPrice() < 0 ? -1 : pricing.imageOutputPrice();
+        double imageTokens = imageRate < 0 ? 0
+            : Math.min(usage.output(),
+                usage.imageOutput() == null ? usage.output() : usage.imageOutput());
+
         double costInput = inputRate / PER_MILLION * usage.input();
-        double costOutput = outputRate / PER_MILLION * usage.output();
+        double costOutput = (outputRate * (usage.output() - imageTokens)
+            + Math.max(imageRate, 0) * imageTokens) / PER_MILLION;
         double costCacheRead = cacheReadRate / PER_MILLION * usage.cacheRead();
         double costCacheWrite = (cacheWriteRate * shortWrite + inputRate * 2 * longWrite) / PER_MILLION;
 

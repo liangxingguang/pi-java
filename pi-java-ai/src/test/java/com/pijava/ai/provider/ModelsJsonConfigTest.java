@@ -855,6 +855,22 @@ class ModelsJsonConfigTest {
         assertThat(m.pricing().isCachePricingKnown()).isTrue();
     }
 
+    /** B307：{@code cost.imageOutput} 抵达 {@code PricingInfo.imageOutputPrice}。 */
+    @Test
+    void imageOutputRateKeyIsHonored() {
+        var m = modelWith("\"cost\": {\"input\": 1, \"output\": 2, \"imageOutput\": 60}");
+        assertThat(m.pricing().imageOutputPrice()).isEqualTo(60);
+        assertThat(m.pricing().isImagePricingKnown()).isTrue();
+    }
+
+    /** 未写 {@code imageOutput} ⇒ -1（未知），不是 0（免费）。 */
+    @Test
+    void absentImageOutputRateIsUnknownNotFree() {
+        var m = modelWith("\"cost\": {\"input\": 1, \"output\": 2}");
+        assertThat(m.pricing().imageOutputPrice()).isEqualTo(-1);
+        assertThat(m.pricing().isImagePricingKnown()).isFalse();
+    }
+
     /** 裁决 B 在本入口的样子：input/output 齐全、cache 未写 ⇒ -1（未知），不是 0（免费）。 */
     @Test
     void absentCacheRatesAreUnknownNotFree() {

@@ -56,6 +56,25 @@ class ModelsJsonProviderTest {
     }
 
     @Test
+    void piImageProtocolCreatesAnImageApi() throws Exception {
+        var json = """
+            {
+              "providers": {
+                "gateway": {
+                  "baseUrl": "https://gateway.example.com/v1",
+                  "apiKey": "sk-inline",
+                  "api": "pi-image",
+                  "models": [{"id": "image-model"}]
+                }
+              }
+            }
+            """;
+        var p = provider("gateway", json);
+        var api = p.createApi(com.pijava.ai.api.ImageApi.class, ApiOptions.defaults());
+        assertThat(api).isInstanceOf(com.pijava.ai.protocol.PiImageApi.class);
+    }
+
+    @Test
     void explicitKeyKeepsPriorityOverInline() throws Exception {
         var p = provider("relay", KEY_CONFIG);
         var options = new ApiOptions("", "sk-explicit", Duration.ofSeconds(1), 0, Map.of());

@@ -375,6 +375,7 @@ public final class ModelsJsonConfig {
         }
         double cacheRead = cost.cacheRead() != null ? cost.cacheRead() : -1;
         double cacheWrite = cost.cacheWrite() != null ? cost.cacheWrite() : -1;
+        double imageOutput = cost.imageOutput() != null ? cost.imageOutput() : -1;
         var tiers = new ArrayList<PricingInfo.CostTier>();
         if (cost.tiers() != null) {
             for (var tier : cost.tiers()) {
@@ -390,6 +391,7 @@ public final class ModelsJsonConfig {
                     tier.cacheRead(), tier.cacheWrite()));
             }
         }
-        return new PricingInfo(cost.input(), cost.output(), cacheRead, cacheWrite, tiers);
+        return new PricingInfo(cost.input(), cost.output(), cacheRead, cacheWrite,
+            imageOutput, tiers);
     }
 }

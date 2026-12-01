@@ -5,10 +5,12 @@ import java.util.Set;
 
 import com.pijava.ai.api.ApiOptions;
 import com.pijava.ai.api.ChatApi;
+import com.pijava.ai.api.ImageApi;
 import com.pijava.ai.api.ProviderApi;
 import com.pijava.ai.catalog.ModelCatalog;
 import com.pijava.ai.protocol.AnthropicMessagesApi;
 import com.pijava.ai.protocol.OpenAICompletionsApi;
+import com.pijava.ai.protocol.PiImageApi;
 import com.pijava.ai.protocol.PiMessagesApi;
 import com.pijava.ai.provider.ModelsJsonSchema.ProviderDef;
 
@@ -79,6 +81,22 @@ public final class ModelsJsonProvider extends ConfigurableProvider {
         return new ApiOptions(options.baseUrl(), inlineApiKey,
             options.timeout(), options.maxRetries(), options.extra(), options.authKind(),
             options.telemetry(), options.identity(), options.env());
+    }
+
+    @Override
+    protected ImageApi createImageApi(Protocol protocol, ApiOptions options) {
+        return switch (protocol) {
+            // B307：pi-image 协议（POST /image；出分母能力面）。
+            case PI_IMAGE -> new PiImageApi(options, null);
+            default -> throw new IllegalArgumentException(
+                "models.json provider \"" + name() + "\": protocol " + protocol.wireName()
+                + " is not supported for ImageApi (pi-image only)");
+        };
+    }
+
+    @Override
+    public Set<Class<? extends ProviderApi>> supportedApis() {
+        return Set.of(ChatApi.class, ImageApi.class);
     }
 
     @Override

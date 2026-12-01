@@ -20,6 +20,8 @@ import java.util.List;
  * @param outputPrice     price per 1M output tokens, or -1 if unknown
  * @param cacheReadPrice  price per 1M cache-read tokens, or -1 if unknown
  * @param cacheWritePrice price per 1M cache-write tokens, or -1 if unknown
+ * @param imageOutputPrice price per 1M image-output tokens, or -1 if unknown
+ *                        (pi {@code ModelCost.imageOutput})
  * @param tiers           request-wide pricing tiers, may be empty
  */
 public record PricingInfo(
@@ -27,6 +29,7 @@ public record PricingInfo(
     double outputPrice,
     double cacheReadPrice,
     double cacheWritePrice,
+    double imageOutputPrice,
     List<CostTier> tiers
 ) {
 
@@ -55,6 +58,12 @@ public record PricingInfo(
         tiers = List.copyOf(tiers);
     }
 
+    /** Pre-imageOutput shape：图片输出价未知（{@code -1}）。 */
+    public PricingInfo(double inputPrice, double outputPrice, double cacheReadPrice,
+                       double cacheWritePrice, List<CostTier> tiers) {
+        this(inputPrice, outputPrice, cacheReadPrice, cacheWritePrice, -1, tiers);
+    }
+
     /**
      * The pre-H1 shape: cache rates unknown, no tiers.
      *
@@ -65,11 +74,11 @@ public record PricingInfo(
      * @param outputPrice price per 1M output tokens, or -1 if unknown
      */
     public PricingInfo(double inputPrice, double outputPrice) {
-        this(inputPrice, outputPrice, -1, -1, List.of());
+        this(inputPrice, outputPrice, -1, -1, -1, List.of());
     }
 
     /** Sentinel indicating pricing is not available. */
-    public static final PricingInfo UNKNOWN = new PricingInfo(-1, -1, -1, -1, List.of());
+    public static final PricingInfo UNKNOWN = new PricingInfo(-1, -1, -1, -1, -1, List.of());
 
     /** Returns {@code true} if both input and output prices are known. */
     public boolean isKnown() {
@@ -79,5 +88,10 @@ public record PricingInfo(
     /** Returns {@code true} if both cache prices are known. */
     public boolean isCachePricingKnown() {
         return cacheReadPrice >= 0 && cacheWritePrice >= 0;
+    }
+
+    /** Returns {@code true} when image-output tokens have their own rate. */
+    public boolean isImagePricingKnown() {
+        return imageOutputPrice >= 0;
     }
 }

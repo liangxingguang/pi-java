@@ -123,4 +123,30 @@ class OpenAIImagesApiTest {
             server.stop(0);
         }
     }
+
+    @Test
+    void buildBodyReadsSizeFromImagesOptions() {
+        var request = new ImageRequest(ModelId.of("openai-images", "gpt-image-1"),
+            List.of(new ContentBlock.TextContent("draw")));
+        var extra = new java.util.LinkedHashMap<String, Object>();
+        extra.put("size", "512x512");
+        extra.put("aspectRatio", "16:9");
+        var options = new ApiOptions("", "test-key", Duration.ofSeconds(5), 0, extra);
+        assertThat(api("").buildBody(request, options))
+            .containsEntry("size", "512x512")
+            .doesNotContainKey("aspect_ratio");
+    }
+
+    @Test
+    void usageOfMapsInputAndOutputTokens() throws Exception {
+        var root = JSON.readTree("{\"usage\":{\"input_tokens\":12,\"output_tokens\":34,"
+            + "\"total_tokens\":46}}");
+        var usage = OpenAIImagesApi.usageOf(root);
+        assertThat(usage).isNotNull();
+        assertThat(usage.input()).isEqualTo(12);
+        assertThat(usage.output()).isEqualTo(34);
+        assertThat(usage.imageOutput()).isNull();
+        assertThat(usage.totalTokens()).isEqualTo(46);
+        assertThat(OpenAIImagesApi.usageOf(JSON.readTree("{}"))).isNull();
+    }
 }

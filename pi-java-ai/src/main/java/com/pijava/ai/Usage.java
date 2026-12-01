@@ -17,6 +17,8 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * @param cacheWrite   cache-write tokens
  * @param cacheWrite1h cache-write tokens with 1h retention (Anthropic only)
  * @param reasoning    reasoning/thinking tokens, a subset of {@code output}
+ * @param imageOutput  image-output tokens, a subset of {@code output}; {@code null} when
+ *                     the provider does not report the split (pi {@code Usage.imageOutput})
  * @param totalTokens  total tokens for the request
  * @param cost         cost breakdown (USD)
  */
@@ -28,9 +30,17 @@ public record Usage(
     double cacheWrite,
     Double cacheWrite1h,
     Double reasoning,
+    Double imageOutput,
     double totalTokens,
     Cost cost
 ) {
+
+    /** Eight-component form from before {@code imageOutput}；缺席 ≙ pi 的 {@code undefined}。 */
+    public Usage(double input, double output, double cacheRead, double cacheWrite,
+                 Double cacheWrite1h, Double reasoning, double totalTokens, Cost cost) {
+        this(input, output, cacheRead, cacheWrite, cacheWrite1h, reasoning, null,
+            totalTokens, cost);
+    }
 
     /** Cost breakdown in USD. */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -85,6 +95,6 @@ public record Usage(
      */
     public Usage withCost(Cost cost) {
         return new Usage(input, output, cacheRead, cacheWrite, cacheWrite1h, reasoning,
-            totalTokens, cost);
+            imageOutput, totalTokens, cost);
     }
 }

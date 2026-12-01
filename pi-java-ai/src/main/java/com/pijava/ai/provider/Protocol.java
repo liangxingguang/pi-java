@@ -27,7 +27,9 @@ public enum Protocol {
     /** pi: "azure-openai-responses" → AzureOpenAIResponsesApi (Phase 6) */
     AZURE_OPENAI_RESPONSES,
     /** pi: "pi-messages" → PiMessagesApi (Phase 6) */
-    PI_MESSAGES;
+    PI_MESSAGES,
+    /** pi: "pi-image" → PiImageApi (B307；出分母能力面) */
+    PI_IMAGE;
 
     /**
      * Wire name used in {@code ApiOptions.extra} and JSON, e.g.

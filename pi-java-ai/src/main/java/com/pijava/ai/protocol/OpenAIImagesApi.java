@@ -15,11 +15,13 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.pijava.ai.AbortSignal;
+import com.pijava.ai.Usage;
 import com.pijava.ai.api.ApiOptions;
 import com.pijava.ai.api.ImageApi;
 import com.pijava.ai.api.ImageRequest;
 import com.pijava.ai.api.ImageResult;
 import com.pijava.ai.api.ImageStopReason;
+import com.pijava.ai.api.ImagesOptions;
 import com.pijava.ai.message.ContentBlock;
 import com.pijava.ai.utils.ProviderEnv;
 import com.pijava.ai.utils.ProviderErrors;
@@ -90,9 +92,9 @@ public final class OpenAIImagesApi implements ImageApi {
             if (response.statusCode() < 200 || response.statusCode() >= 300) {
                 return failure(request, timestamp, options, errorMessage(response));
             }
+            var root = JSON.readTree(response.body());
             return new ImageResult(request.model().provider(), request.model().modelName(),
-                parseImages(JSON.readTree(response.body())), ImageStopReason.STOP, null,
-                timestamp);
+                parseImages(root), ImageStopReason.STOP, null, timestamp, null, usageOf(root));
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             return failure(request, timestamp, options, "aborted");
@@ -118,13 +120,27 @@ public final class OpenAIImagesApi implements ImageApi {
         body.put("model", request.model().modelName());
         body.put("prompt", prompt.toString());
         body.put("n", 1);
-        var size = options != null ? options.extra().get("size") : null;
-        body.put("size", size instanceof String s && !s.isBlank() ? s : "1024x1024");
+        var size = ImagesOptions.from(options).size();
+        body.put("size", size != null ? size : "1024x1024");
+        // aspectRatio 在该端点没有对应字段（OpenAI Images 只收 size）。
         // gpt-image-1 只返回 b64_json；dall-e 系列需要显式 response_format。
         if (request.model().modelName().startsWith("dall-e")) {
             body.put("response_format", "b64_json");
         }
         return body;
+    }
+
+    /** 解析根节点 {@code usage}（OpenAI Images 报 input/output/total，不拆图片 token）。 */
+    static Usage usageOf(JsonNode root) {
+        JsonNode usage = root == null ? null : root.path("usage");
+        if (usage == null || !usage.isObject()) {
+            return null;
+        }
+        double input = usage.path("input_tokens").asDouble(0);
+        double output = usage.path("output_tokens").asDouble(0);
+        double total = usage.has("total_tokens")
+            ? usage.path("total_tokens").asDouble(input + output) : input + output;
+        return new Usage(input, output, 0, 0, null, null, null, total, Usage.Cost.zero());
     }
 
     /** Parse {@code data[].b64_json} / {@code data[].url} (package-private for tests). */

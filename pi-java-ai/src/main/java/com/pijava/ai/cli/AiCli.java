@@ -7,6 +7,7 @@ import com.pijava.ai.api.EmbeddingRequest;
 import com.pijava.ai.api.ImageApi;
 import com.pijava.ai.api.ImageRequest;
 import com.pijava.ai.api.ImageStopReason;
+import com.pijava.ai.api.ImagesOptions;
 import com.pijava.ai.auth.EnvApiKeyResolver;
 import com.pijava.ai.auth.FileCredentialStore;
 import com.pijava.ai.catalog.ModelInfo;
@@ -190,6 +191,14 @@ public final class AiCli implements Runnable {
                 description = "Image model")
         String model;
 
+        @Option(names = "--aspect-ratio",
+                description = "Desired aspect ratio (e.g. 1:1, 16:9); provider-defined")
+        String aspectRatio;
+
+        @Option(names = "--size",
+                description = "Desired resolution (e.g. 1K, 2K); provider-defined")
+        String size;
+
         @Parameters(index = "0", description = "Image prompt")
         String prompt;
 
@@ -202,6 +211,10 @@ public final class AiCli implements Runnable {
                 var prov = registry.get(provider).orElseThrow(
                     () -> new IllegalArgumentException("Unknown provider: " + provider));
                 var options = ApiOptions.defaults();
+                var imagesOptions = ImagesOptions.of(aspectRatio, size).toExtra();
+                if (!imagesOptions.isEmpty()) {
+                    options = ApiOptions.withExtra(options, imagesOptions);
+                }
                 var api = prov.createApi(ImageApi.class, options);
                 var result = api.generate(new ImageRequest(
                         ModelId.of(provider, model),

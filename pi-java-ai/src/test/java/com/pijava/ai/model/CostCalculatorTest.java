@@ -199,4 +199,46 @@ class CostCalculatorTest {
         assertThat(priced.totalTokens()).isEqualTo(original.totalTokens());
         assertThat(priced.cost().total()).isGreaterThan(0);
     }
+
+    // ═══════════════════════════════════════════════════════════
+    // ⑤ 图片输出 token（B307，pi models.ts:1303-1306）
+    // ═══════════════════════════════════════════════════════════
+
+    private static Usage imageUsage(double output, Double imageOutput) {
+        return new Usage(0, output, 0, 0, null, null, imageOutput,
+            output, Usage.Cost.zero());
+    }
+
+    @Test
+    void imageOutputTokensUseTheirOwnRate() {
+        var priced = new PricingInfo(3.0, 15.0, 0.3, 3.75, 60.0, List.of());
+        var cost = CostCalculator.calculateCost(priced, imageUsage(1_000_000, 400_000.0));
+
+        // 600k 文本 × 15 + 400k 图片 × 60
+        assertThat(cost.output()).isCloseTo(9.0 + 24.0, within(1e-9));
+    }
+
+    @Test
+    void missingImageSplitCountsAllOutputAsImageTokens() {
+        var priced = new PricingInfo(3.0, 15.0, 0.3, 3.75, 60.0, List.of());
+        var cost = CostCalculator.calculateCost(priced, imageUsage(1_000_000, null));
+
+        assertThat(cost.output()).isCloseTo(60.0, within(1e-9));
+    }
+
+    @Test
+    void imageSplitNeverExceedsTotalOutput() {
+        var priced = new PricingInfo(3.0, 15.0, 0.3, 3.75, 60.0, List.of());
+        var cost = CostCalculator.calculateCost(priced, imageUsage(1_000, 5_000.0));
+
+        assertThat(cost.output()).isCloseTo(60.0 * 1_000 / 1_000_000, within(1e-9));
+    }
+
+    @Test
+    void unknownImageRateFallsBackToTheOutputRate() {
+        var priced = new PricingInfo(3.0, 15.0, 0.3, 3.75, List.of());   // 旧 5 参 ⇒ -1
+        var cost = CostCalculator.calculateCost(priced, imageUsage(1_000_000, 400_000.0));
+
+        assertThat(cost.output()).isCloseTo(15.0, within(1e-9));
+    }
 }

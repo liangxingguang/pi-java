@@ -13,7 +13,6 @@ import com.pijava.ai.model.ModelCapability;
 import com.pijava.ai.model.ModelId;
 import com.pijava.ai.model.PricingInfo;
 import com.pijava.ai.provider.ModelsJsonSchema.Cost;
-import com.pijava.ai.provider.ModelsJsonSchema.ModelDef;
 import com.pijava.ai.provider.ModelsJsonSchema.ModelOverrideDef;
 import com.pijava.ai.provider.ModelsJsonSchema.ProviderDef;
 import com.pijava.ai.thinking.ModelThinkingLevel;
@@ -263,6 +262,7 @@ public final class ModelJsonMerge {
             override.output() != null ? override.output() : base.outputPrice(),
             override.cacheRead() != null ? override.cacheRead() : base.cacheReadPrice(),
             override.cacheWrite() != null ? override.cacheWrite() : base.cacheWritePrice(),
+            override.imageOutput() != null ? override.imageOutput() : base.imageOutputPrice(),
             override.tiers() != null ? costTiers(override.tiers()) : base.tiers());
     }
 
