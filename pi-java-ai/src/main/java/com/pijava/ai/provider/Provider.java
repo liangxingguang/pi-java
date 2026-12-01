@@ -50,6 +50,17 @@ public interface Provider {
     }
 
     /**
+     * 图片目录（pi {@code Provider.getAllModels} 中 {@code type:"image"} 的子集）。
+     *
+     * <p>pi 的 {@code getModels()} 只返回 chat，图片/分类器走 {@code getAllModels}；
+     * Java 侧的消费者（chat 解析/列表）读 {@link #getModels()}，因此图片模型
+     * 单列在这里，避免被当成 chat 模型。默认无图片目录。</p>
+     */
+    default List<ModelInfo> getImageModels() {
+        return List.of();
+    }
+
+    /**
      * 刷新动态目录（pi {@code Provider.refreshModels}，原 docs/70 §1.2）。
      *
      * <p>默认是**结构上的 no-op**：静态 provider 没有可刷新的东西。动态 provider

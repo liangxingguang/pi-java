@@ -99,4 +99,25 @@ class RemoteModelWireTest {
         assertThat(restored.pricing().inputPrice()).isEqualTo(1.25);
         assertThat(restored.pricing().outputPrice()).isEqualTo(10.0);
     }
+
+    /** B308：图片模型经 store wire 往返保留 {@code output:["image"]} 与图片单价。 */
+    @Test
+    void imageModelsRoundTripWithOutputModalitiesAndImageRate() {
+        var original = new ModelInfo(
+            ModelId.of("radius", "image-model"), "Image",
+            java.util.Set.of(ModelCapability.IMAGE_OUTPUT, ModelCapability.IMAGE_INPUT),
+            0, 0, false,
+            new com.pijava.ai.model.PricingInfo(3.0, 15.0, 0, 0, 60.0, java.util.List.of()),
+            com.pijava.ai.thinking.ThinkingLevelMap.empty());
+
+        var wire = RemoteModelWire.fromModelInfo(original);
+        var restored = wire.toModelInfo("radius");
+
+        assertThat(wire.output()).containsExactly("image");
+        assertThat(restored.capabilities())
+            .containsExactlyInAnyOrder(ModelCapability.IMAGE_OUTPUT, ModelCapability.IMAGE_INPUT);
+        assertThat(restored.capabilities()).doesNotContain(ModelCapability.TEXT);
+        assertThat(restored.pricing().imageOutputPrice()).isEqualTo(60.0);
+        assertThat(restored.maxInputTokens()).isZero();
+    }
 }

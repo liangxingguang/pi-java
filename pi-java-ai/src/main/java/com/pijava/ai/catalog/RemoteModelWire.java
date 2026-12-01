@@ -33,16 +33,25 @@ public record RemoteModelWire(
     @JsonProperty("maxTokens") int maxTokens,
     @JsonProperty("reasoning") Boolean reasoning,
     @JsonProperty("input") List<String> input,
+    @JsonProperty("output") List<String> output,
     @JsonProperty("cost") RemoteCostWire cost,
     @JsonProperty("thinkingLevelMap") Map<String, String> thinkingLevelMap
 ) {
 
     /** 转成 {@link ModelInfo}（provider 由请求路径给定，不在 wire 里）。 */
     public ModelInfo toModelInfo(String providerId) {
-        var capabilities = new java.util.LinkedHashSet<ModelCapability>(java.util.List.of(
-            ModelCapability.TEXT, ModelCapability.TOOL_USE, ModelCapability.STREAMING));
-        if (Boolean.TRUE.equals(reasoning)) {
-            capabilities.add(ModelCapability.THINKING);
+        // pi Model.type 的 Java 侧判据：output 含 "image" ⇒ 图片模型（B307／B308）。
+        boolean imageModel = output != null && output.contains("image");
+        var capabilities = new java.util.LinkedHashSet<ModelCapability>();
+        if (imageModel) {
+            capabilities.add(ModelCapability.IMAGE_OUTPUT);
+        } else {
+            capabilities.add(ModelCapability.TEXT);
+            capabilities.add(ModelCapability.TOOL_USE);
+            capabilities.add(ModelCapability.STREAMING);
+            if (Boolean.TRUE.equals(reasoning)) {
+                capabilities.add(ModelCapability.THINKING);
+            }
         }
         if (input != null && input.contains("image")) {
             capabilities.add(ModelCapability.IMAGE_INPUT);
@@ -61,7 +70,8 @@ public record RemoteModelWire(
             maxTokens,
             false,
             new PricingInfo(rates.input(), rates.output(), rates.cacheRead(),
-                rates.cacheWrite(), tiers),
+                rates.cacheWrite(),
+                rates.imageOutput() == null ? -1 : rates.imageOutput(), tiers),
             thinkingMap(),
             Map.of(),
             Map.of(),
@@ -73,6 +83,7 @@ public record RemoteModelWire(
     /** 反向：{@link ModelInfo} ⇒ pi wire（缓存写入方向）。 */
     static RemoteModelWire fromModelInfo(ModelInfo info) {
         boolean imageInput = info.capabilities().contains(ModelCapability.IMAGE_INPUT);
+        boolean imageOutput = info.capabilities().contains(ModelCapability.IMAGE_OUTPUT);
         var modalities = imageInput ? List.of("text", "image") : List.of("text");
         var tiers = new java.util.ArrayList<RemoteCostWire.Tier>();
         for (var tier : info.pricing().tiers()) {
@@ -88,9 +99,13 @@ public record RemoteModelWire(
             info.maxOutputTokens(),
             info.capabilities().contains(ModelCapability.THINKING),
             modalities,
+            imageOutput ? List.of("image") : null,
             new RemoteCostWire(
                 info.pricing().inputPrice(), info.pricing().outputPrice(),
-                info.pricing().cacheReadPrice(), info.pricing().cacheWritePrice(), tiers),
+                info.pricing().cacheReadPrice(), info.pricing().cacheWritePrice(),
+                info.pricing().imageOutputPrice() < 0 ? null
+                    : info.pricing().imageOutputPrice(),
+                tiers),
             fromThinkingMap(info.thinkingLevelMap()));
     }
 

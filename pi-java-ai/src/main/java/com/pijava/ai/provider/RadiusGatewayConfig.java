@@ -17,14 +17,27 @@ import com.pijava.ai.model.PricingInfo;
 import com.pijava.ai.thinking.ModelThinkingLevel;
 import com.pijava.ai.thinking.ThinkingLevelMap;
 
-/** Validated Radius /v1/config response mapped to provider models. */
-public record RadiusGatewayConfig(String baseUrl, List<ModelInfo> models) {
+/**
+ * Validated Radius /v1/config response mapped to provider models
+ * （pi {@code radius-config.ts} {@code RadiusGatewayConfig}）。
+ *
+ * <p>{@code images} 对应 pi 的可选 {@code images?: RadiusGatewayImageModel[]}
+ * （{@code type:"image"}，api {@code "pi-image"}）；非法条目逐条过滤。</p>
+ */
+public record RadiusGatewayConfig(String baseUrl, List<ModelInfo> models,
+                                  List<ModelInfo> imageModels) {
 
     private static final ObjectMapper JSON = new ObjectMapper();
 
-    /** Defensively copy the model list. */
+    /** Defensively copy the model lists. */
     public RadiusGatewayConfig {
         models = List.copyOf(models);
+        imageModels = List.copyOf(imageModels);
+    }
+
+    /** 旧形状（无图片目录）。 */
+    public RadiusGatewayConfig(String baseUrl, List<ModelInfo> models) {
+        this(baseUrl, models, List.of());
     }
 
     /** Parse and validate a gateway response; invalid models are filtered individually. */
@@ -60,7 +73,63 @@ public record RadiusGatewayConfig(String baseUrl, List<ModelInfo> models) {
                 models.add(toModel(providerId, baseUrl, node));
             }
         }
-        return new RadiusGatewayConfig(baseUrl, models);
+        var imageModels = new ArrayList<ModelInfo>();
+        var images = root.path("images");
+        if (images.isArray()) {
+            for (var node : images) {
+                if (validImageModel(node)) {
+                    imageModels.add(toImageModel(providerId, baseUrl, node));
+                }
+            }
+        }
+        return new RadiusGatewayConfig(baseUrl, models, imageModels);
+    }
+
+    /** pi {@code isRadiusGatewayImageModel}：id/name 文本、input/output 数组且 output 含 image、cost 对象。 */
+    private static boolean validImageModel(JsonNode model) {
+        if (model == null || !model.isObject()) {
+            return false;
+        }
+        var output = model.path("output");
+        return model.path("id").isTextual()
+            && model.path("name").isTextual()
+            && model.path("input").isArray()
+            && output.isArray()
+            && containsImage(output)
+            && model.path("cost").isObject()
+            && !model.path("cost").isArray();
+    }
+
+    private static boolean containsImage(JsonNode modalities) {
+        for (var value : modalities) {
+            if ("image".equals(value.textValue())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * pi {@code getRadiusImageModelsFromConfig}：图片模型只有图片输出能力
+     * （输入含 image 时再加 {@code IMAGE_INPUT}），没有 contextWindow/maxTokens；
+     * api 与内置图片目录同口径留空（图片面按 provider 分发）。
+     */
+    private static ModelInfo toImageModel(String providerId, String baseUrl, JsonNode node) {
+        var capabilities = new java.util.LinkedHashSet<ModelCapability>();
+        capabilities.add(ModelCapability.IMAGE_OUTPUT);
+        if (containsImage(node.path("input"))) {
+            capabilities.add(ModelCapability.IMAGE_INPUT);
+        }
+        var cost = node.path("cost");
+        var pricing = new PricingInfo(cost.path("input").asDouble(-1),
+            cost.path("output").asDouble(-1), cost.path("cacheRead").asDouble(-1),
+            cost.path("cacheWrite").asDouble(-1), cost.path("imageOutput").asDouble(-1),
+            List.of());
+        return new ModelInfo(
+            ModelId.of(providerId, node.path("id").textValue()),
+            node.path("name").textValue(), capabilities, 0, 0, false,
+            pricing, ThinkingLevelMap.empty(), Map.of(), Map.of(), ModelCompat.NONE,
+            null, baseUrl);
     }
 
     private static boolean validModel(JsonNode model) {

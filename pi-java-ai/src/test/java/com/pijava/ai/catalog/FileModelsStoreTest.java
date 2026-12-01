@@ -56,6 +56,22 @@ class FileModelsStoreTest {
         assertThat(new FileModelsStore(tmp).read("nope")).isEmpty();
     }
 
+    /** B308：图片模型（IMAGE_OUTPUT + 图片单价）经文件持久化后仍可识别。 */
+    @Test
+    void imageModelSurvivesTheFileRoundTrip() {
+        var imageModel = new ModelInfo(
+            ModelId.of("radius", "image-model"), "Image",
+            Set.of(ModelCapability.IMAGE_OUTPUT),
+            0, 0, false,
+            new PricingInfo(3.0, 15.0, 0, 0, 60.0, List.of()));
+        var store = new FileModelsStore(tmp);
+        store.write("radius", ModelsStoreEntry.of(List.of(imageModel)));
+
+        var restored = store.read("radius").orElseThrow().models().get(0);
+        assertThat(restored.capabilities()).containsExactly(ModelCapability.IMAGE_OUTPUT);
+        assertThat(restored.pricing().imageOutputPrice()).isEqualTo(60.0);
+    }
+
     @Test
     void deleteRemovesEntry() {
         var store = new FileModelsStore(tmp);

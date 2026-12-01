@@ -112,6 +112,59 @@ class RadiusProviderTest {
         assertThat(rig.persisted).isNull();
     }
 
+    // ── B308：Radius 图片目录 ──────────────────────────────────────────
+
+    @Test
+    void networkCatalogExposesImageModelsSeparatelyFromChatModels() {
+        var rig = RadiusProviderTestRig.withOnlineAndImages(
+            List.of(model("chat-model")), List.of(imageModel("image-model")));
+        var provider = rig.provider;
+
+        provider.refreshModels(rig.offlineContext());
+        provider.refreshModels(rig.onlineContext());
+
+        assertThat(provider.getModels()).extracting(m -> m.id().modelName())
+            .containsExactly("chat-model");
+        assertThat(provider.getImageModels()).extracting(m -> m.id().modelName())
+            .containsExactly("image-model");
+        // 持久化目录同时含 chat 与 image（pi persist: getRadiusAllModelsFromConfig）。
+        assertThat(rig.persisted).extracting(m -> m.id().modelName())
+            .containsExactly("chat-model", "image-model");
+    }
+
+    @Test
+    void storedCatalogRestoresImageModels() {
+        var rig = RadiusProviderTestRig.withCachedAndOnline(
+            List.of(model("chat-model"), imageModel("image-model")), List.of());
+        var provider = rig.provider;
+
+        provider.refreshModels(rig.offlineContext());
+
+        assertThat(provider.getModels()).extracting(m -> m.id().modelName())
+            .containsExactly("chat-model");
+        assertThat(provider.getImageModels()).extracting(m -> m.id().modelName())
+            .containsExactly("image-model");
+    }
+
+    @Test
+    void imageGenerationUsesThePiImageProtocol() {
+        var provider = RadiusProviderTestRig.withOnlineAndImages(
+            List.of(), List.of(imageModel("image-model"))).provider;
+        var options = new com.pijava.ai.api.ApiOptions(
+            "", "key", java.time.Duration.ofSeconds(5), 0, java.util.Map.of());
+
+        assertThat(provider.supportedApis())
+            .contains(com.pijava.ai.api.ChatApi.class, com.pijava.ai.api.ImageApi.class);
+        assertThat(provider.createApi(com.pijava.ai.api.ImageApi.class, options))
+            .isInstanceOf(com.pijava.ai.protocol.PiImageApi.class);
+    }
+
+    @Test
+    void defaultProviderHasNoImageBaseline() {
+        // 分片 catalog/radius.json 只含 chat 条目；图片模型只来自 /v1/config#images。
+        assertThat(new RadiusProvider().getImageModels()).isEmpty();
+    }
+
     private OAuthCredentialStore legacyStore(String json) {
         try {
             var path = tmp.resolve("auth-oauth.json");
@@ -124,6 +177,14 @@ class RadiusProviderTest {
 
     private static ModelInfo model(String id) {
         return ModelInfo.minimal(ModelId.of("radius", id));
+    }
+
+    private static ModelInfo imageModel(String id) {
+        return new ModelInfo(
+            ModelId.of("radius", id), id,
+            java.util.Set.of(com.pijava.ai.model.ModelCapability.IMAGE_OUTPUT),
+            0, 0, false, new com.pijava.ai.model.PricingInfo(1, 2, 0, 0, 60,
+                java.util.List.of()));
     }
 
     /** Test-only fixture: production refreshModels runs against a fake gateway below it. */
@@ -145,8 +206,14 @@ class RadiusProviderTest {
 
         private RadiusProviderTestRig(List<ModelInfo> cached, List<ModelInfo> onlineModels,
                                       OAuthCredentialStore oauthStore, String gatewayUrl) {
+            this(cached, onlineModels, oauthStore, gatewayUrl, List.of());
+        }
+
+        private RadiusProviderTestRig(List<ModelInfo> cached, List<ModelInfo> onlineModels,
+                                      OAuthCredentialStore oauthStore, String gatewayUrl,
+                                      List<ModelInfo> onlineImages) {
             stored = ModelsStoreEntry.of(cached);
-            online = new RadiusGatewayConfig("http://radius.test", onlineModels);
+            online = new RadiusGatewayConfig("http://radius.test", onlineModels, onlineImages);
             var client = new RadiusGatewayClient(gatewayUrl, null) {
                 @Override
                 public RadiusGatewayConfig load(String bearer) throws IOException {
@@ -172,6 +239,13 @@ class RadiusProviderTest {
         private static RadiusProviderTestRig withCachedStoreAndOnline(
                 List<ModelInfo> cached, List<ModelInfo> online, OAuthCredentialStore store) {
             return new RadiusProviderTestRig(cached, online, store);
+        }
+
+        /** B308：在线目录带图片条目（chat 与 image 分列）。 */
+        private static RadiusProviderTestRig withOnlineAndImages(
+                List<ModelInfo> onlineChat, List<ModelInfo> onlineImages) {
+            return new RadiusProviderTestRig(List.of(), onlineChat, null,
+                "http://radius.test", onlineImages);
         }
 
         private RefreshModelsContext offlineContext() {

@@ -35,6 +35,12 @@ public final class OpenRouterImagesProvider extends ConfigurableProvider {
         return Set.of(ImageApi.class);
     }
 
+    /** 该 provider 的目录本身就是图片目录（pi {@code getAllModels} 同口径）。 */
+    @Override
+    public List<com.pijava.ai.catalog.ModelInfo> getImageModels() {
+        return builtinModels().listModels();
+    }
+
     @Override
     protected ImageApi createImageApi(Protocol protocol, ApiOptions options) {
         return new OpenRouterImagesApi(options, config().apiKeyEnvVar());
