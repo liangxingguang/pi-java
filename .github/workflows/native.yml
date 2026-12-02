@@ -31,7 +31,7 @@ jobs:
 
       # windows-latest 预装 VS 2022（MSVC）→ native-image 可直接链接（设计文档 §2/风险 N7）
       - name: Build native image (pi-java)
-        run: ./mvnw -Pnative package --batch-mode
+        run: ./mvnw -Pnative clean package --batch-mode
 
       - name: Upload native binary
         uses: actions/upload-artifact@v4

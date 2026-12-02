@@ -143,6 +143,12 @@
                         <configuration>
                             <mainClass>com.pijava.coding.agent.Main</mainClass>
                             <imageName>pi-java</imageName>
+                            <!-- B310 修正：只把 shade 产物交给 native-image，避免默认 classpath
+                                 同时带入依赖 jar，造成同名类新旧版本混用（NoSuchMethodError）。 -->
+                            <useArgFile>false</useArgFile>
+                            <classpath>
+                                <classpath>${project.build.directory}/${project.build.finalName}.jar</classpath>
+                            </classpath>
                             <buildArgs>
                                 <arg>--enable-url-protocols=https</arg>
                                 <arg>--enable-native-access=ALL-UNNAMED</arg>
