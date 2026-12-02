@@ -215,15 +215,11 @@ public final class OAuthCredentialStore {
     }
 
     /**
-     * Lock key after symlink resolution: aliases of one file share a single in-JVM lock
-     * (pi {@code auth-storage.ts:86-87,131-132} locks the realpath-resolved file).
+     * Stable lock key: aliases of one file share a single in-JVM lock regardless of
+     * whether the file exists yet (pi {@code auth-storage.ts:86-87,131-132}).
      */
-    private Path lockKey() {
-        try {
-            return path.toRealPath();
-        } catch (IOException e) {
-            return path.toAbsolutePath().normalize();
-        }
+    Path lockKey() {
+        return CredentialLockKeys.of(path);
     }
 
     /** 在已加锁的通道上从头部反序列化全量 map（空文件 ⇒ 空 map）。 */
