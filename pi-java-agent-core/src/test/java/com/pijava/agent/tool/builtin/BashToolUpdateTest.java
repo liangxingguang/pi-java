@@ -3,6 +3,7 @@ package com.pijava.agent.tool.builtin;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -28,7 +29,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 也就是「{@code tool_execution_update} 在生产上永不发射」这个缺口被填上了。</p>
  *
  * <p>⚠️ 用假 shell（{@code DefaultShellExecutor} + 自定义 shellPath）而不是真 bash：
- * 逐字沿用 {@code DefaultShellExecutorTest} 的手法，避免依赖宿主装了什么。</p>
+ * 逐字沿用 {@code DefaultShellExecutorTest} 的手法，Windows 用批处理、POSIX 用带
+ * shebang 的可执行 sh 脚本，避免依赖宿主装了什么。</p>
  */
 class BashToolUpdateTest {
 
@@ -47,10 +49,26 @@ class BashToolUpdateTest {
 
     private ToolContext contextWithFakeShell(int lines) throws Exception {
         var script = tmp.resolve("bash.cmd");
-        Files.writeString(script, "@echo off\r\n"
-            + "for /L %%i in (1,1," + lines + ") do @echo line %%i\r\n");
+        if (isWindows()) {
+            Files.writeString(script, "@echo off\r\n"
+                + "for /L %%i in (1,1," + lines + ") do @echo line %%i\r\n");
+        } else {
+            Files.writeString(script, "#!/bin/sh\n"
+                + "i=1\n"
+                + "while [ \"$i\" -le " + lines + " ]; do\n"
+                + "    echo \"line $i\"\n"
+                + "    i=$((i + 1))\n"
+                + "done\n");
+            assertThat(script.toFile().setExecutable(true))
+                .as("POSIX fake shell must be executable")
+                .isTrue();
+        }
         return new ToolContext(tmp.toString(), Map.of(),
             new DefaultShellExecutor(script.toString()), new DefaultFileSystem());
+    }
+
+    private static boolean isWindows() {
+        return System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
     }
 
     @Test
