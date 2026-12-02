@@ -19,11 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up GraalVM (JDK 25, native-image)
+      - name: Set up GraalVM (25.6 / JDK 25.0.5.1, native-image)
         uses: graalvm/setup-graalvm@v1
         with:
-          java-version: '25'
+          version: '25.6'
+          java-version: '25.0.5.1'
           distribution: 'graalvm-community'
+          components: 'native-image'
           github-token: ${{ secrets.GITHUB_TOKEN }}
           cache: 'maven'
 
@@ -39,15 +41,11 @@ jobs:
             pi-java-dist/target/pi-java
             pi-java-dist/target/pi-java.exe
 
-      - name: Native smoke
+      - name: Native smoke (shared stage-1 matrix)
         shell: bash
         run: |
           BIN=pi-java-dist/target/pi-java
           [[ -f "$BIN" ]] || BIN=pi-java-dist/target/pi-java.exe
-          "$BIN" --version
-          "$BIN" -p "hello" --offline --provider faux --model hello \
-            --session-id native-smoke --no-extensions --no-mcp --no-tools --no-context-files
-          printf '%s\n' '{"id":"1","type":"get_state"}' | "$BIN" --mode rpc --offline \
-            --session native-smoke --no-extensions --no-mcp --no-tools --no-context-files
+          bash native-smoke.sh "$BIN"
 
       # TODO: `pi-ai` 原生产物（pi-java-ai 模块尚需补 shade + native-image）。

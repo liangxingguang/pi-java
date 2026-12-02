@@ -111,6 +111,23 @@ class ReleaseGateScriptTest {
         assertThat(report(env)).contains("\"name\":\"native\"").contains("\"status\":\"failed\"");
     }
 
+    @Test
+    void nativeGateSmokeCoversSqliteAndJsonl() throws Exception {
+        var env = baseEnv();
+        var archive = GateScriptFixture.launcherTar(resolve(env, "B300_TEST_ROOT"), validRpc());
+        env.put("DIST_TAR", relative(env, archive));
+        installGitStub(env, "true");
+        installJavaStub(env, "25");
+        installMvnStub(env, 0);
+        installNativeStub(env);
+
+        var run = gate(env, "--require-native");
+
+        assertThat(run.exitCode()).as(run.stderr()).isZero();
+        var nativeArgs = Files.readString(resolve(env, "NATIVE_STUB_LOG"), StandardCharsets.UTF_8);
+        assertThat(nativeArgs).contains("--session-dir").contains("--agent-dir").contains("sqlite");
+    }
+
     private Map<String, String> baseEnv() throws Exception {
         var repo = GateScriptFixture.repoRoot(Path.of(""));
         var testRoot = repo.resolve("target/b300-gate-tests/" + UUID.randomUUID());
@@ -143,7 +160,11 @@ class ReleaseGateScriptTest {
     }
 
     private void installNativeStub(Map<String, String> env) throws Exception {
-        var stub = stub(env, "native", "printf '%s\\n' \"$@\" >> \"$NATIVE_STUB_LOG\"");
+        var stub = stub(env, "native", String.join("\n",
+            "printf '%s\\n' \"$@\" >> \"$NATIVE_STUB_LOG\"",
+            "if [[ \" $* \" == *\" --mode rpc \"* ]]; then",
+            "  printf '%s\\n' '{\"success\":true}'",
+            "fi"));
         env.put("NATIVE_BIN", relativeBashCommand(env, stub));
     }
 

@@ -169,10 +169,8 @@ smoke_native() {
 
     split_cmd "$binary"
     native_cmd=("${SPLIT_CMD[@]}")
-    "${native_cmd[@]}" -p "hello" --offline --session-id gate-native-smoke \
-        --no-extensions --no-mcp --no-tools --no-context-files > /dev/null
-    "${native_cmd[@]}" -p "hello" --offline --session gate-native-smoke \
-        --no-extensions --no-mcp --no-tools --no-context-files > /dev/null
+    # B310：与 CI / failsafe IT 共用同一组阶段 1 smoke（SQLite + JSONL + RPC）。
+    bash "$REPO/native-smoke.sh" "${native_cmd[*]}" > /dev/null
     record native pass
 }
 

@@ -1,0 +1,97 @@
+package com.pijava.dist;
+
+import java.io.InputStream;
+import java.util.HashSet;
+import java.util.Set;
+
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * B310：守住 native-image 可达性配置不是空壳。
+ *
+ * <p>只断言「必须登记的动态入口」，不锁 agent 输出顺序或条目全集——
+ * Tracing Agent 在不同平台上的输出允许有差异（docs/32 §7）。</p>
+ */
+class ReachabilityMetadataTest {
+
+    private static final String RESOURCE =
+        "/META-INF/native-image/com.pi-java/pi-java-dist/reachability-metadata.json";
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    @Test
+    void metadataCoversDynamicEntryPoints() throws Exception {
+        JsonNode root;
+        try (var in = resource()) {
+            root = JSON.readTree(in);
+        }
+        assertThat(root).as("reachability-metadata.json must be on the classpath").isNotNull();
+
+        var reflection = section(root, "reflection");
+        var resources = section(root, "resources");
+
+        assertThat(types(reflection))
+            .contains("com.pijava.agent.entry.Entry")
+            .contains("com.pijava.agent.record.LaneRecord")
+            .contains("com.pijava.session.sqlite.SqliteSessionCreateOptions");
+        // GraalVM 25 agent 把 JNI 可达性写进 reflection 条目的 jniAccessible，
+        // 不再单独产出顶层 jni 段；sqlite-jdbc 的本地库必须被登记。
+        assertThat(jniAccessibleTypes(reflection))
+            .anyMatch(type -> type.startsWith("org.sqlite"));
+        assertThat(globs(resources))
+            .anyMatch(glob -> glob.contains("META-INF/services/"))
+            .anyMatch(glob -> glob.contains("sqlitejdbc"));
+    }
+
+    private static InputStream resource() {
+        var in = ReachabilityMetadataTest.class.getResourceAsStream(RESOURCE);
+        assertThat(in).as("missing resource %s", RESOURCE).isNotNull();
+        return in;
+    }
+
+    private static JsonNode section(JsonNode root, String name) {
+        var node = root.get(name);
+        assertThat(node).as("missing section %s", name).isNotNull();
+        assertThat(node.isArray()).as("section %s must be an array", name).isTrue();
+        assertThat(node.isEmpty()).as("section %s must not be empty", name).isFalse();
+        return node;
+    }
+
+    private static Set<String> types(JsonNode section) {
+        var result = new HashSet<String>();
+        for (var entry : section) {
+            var type = entry.get("type");
+            if (type != null && type.isTextual()) {
+                result.add(type.asString());
+            }
+        }
+        return result;
+    }
+
+    private static Set<String> jniAccessibleTypes(JsonNode reflection) {
+        var result = new HashSet<String>();
+        for (var entry : reflection) {
+            var flag = entry.get("jniAccessible");
+            var type = entry.get("type");
+            if (flag != null && flag.asBoolean() && type != null && type.isTextual()) {
+                result.add(type.asString());
+            }
+        }
+        return result;
+    }
+
+    private static Set<String> globs(JsonNode section) {
+        var result = new HashSet<String>();
+        for (var entry : section) {
+            var glob = entry.get("glob");
+            if (glob != null && glob.isTextual()) {
+                result.add(glob.asString());
+            }
+        }
+        return result;
+    }
+}

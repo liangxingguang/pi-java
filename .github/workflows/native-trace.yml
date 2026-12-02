@@ -1,0 +1,81 @@
+# B310：手动刷新三平台 Tracing Agent 配置。生成物仅上传 artifact，人工复核后再入仓。
+name: Native reachability trace
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  trace:
+    name: Trace (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up GraalVM (25.6 / JDK 25.0.5.1, native-image)
+        uses: graalvm/setup-graalvm@v1
+        with:
+          version: '25.6'
+          java-version: '25.0.5.1'
+          distribution: 'graalvm-community'
+          components: 'native-image'
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          cache: 'maven'
+
+      - name: Build fat jar and test classes
+        shell: bash
+        run: ./mvnw -pl pi-java-dist -am package -DskipTests -DskipITs --batch-mode
+
+      - name: Trace stage-1 entry points
+        shell: bash
+        run: |
+          CONFIG=pi-java-dist/src/main/resources/META-INF/native-image/com.pi-java/pi-java-dist
+          JAR=pi-java-dist/target/pi-java.jar
+          WORK=target/native-trace-work
+          mkdir -p "$WORK/sqlite-agent" "$WORK/jsonl-agent" "$WORK/jsonl-session" "$WORK/sqlite-session"
+          printf '%s' '{"sessionBackend":"sqlite"}' > "$WORK/sqlite-agent/settings.json"
+          printf '%s' '{}' > "$WORK/jsonl-agent/settings.json"
+
+          # 首个入口建文件，后续必须 merge，避免覆盖已录条目（docs/32 §4.1）。
+          java -agentlib:native-image-agent=config-output-dir="$CONFIG" -jar "$JAR" --version > /dev/null
+
+          printf '%s\n' '{"id":"1","type":"get_state"}' \
+            | java -agentlib:native-image-agent=config-merge-dir="$CONFIG" -jar "$JAR" \
+                --mode rpc --offline --session-id trace-sqlite \
+                --agent-dir "$WORK/sqlite-agent" \
+                --session-dir "$WORK/sqlite-session/session.db" \
+                --no-extensions --no-mcp --no-tools --no-context-files > /dev/null
+          printf '%s\n' '{"id":"2","type":"clone"}' \
+            | java -agentlib:native-image-agent=config-merge-dir="$CONFIG" -jar "$JAR" \
+                --mode rpc --offline --session trace-sqlite \
+                --agent-dir "$WORK/sqlite-agent" \
+                --session-dir "$WORK/sqlite-session/session.db" \
+                --no-extensions --no-mcp --no-tools --no-context-files > /dev/null
+          java -agentlib:native-image-agent=config-merge-dir="$CONFIG" -jar "$JAR" \
+            --list-models --offline --agent-dir "$WORK/sqlite-agent" \
+            --no-extensions --no-mcp --no-context-files > /dev/null
+          printf '%s\n' '{"id":"3","type":"get_state"}' \
+            | java -agentlib:native-image-agent=config-merge-dir="$CONFIG" -jar "$JAR" \
+                --mode rpc --offline --session-id trace-jsonl \
+                --agent-dir "$WORK/jsonl-agent" --session-dir "$WORK/jsonl-session" \
+                --no-extensions --no-mcp --no-tools --no-context-files > /dev/null
+
+          # sealed record / ContentBlock 反射：CLI/RPC 不写会话正文，必须走夹具。
+          SEP=":"
+          [[ "$RUNNER_OS" == "Windows" ]] && SEP=";"
+          java -agentlib:native-image-agent=config-merge-dir="$CONFIG" \
+            -cp "$JAR${SEP}pi-java-dist/target/test-classes" \
+            com.pijava.dist.NativeTraceHarness
+
+      - name: Upload reachability metadata
+        uses: actions/upload-artifact@v4
+        with:
+          name: reachability-${{ matrix.os }}
+          path: pi-java-dist/src/main/resources/META-INF/native-image/com.pi-java/pi-java-dist/reachability-metadata.json

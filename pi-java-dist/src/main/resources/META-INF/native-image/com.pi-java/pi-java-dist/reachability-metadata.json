@@ -1,0 +1,2070 @@
+{
+  "reflection": [
+    {
+      "type": "TraceHarness",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "main",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "boolean[]",
+      "jniAccessible": true
+    },
+    {
+      "type": "ch.qos.logback.classic.Level",
+      "fields": [
+        {
+          "name": "INFO"
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.classic.Logger",
+      "methods": [
+        {
+          "name": "detachAppender",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "setLevel",
+          "parameterTypes": [
+            "ch.qos.logback.classic.Level"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.classic.LoggerContext",
+      "methods": [
+        {
+          "name": "getLogger",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.classic.encoder.PatternLayoutEncoder",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.classic.spi.LogbackServiceProvider"
+    },
+    {
+      "type": "ch.qos.logback.classic.util.DefaultJoranConfigurator",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.ConsoleAppender",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "setTarget",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.FileAppender"
+    },
+    {
+      "type": "ch.qos.logback.core.OutputStreamAppender",
+      "methods": [
+        {
+          "name": "setEncoder",
+          "parameterTypes": [
+            "ch.qos.logback.core.encoder.Encoder"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.encoder.Encoder"
+    },
+    {
+      "type": "ch.qos.logback.core.encoder.LayoutWrappingEncoder",
+      "methods": [
+        {
+          "name": "setParent",
+          "parameterTypes": [
+            "ch.qos.logback.core.spi.ContextAware"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.pattern.PatternLayoutEncoderBase",
+      "methods": [
+        {
+          "name": "setPattern",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.rolling.RollingFileAppender",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "setFile",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "setRollingPolicy",
+          "parameterTypes": [
+            "ch.qos.logback.core.rolling.RollingPolicy"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.rolling.RollingPolicy"
+    },
+    {
+      "type": "ch.qos.logback.core.rolling.RollingPolicyBase",
+      "methods": [
+        {
+          "name": "setFileNamePattern",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "setParent",
+          "parameterTypes": [
+            "ch.qos.logback.core.FileAppender"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "setMaxFileSize",
+          "parameterTypes": [
+            "ch.qos.logback.core.util.FileSize"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.rolling.TimeBasedRollingPolicy",
+      "methods": [
+        {
+          "name": "setMaxHistory",
+          "parameterTypes": [
+            "int"
+          ]
+        },
+        {
+          "name": "setTotalSizeCap",
+          "parameterTypes": [
+            "ch.qos.logback.core.util.FileSize"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "ch.qos.logback.core.spi.ContextAware"
+    },
+    {
+      "type": "ch.qos.logback.core.util.FileSize",
+      "methods": [
+        {
+          "name": "valueOf",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.agent.entry.Entry"
+    },
+    {
+      "type": "com.pijava.agent.entry.Entry$Message",
+      "methods": [
+        {
+          "name": "id",
+          "parameterTypes": []
+        },
+        {
+          "name": "message",
+          "parameterTypes": []
+        },
+        {
+          "name": "parentId",
+          "parameterTypes": []
+        },
+        {
+          "name": "seq",
+          "parameterTypes": []
+        },
+        {
+          "name": "terminate",
+          "parameterTypes": []
+        },
+        {
+          "name": "timestamp",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.agent.entry.ProvisionedEntry[]"
+    },
+    {
+      "type": "com.pijava.agent.record.LaneRecord"
+    },
+    {
+      "type": "com.pijava.agent.record.LaneRecord$OperationStarted",
+      "methods": [
+        {
+          "name": "id",
+          "parameterTypes": []
+        },
+        {
+          "name": "intent",
+          "parameterTypes": []
+        },
+        {
+          "name": "lane",
+          "parameterTypes": []
+        },
+        {
+          "name": "seq",
+          "parameterTypes": []
+        },
+        {
+          "name": "sourceLeafId",
+          "parameterTypes": []
+        },
+        {
+          "name": "timestamp",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.agent.record.LaneRecord$OperationStarted$Intent"
+    },
+    {
+      "type": "com.pijava.agent.record.LaneRecord$OperationStarted$Run",
+      "methods": [
+        {
+          "name": "initialMessages",
+          "parameterTypes": []
+        },
+        {
+          "name": "originalPrompt",
+          "parameterTypes": []
+        },
+        {
+          "name": "resumeData",
+          "parameterTypes": []
+        },
+        {
+          "name": "systemPromptOverride",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.message.Message[]"
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$CompatDef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.String",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.String",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.String",
+            "java.util.Map",
+            "java.util.Map",
+            "java.lang.Boolean",
+            "java.lang.String",
+            "java.util.Map",
+            "java.lang.Boolean",
+            "java.lang.String",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Integer",
+            "com.pijava.ai.provider.ModelsJsonSchema$CompatDef$VercelGatewayRoutingDef",
+            "java.util.List",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$CompatDef$FallbackModelDef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "com.pijava.ai.provider.ModelsJsonSchema$Cost"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$CompatDef$VercelGatewayRoutingDef"
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$Cost",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Double",
+            "java.lang.Double",
+            "java.lang.Double",
+            "java.lang.Double",
+            "java.lang.Double",
+            "java.util.List"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$Cost$CostTierDef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Double",
+            "java.lang.Double",
+            "java.lang.Double",
+            "java.lang.Double",
+            "java.lang.Double"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$ImageLimitsDef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "com.pijava.ai.provider.ModelsJsonSchema$ResizeDef",
+            "java.lang.Integer",
+            "java.lang.Integer"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$InputLimitsDef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Integer",
+            "com.pijava.ai.provider.ModelsJsonSchema$ImageLimitsDef"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$ModelDef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.Boolean",
+            "java.util.List",
+            "com.pijava.ai.provider.ModelsJsonSchema$Cost",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.util.Map",
+            "java.util.Map",
+            "com.pijava.ai.provider.ModelsJsonSchema$CompatDef",
+            "java.util.Map",
+            "java.util.Map",
+            "com.pijava.ai.provider.ModelsJsonSchema$InputLimitsDef",
+            "java.util.Map"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$ModelOverrideDef"
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$ProviderDef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.util.List",
+            "java.util.Map",
+            "java.util.Map",
+            "com.pijava.ai.provider.ModelsJsonSchema$CompatDef"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$ResizeDef",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.lang.Integer"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.ai.provider.ModelsJsonSchema$Root",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.util.Map"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.Main",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "main",
+          "parameterTypes": [
+            "java.lang.String[]"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.cli.ArgsParser",
+      "fields": [
+        {
+          "name": "apiKey"
+        },
+        {
+          "name": "appendSystemPrompt"
+        },
+        {
+          "name": "approve"
+        },
+        {
+          "name": "baseUrl"
+        },
+        {
+          "name": "continue_"
+        },
+        {
+          "name": "debug"
+        },
+        {
+          "name": "excludeTools"
+        },
+        {
+          "name": "export"
+        },
+        {
+          "name": "extensions"
+        },
+        {
+          "name": "fork"
+        },
+        {
+          "name": "help"
+        },
+        {
+          "name": "listModels"
+        },
+        {
+          "name": "mode"
+        },
+        {
+          "name": "model"
+        },
+        {
+          "name": "models"
+        },
+        {
+          "name": "name"
+        },
+        {
+          "name": "noApprove"
+        },
+        {
+          "name": "noBuiltinTools"
+        },
+        {
+          "name": "noContextFiles"
+        },
+        {
+          "name": "noExtensions"
+        },
+        {
+          "name": "noMcp"
+        },
+        {
+          "name": "noPromptTemplates"
+        },
+        {
+          "name": "noSession"
+        },
+        {
+          "name": "noSkills"
+        },
+        {
+          "name": "noThemes"
+        },
+        {
+          "name": "noTools"
+        },
+        {
+          "name": "offline"
+        },
+        {
+          "name": "port"
+        },
+        {
+          "name": "print"
+        },
+        {
+          "name": "promptTemplates"
+        },
+        {
+          "name": "provider"
+        },
+        {
+          "name": "resume"
+        },
+        {
+          "name": "session"
+        },
+        {
+          "name": "sessionDir"
+        },
+        {
+          "name": "sessionId"
+        },
+        {
+          "name": "skills"
+        },
+        {
+          "name": "systemPrompt"
+        },
+        {
+          "name": "themes"
+        },
+        {
+          "name": "thinking"
+        },
+        {
+          "name": "tools"
+        },
+        {
+          "name": "tracePayloads"
+        },
+        {
+          "name": "tuiMode"
+        },
+        {
+          "name": "unmatched"
+        },
+        {
+          "name": "useTheme"
+        },
+        {
+          "name": "verbose"
+        },
+        {
+          "name": "version"
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.codemode.CodemodeExtension"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.PackageSource"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings",
+      "fields": [
+        {
+          "name": "autocompleteMaxVisible"
+        },
+        {
+          "name": "branchSummary"
+        },
+        {
+          "name": "cacheWarming"
+        },
+        {
+          "name": "catalogBaseUrl"
+        },
+        {
+          "name": "codemode"
+        },
+        {
+          "name": "collapseChangelog"
+        },
+        {
+          "name": "compaction"
+        },
+        {
+          "name": "defaultApiKey"
+        },
+        {
+          "name": "defaultBaseUrl"
+        },
+        {
+          "name": "defaultModel"
+        },
+        {
+          "name": "defaultProjectTrust"
+        },
+        {
+          "name": "defaultProvider"
+        },
+        {
+          "name": "defaultThinkingLevel"
+        },
+        {
+          "name": "defaultTools"
+        },
+        {
+          "name": "deviceId"
+        },
+        {
+          "name": "doubleEscapeAction"
+        },
+        {
+          "name": "editorPaddingX"
+        },
+        {
+          "name": "enableAnalytics"
+        },
+        {
+          "name": "enableInstallTelemetry"
+        },
+        {
+          "name": "enableSkillCommands"
+        },
+        {
+          "name": "enabledModels"
+        },
+        {
+          "name": "extensionChangelogVersions"
+        },
+        {
+          "name": "extensions"
+        },
+        {
+          "name": "externalEditor"
+        },
+        {
+          "name": "followUpMode"
+        },
+        {
+          "name": "fullscreenCopyOnSelect"
+        },
+        {
+          "name": "fullscreenExitOutput"
+        },
+        {
+          "name": "fullscreenScrollbar"
+        },
+        {
+          "name": "fullscreenWheelScrollLines"
+        },
+        {
+          "name": "hideThinkingBlock"
+        },
+        {
+          "name": "httpIdleTimeoutMs"
+        },
+        {
+          "name": "httpProxy"
+        },
+        {
+          "name": "images"
+        },
+        {
+          "name": "lastChangelogVersion"
+        },
+        {
+          "name": "markdown"
+        },
+        {
+          "name": "modelThinkingLevels"
+        },
+        {
+          "name": "notices"
+        },
+        {
+          "name": "npmCommand"
+        },
+        {
+          "name": "outputPad"
+        },
+        {
+          "name": "packages"
+        },
+        {
+          "name": "prompts"
+        },
+        {
+          "name": "quietStartup"
+        },
+        {
+          "name": "retry"
+        },
+        {
+          "name": "selfUpdateCommand"
+        },
+        {
+          "name": "sessionBackend"
+        },
+        {
+          "name": "sessionDir"
+        },
+        {
+          "name": "sessionShareDestination"
+        },
+        {
+          "name": "shellCommandPrefix"
+        },
+        {
+          "name": "shellPath"
+        },
+        {
+          "name": "showCacheMissNotices"
+        },
+        {
+          "name": "showHardwareCursor"
+        },
+        {
+          "name": "skills"
+        },
+        {
+          "name": "steeringMode"
+        },
+        {
+          "name": "terminal"
+        },
+        {
+          "name": "theme"
+        },
+        {
+          "name": "themes"
+        },
+        {
+          "name": "thinkingBudgets"
+        },
+        {
+          "name": "trackingId"
+        },
+        {
+          "name": "transport"
+        },
+        {
+          "name": "treeFilterMode"
+        },
+        {
+          "name": "tui"
+        },
+        {
+          "name": "tuiMode"
+        },
+        {
+          "name": "warnings"
+        },
+        {
+          "name": "websocketConnectTimeoutMs"
+        }
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        },
+        {
+          "name": "unknown",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$BranchSummary"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Codemode"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Compaction"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Compaction$ModelOverride"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Image"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Markdown"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Notices"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$ProviderRetry"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Retry"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Terminal"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$ThinkingBudgets"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Tui"
+    },
+    {
+      "type": "com.pijava.coding.agent.core.Settings$Warnings"
+    },
+    {
+      "type": "com.pijava.coding.agent.extension.mcp.McpExtension"
+    },
+    {
+      "type": "com.pijava.coding.agent.extension.toolsearch.ToolSearchExtension"
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcCommand"
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcCommand$Clone",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcCommand$GetState",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcModel",
+      "methods": [
+        {
+          "name": "api",
+          "parameterTypes": []
+        },
+        {
+          "name": "baseUrl",
+          "parameterTypes": []
+        },
+        {
+          "name": "compat",
+          "parameterTypes": []
+        },
+        {
+          "name": "contextWindow",
+          "parameterTypes": []
+        },
+        {
+          "name": "cost",
+          "parameterTypes": []
+        },
+        {
+          "name": "headers",
+          "parameterTypes": []
+        },
+        {
+          "name": "id",
+          "parameterTypes": []
+        },
+        {
+          "name": "input",
+          "parameterTypes": []
+        },
+        {
+          "name": "inputLimits",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxTokens",
+          "parameterTypes": []
+        },
+        {
+          "name": "name",
+          "parameterTypes": []
+        },
+        {
+          "name": "promptCache",
+          "parameterTypes": []
+        },
+        {
+          "name": "provider",
+          "parameterTypes": []
+        },
+        {
+          "name": "reasoning",
+          "parameterTypes": []
+        },
+        {
+          "name": "samplingParams",
+          "parameterTypes": []
+        },
+        {
+          "name": "samplingParamsByThinkingLevel",
+          "parameterTypes": []
+        },
+        {
+          "name": "thinkingLevelMap",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcModel$RpcInputLimits",
+      "methods": [
+        {
+          "name": "images",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxRequestBytes",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcModel$RpcInputLimits$RpcImageLimits",
+      "methods": [
+        {
+          "name": "maxPerMessage",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxPerRequest",
+          "parameterTypes": []
+        },
+        {
+          "name": "resize",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcModel$RpcInputLimits$RpcImageLimits$RpcResizeOptions",
+      "methods": [
+        {
+          "name": "jpegQuality",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxBytes",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxHeight",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxWidth",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcModel$RpcModelCost",
+      "methods": [
+        {
+          "name": "cacheRead",
+          "parameterTypes": []
+        },
+        {
+          "name": "cacheWrite",
+          "parameterTypes": []
+        },
+        {
+          "name": "input",
+          "parameterTypes": []
+        },
+        {
+          "name": "output",
+          "parameterTypes": []
+        },
+        {
+          "name": "tiers",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcResponse",
+      "methods": [
+        {
+          "name": "command",
+          "parameterTypes": []
+        },
+        {
+          "name": "data",
+          "parameterTypes": []
+        },
+        {
+          "name": "error",
+          "parameterTypes": []
+        },
+        {
+          "name": "id",
+          "parameterTypes": []
+        },
+        {
+          "name": "success",
+          "parameterTypes": []
+        },
+        {
+          "name": "type",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.coding.agent.rpc.RpcSessionState",
+      "methods": [
+        {
+          "name": "autoCompactionEnabled",
+          "parameterTypes": []
+        },
+        {
+          "name": "followUpMode",
+          "parameterTypes": []
+        },
+        {
+          "name": "isCompacting",
+          "parameterTypes": []
+        },
+        {
+          "name": "isStreaming",
+          "parameterTypes": []
+        },
+        {
+          "name": "messageCount",
+          "parameterTypes": []
+        },
+        {
+          "name": "model",
+          "parameterTypes": []
+        },
+        {
+          "name": "pendingMessageCount",
+          "parameterTypes": []
+        },
+        {
+          "name": "sessionFile",
+          "parameterTypes": []
+        },
+        {
+          "name": "sessionId",
+          "parameterTypes": []
+        },
+        {
+          "name": "sessionName",
+          "parameterTypes": []
+        },
+        {
+          "name": "steeringMode",
+          "parameterTypes": []
+        },
+        {
+          "name": "thinkingLevel",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.session.sqlite.SqliteSessionBackendFactory"
+    },
+    {
+      "type": "com.pijava.session.sqlite.SqliteSessionCreateOptions",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String",
+            "java.lang.String",
+            "java.util.Map"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.session.sqlite.SqliteSessionListOptions",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "com.pijava.session.sqlite.SqliteSessionMetadata",
+      "methods": [
+        {
+          "name": "cwd",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.crypto.provider.AESCipher$General",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.crypto.provider.ARCFOURCipher",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.crypto.provider.ChaCha20Cipher$ChaCha20Poly1305",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.crypto.provider.DESCipher",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.crypto.provider.DESedeCipher",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.crypto.provider.DHParameters",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.crypto.provider.GaloisCounterMode$AESGCM",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.crypto.provider.TlsMasterSecretGenerator",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.sun.org.apache.xerces.internal.jaxp.SAXParserFactoryImpl",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "groovy.lang.Closure"
+    },
+    {
+      "type": "java.io.Serializable"
+    },
+    {
+      "type": "java.lang.Boolean",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "getBoolean",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "java.lang.Iterable"
+    },
+    {
+      "type": "java.lang.Object"
+    },
+    {
+      "type": "java.lang.Object[]"
+    },
+    {
+      "type": "java.lang.Record"
+    },
+    {
+      "type": "java.lang.String[]"
+    },
+    {
+      "type": "java.lang.Throwable",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "toString",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "java.nio.file.Path"
+    },
+    {
+      "type": "java.nio.file.Paths"
+    },
+    {
+      "type": "java.security.AlgorithmParametersSpi"
+    },
+    {
+      "type": "java.security.KeyStoreSpi"
+    },
+    {
+      "type": "java.sql.Connection"
+    },
+    {
+      "type": "java.sql.Driver"
+    },
+    {
+      "type": "java.sql.DriverManager"
+    },
+    {
+      "type": "java.sql.SQLException"
+    },
+    {
+      "type": "java.sql.Time"
+    },
+    {
+      "type": "java.sql.Timestamp"
+    },
+    {
+      "type": "java.time.Duration"
+    },
+    {
+      "type": "java.time.Instant"
+    },
+    {
+      "type": "java.time.LocalDate"
+    },
+    {
+      "type": "java.time.LocalDateTime"
+    },
+    {
+      "type": "java.time.LocalTime"
+    },
+    {
+      "type": "java.time.MonthDay"
+    },
+    {
+      "type": "java.time.OffsetDateTime"
+    },
+    {
+      "type": "java.time.OffsetTime"
+    },
+    {
+      "type": "java.time.Period"
+    },
+    {
+      "type": "java.time.Year"
+    },
+    {
+      "type": "java.time.YearMonth"
+    },
+    {
+      "type": "java.time.ZoneId"
+    },
+    {
+      "type": "java.time.ZoneOffset"
+    },
+    {
+      "type": "java.time.ZonedDateTime"
+    },
+    {
+      "type": "java.util.AbstractCollection"
+    },
+    {
+      "type": "java.util.AbstractMap"
+    },
+    {
+      "type": "java.util.Collection"
+    },
+    {
+      "type": "java.util.Collections$UnmodifiableMap"
+    },
+    {
+      "type": "java.util.ImmutableCollections$AbstractImmutableCollection"
+    },
+    {
+      "type": "java.util.ImmutableCollections$AbstractImmutableList"
+    },
+    {
+      "type": "java.util.ImmutableCollections$AbstractImmutableMap"
+    },
+    {
+      "type": "java.util.ImmutableCollections$List12"
+    },
+    {
+      "type": "java.util.ImmutableCollections$ListN"
+    },
+    {
+      "type": "java.util.ImmutableCollections$Map1"
+    },
+    {
+      "type": "java.util.List"
+    },
+    {
+      "type": "java.util.Map"
+    },
+    {
+      "type": "java.util.RandomAccess"
+    },
+    {
+      "type": "org.slf4j.Logger",
+      "fields": [
+        {
+          "name": "ROOT_LOGGER_NAME"
+        }
+      ]
+    },
+    {
+      "type": "org.sqlite.BusyHandler",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "callback",
+          "parameterTypes": [
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.sqlite.Collation",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "xCompare",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.sqlite.Function",
+      "jniAccessible": true,
+      "fields": [
+        {
+          "name": "args"
+        },
+        {
+          "name": "context"
+        },
+        {
+          "name": "value"
+        }
+      ],
+      "methods": [
+        {
+          "name": "xFunc",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.sqlite.Function$Aggregate",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "clone",
+          "parameterTypes": []
+        },
+        {
+          "name": "xFinal",
+          "parameterTypes": []
+        },
+        {
+          "name": "xStep",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.sqlite.Function$Window",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "xInverse",
+          "parameterTypes": []
+        },
+        {
+          "name": "xValue",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.sqlite.JDBC"
+    },
+    {
+      "type": "org.sqlite.ProgressHandler",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "progress",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "org.sqlite.core.DB",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "onCommit",
+          "parameterTypes": [
+            "boolean"
+          ]
+        },
+        {
+          "name": "onUpdate",
+          "parameterTypes": [
+            "int",
+            "java.lang.String",
+            "java.lang.String",
+            "long"
+          ]
+        },
+        {
+          "name": "throwex",
+          "parameterTypes": []
+        },
+        {
+          "name": "throwex",
+          "parameterTypes": [
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.sqlite.core.DB$ProgressObserver",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "progress",
+          "parameterTypes": [
+            "int",
+            "int"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.sqlite.core.NativeDB",
+      "jniAccessible": true,
+      "fields": [
+        {
+          "name": "busyHandler"
+        },
+        {
+          "name": "commitListener"
+        },
+        {
+          "name": "pointer"
+        },
+        {
+          "name": "progressHandler"
+        },
+        {
+          "name": "updateListener"
+        }
+      ],
+      "methods": [
+        {
+          "name": "stringToUtf8ByteArray",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        },
+        {
+          "name": "throwex",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.launcher.LauncherHelper",
+      "jniAccessible": true,
+      "fields": [
+        {
+          "name": "isStaticMain"
+        },
+        {
+          "name": "noArgMain"
+        }
+      ],
+      "methods": [
+        {
+          "name": "getApplicationClass",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.pkcs12.PKCS12KeyStore",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.pkcs12.PKCS12KeyStore$DualFormatPKCS12",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.DRBG",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.security.SecureRandomParameters"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.DSA$SHA224withDSA",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.DSA$SHA256withDSA",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.SHA",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.SHA2$SHA224",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.SHA2$SHA256",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.SHA5$SHA384",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.SHA5$SHA512",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.provider.X509Factory",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.rsa.PSSParameters",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.rsa.RSAKeyFactory$Legacy",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.rsa.RSAPSSSignature",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.rsa.RSASignature$SHA224withRSA",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.ssl.KeyManagerFactoryImpl$SunX509",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.ssl.SSLContextImpl$DefaultSSLContext",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.ssl.TrustManagerFactoryImpl$PKIXFactory",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.AuthorityInfoAccessExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.AuthorityKeyIdentifierExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.BasicConstraintsExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.CRLDistributionPointsExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.CertificatePoliciesExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.ExtendedKeyUsageExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.KeyUsageExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.NetscapeCertTypeExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.PrivateKeyUsageExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.security.x509.SubjectKeyIdentifierExtension",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Object"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "sun.text.resources.cldr.FormatData"
+    },
+    {
+      "type": "sun.util.resources.cldr.CalendarData"
+    },
+    {
+      "type": "tools.jackson.databind.deser.Deserializers[]"
+    },
+    {
+      "type": "tools.jackson.databind.deser.KeyDeserializers[]"
+    },
+    {
+      "type": "tools.jackson.databind.deser.ValueInstantiators[]"
+    },
+    {
+      "type": "tools.jackson.databind.ser.Serializers[]"
+    }
+  ],
+  "resources": [
+    {
+      "glob": "META-INF/maven/org.xerial/sqlite-jdbc/pom.properties"
+    },
+    {
+      "glob": "META-INF/services/ch.qos.logback.classic.spi.Configurator"
+    },
+    {
+      "glob": "META-INF/services/com.pijava.agent.session.SessionBackendFactory"
+    },
+    {
+      "glob": "META-INF/services/com.pijava.ai.provider.ProviderFactory"
+    },
+    {
+      "glob": "META-INF/services/com.pijava.coding.agent.extension.PiExtension"
+    },
+    {
+      "glob": "META-INF/services/java.net.spi.URLStreamHandlerProvider"
+    },
+    {
+      "glob": "META-INF/services/java.nio.channels.spi.SelectorProvider"
+    },
+    {
+      "glob": "META-INF/services/java.sql.Driver"
+    },
+    {
+      "glob": "META-INF/services/java.time.zone.ZoneRulesProvider"
+    },
+    {
+      "glob": "META-INF/services/javax.xml.parsers.SAXParserFactory"
+    },
+    {
+      "glob": "META-INF/services/org.slf4j.spi.SLF4JServiceProvider"
+    },
+    {
+      "glob": "catalog/.manifest.json"
+    },
+    {
+      "glob": "catalog/ant-ling.json"
+    },
+    {
+      "glob": "catalog/anthropic.json"
+    },
+    {
+      "glob": "catalog/deepseek.json"
+    },
+    {
+      "glob": "catalog/google.json"
+    },
+    {
+      "glob": "catalog/minimax-cn.json"
+    },
+    {
+      "glob": "catalog/minimax.json"
+    },
+    {
+      "glob": "catalog/mistral.json"
+    },
+    {
+      "glob": "catalog/moonshotai-cn.json"
+    },
+    {
+      "glob": "catalog/moonshotai.json"
+    },
+    {
+      "glob": "catalog/openai.json"
+    },
+    {
+      "glob": "catalog/openrouter.json"
+    },
+    {
+      "glob": "catalog/qwen-token-plan-cn.json"
+    },
+    {
+      "glob": "catalog/qwen-token-plan-individual-cn.json"
+    },
+    {
+      "glob": "catalog/qwen-token-plan-individual.json"
+    },
+    {
+      "glob": "catalog/qwen-token-plan.json"
+    },
+    {
+      "glob": "catalog/radius.json"
+    },
+    {
+      "glob": "catalog/xai.json"
+    },
+    {
+      "glob": "catalog/xiaomi-token-plan-ams.json"
+    },
+    {
+      "glob": "catalog/xiaomi-token-plan-cn.json"
+    },
+    {
+      "glob": "catalog/xiaomi-token-plan-sgp.json"
+    },
+    {
+      "glob": "catalog/xiaomi.json"
+    },
+    {
+      "glob": "catalog/zai-coding-cn.json"
+    },
+    {
+      "glob": "catalog/zai.json"
+    },
+    {
+      "glob": "ch/qos/logback/classic/logback-classic-version.properties"
+    },
+    {
+      "glob": "ch/qos/logback/core/logback-core-version.properties"
+    },
+    {
+      "glob": "logback-test.xml"
+    },
+    {
+      "glob": "logback.xml"
+    },
+    {
+      "glob": "org/sqlite/native/Windows/x86_64/sqlitejdbc.dll"
+    }
+  ]
+}
