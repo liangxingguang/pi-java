@@ -28,9 +28,13 @@ class AnthropicThreadFingerprintTest {
     private static final String BASE = "https://api.anthropic.com";
 
     private static StreamRequest request(List<Message> messages) {
+        return request(messages, 0.5);
+    }
+
+    private static StreamRequest request(List<Message> messages, double temperature) {
         return new StreamRequest(ModelId.of("anthropic", "claude-sonnet-5"), "be brief",
             messages, List.of(new ToolDefinition("ls", "List files",
-                Map.of("type", "object", "properties", Map.of()))), 100, 0.5);
+                Map.of("type", "object", "properties", Map.of()))), 100, temperature);
     }
 
     private static List<Message> conversation() {
@@ -94,5 +98,16 @@ class AnthropicThreadFingerprintTest {
         assertThat(after.messageCount()).isEqualTo(before.messageCount() + 1);
         assertThat(after.rowKeys().subList(0, before.rowKeys().size()))
             .isEqualTo(before.rowKeys());
+    }
+
+    @Test
+    void temperatureKeepsItsOwnSlotInTheSettingsKey() {
+        var present = build(Optional.empty(), request(conversation(), 0.5));
+        var absent = build(Optional.empty(), request(conversation(), -1));
+
+        // settingsKey 的槽位：model|maxTokens|system|tools|thinking|outputConfig|toolChoice|temperature|…
+        assertThat(present.settingsKey().split("\\|", -1)[7]).isEqualTo("0.5");
+        assertThat(absent.settingsKey().split("\\|", -1)[7]).isEmpty();
+        assertThat(present.settingsKey()).isNotEqualTo(absent.settingsKey());
     }
 }

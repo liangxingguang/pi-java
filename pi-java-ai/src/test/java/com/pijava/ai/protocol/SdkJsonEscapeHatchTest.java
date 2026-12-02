@@ -52,6 +52,48 @@ class SdkJsonEscapeHatchTest {
             + "\"role\":\"system\"}");
     }
 
+    /** 3.15 raw 边界的完整回归：text + tool_removal + tool_addition + 消息级 output_config。 */
+    @Test
+    void anthropicPreservesFullSystemToolChangeMessageByteForByte() throws Exception {
+        var mapper = ObjectMappers.jsonMapper();
+        var message = mapper.treeToValue(mapper.readTree(
+            "{\"role\":\"system\",\"content\":[{\"text\":\"updated guidance\",\"type\":\"text\"},"
+            + "{\"type\":\"tool_removal\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"old_tool\"}},"
+            + "{\"type\":\"tool_addition\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"late_tool\"}}],"
+            + "\"output_config\":{\"effort\":\"high\"}}"), MessageParam.class);
+
+        // 三个承载点同时钉住：块序、role 与附加属性的键序、output_config 的逐字子树。
+        assertThat(mapper.writeValueAsString(message)).isEqualTo(
+            "{\"content\":[{\"text\":\"updated guidance\",\"type\":\"text\"},"
+            + "{\"type\":\"tool_removal\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"old_tool\"}},"
+            + "{\"type\":\"tool_addition\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"late_tool\"}}],"
+            + "\"role\":\"system\",\"output_config\":{\"effort\":\"high\"}}");
+    }
+
+    /** 生产构造路径的回归：{@code Row.toParam()} 必须产出同样的完整线格。 */
+    @Test
+    void rowToParamPreservesFullSystemToolChangeMessage() throws Exception {
+        var mapper = ObjectMappers.jsonMapper();
+        var text = ContentBlockParam.ofText(
+            com.anthropic.models.messages.TextBlockParam.builder().text("updated guidance").build());
+        var removal = mapper.treeToValue(mapper.readTree(
+            "{\"type\":\"tool_removal\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"old_tool\"}}"),
+            ContentBlockParam.class);
+        var addition = mapper.treeToValue(mapper.readTree(
+            "{\"type\":\"tool_addition\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"late_tool\"}}"),
+            ContentBlockParam.class);
+        var marker = mapper.createObjectNode();
+        marker.put("effort", "high");
+        var row = new AnthropicConversationWire.Row(
+            MessageParam.Role.SYSTEM, java.util.List.of(text, removal, addition), marker);
+
+        assertThat(mapper.writeValueAsString(row.toParam())).isEqualTo(
+            "{\"content\":[{\"text\":\"updated guidance\",\"type\":\"text\"},"
+            + "{\"type\":\"tool_removal\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"old_tool\"}},"
+            + "{\"type\":\"tool_addition\",\"tool\":{\"type\":\"tool_reference\",\"name\":\"late_tool\"}}],"
+            + "\"role\":\"system\",\"output_config\":{\"effort\":\"high\"}}");
+    }
+
     /**
      * pi {@code anthropic-messages.ts:1351} 的 {@code tool_addition}（**定义内联**形状，
      * 包 B165 / {@code 原 docs/45}）。
