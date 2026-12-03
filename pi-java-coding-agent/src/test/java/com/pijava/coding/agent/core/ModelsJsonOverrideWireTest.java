@@ -117,6 +117,12 @@ class ModelsJsonOverrideWireTest {
             java.util.Optional.empty());
     }
 
+    private static Settings settingsWithTestApiKey() {
+        var settings = new Settings();
+        settings.defaultApiKey = "sk-test";
+        return settings;
+    }
+
     @Test
     void providerBaseUrlRedirectsTheBuiltinModel() throws Exception {
         var dir = java.nio.file.Files.createTempDirectory("mjson-p1");
@@ -128,7 +134,7 @@ class ModelsJsonOverrideWireTest {
             registry.loadBuiltinProviders();
             DefaultProviders.registerModelsJsonProviders(registry, config);
 
-            var settings = new Settings();
+            var settings = settingsWithTestApiKey();
             var streamFn = DefaultProviders.streamFnFor(ArgsParser.parse(new String[] {}),
                 "openai", registry, settings);
             drain(streamFn.stream(ModelId.of("openai", "gpt-5"),
@@ -156,7 +162,7 @@ class ModelsJsonOverrideWireTest {
             DefaultProviders.registerModelsJsonProviders(registry, config);
 
             var streamFn = DefaultProviders.streamFnFor(ArgsParser.parse(new String[] {}),
-                "openai", registry, new Settings());
+                "openai", registry, settingsWithTestApiKey());
             drain(streamFn.stream(ModelId.of("openai", "gpt-5"),
                 Context.of(List.of()), streamOptions()));
 
