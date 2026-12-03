@@ -1,6 +1,7 @@
 package com.pijava.coding.agent.theme;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -10,6 +11,11 @@ import static org.assertj.core.api.Assertions.assertThat;
  * 批 21/docs/32 §7）。静态态由 {@link Themes#resetForTests()} 隔离。
  */
 class ThemesRegistryTest {
+
+    @BeforeEach
+    void resetBeforeTest() {
+        Themes.resetForTests();
+    }
 
     @AfterEach
     void reset() {
