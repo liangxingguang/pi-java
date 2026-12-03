@@ -139,7 +139,7 @@
 | K9 | `Ctrl+T` 显隐 thinking 块 | 键绑定 | `keybindings.ts:51 app.thinking.toggle` | ✓ `GlobalKeyRouter` THINKING_TOGGLE 臂＋`MessageBubbleVisibility.install` 现读（批 34，docs/46）；设置项 `hideThinkingBlock` 口径 | **对齐** | 2 | ~~B66~~ 批 34 接线（docs/46） |
 | K10 | `Ctrl+G` 外部编辑器 | 键绑定 | `keybindings.ts:59 app.editor.external` + `external-editor.ts:46` | ✓ `GlobalKeyRouter.java:250 EXTERNAL_EDITOR → openExternalEditor()`（批 12 T3 已接） | **对齐** | 1 | ~~B66~~ 批 34 账面翻账（docs/46，接线早于台账）；**L7 W4（docs/64）**：失败文案逐字（`Failed to launch external editor: <cmd>` / `External editor exited with code N; prompt unchanged`），退出码非零不再静默 |
 | K11 | `Alt+Up` 取回排队消息 | 键绑定 | `keybindings.ts:71-73 app.message.dequeue`（**Windows 默认改为 `alt+q`**） | `KeybindingsManager.java`（`useWindowsKeybindings` 逐字：Windows/WSL `alt+q`、其余 `alt+up`）＋`PiTuiApp` DEQUEUE 臂 | **对齐** | 1 | ~~B66~~ 批 10（docs/21，2026-10-22）接线 |
-| K12 | `Ctrl+Z` 挂起进程 | 键绑定 | `keybindings.ts:29-32 app.suspend`（非 Windows） | ✗ | **缺失** | 1 | — |
+| K12 | `Ctrl+Z` 挂起进程 | 键绑定 | `keybindings.ts:29-32 app.suspend`（非 Windows） | ✓ `KeybindingsManager.SUSPEND`（OS 原生 win32 门；非 Windows 默认 `ctrl+z`）＋`GlobalKeyRouter` SUSPEND 臂＋`SuspendController`/`SignalGateway`（B297） | **对齐** | 1 | **B297（K12）**：暂停编排（保活/`SIGINT` ignore/终端 restore→`kill(0,SIGTSTP)`→resume→restore）＋JDK 25 FFM signal；Windows 默认空绑定 |
 | K13 | `Ctrl+X` 复制消息到剪贴板 | 键绑定 | `keybindings.ts:63 app.message.copy`（描述「Copy selection or last assistant message」） | ✓ `KeybindingsManager.MESSAGE_COPY`（全局）＋`GlobalKeyRouter.copyLastAssistantMessage` | **对齐** | 1 | **L7 W7（docs/28）**：copy-on-select 关且有选区 ⇒ 复制选区；否则最后助手消息；空/失败文案逐字；成功 flash「Copied!」 |
 | K14 | `Ctrl+V`/`Alt+V` 粘贴图片 | 键绑定 | `keybindings.ts:75-78 app.clipboard.pasteImage` | ✓ `KeybindingsManager.PASTE_IMAGE`＋`GlobalKeyRouter` 臂（L7 W7） | **对齐** | 1 | **L7 W7（docs/28）**：默认 `ctrl+v`/`alt+v`，接 `ClipboardPasteFlow` |
 | K15 | `Ctrl+N` 命名会话过滤 | 键绑定 | `keybindings.ts:55 app.session.toggleNamedFilter` | ✓ `KeybindingsManager.SESSION_TOGGLE_NAMED_FILTER`（overlay 表）＋`SessionSelectorComponent` 消费（批 14，docs/25 T3/T10） | **对齐** | 1 | **批 14 同翻**（设计对账表只列 K16，闭环逐行实算补——命名过滤键注册并被选择器消费） |
@@ -277,6 +277,9 @@
 
 **L7 新读数（2026-11-20，逐行重算；2026-11-23 旧基线 10 行复核后修正，docs/21；2026-11-24 W8 回填）**
 
+> 本表汇总停留在 L7 W8 历史快照；B297 之后（含 K12）未在此重算。最新全量读数以
+> [`05-tui-web.md`](05-tui-web.md) 为准。
+
 | 域 | Σ权重 | Σ(w×系数) | 加权完成度 | 未加权完成度 |
 |---|---:|---:|---:|---:|
 | 屏幕/面板（35 单元） | 47 | 45.5 | **96.8%** | 91.4%（32/35） |
@@ -351,6 +354,6 @@
 - **L7 W6（2026-11-24，[`docs/27`](../27-w6-design.md)）**：转录搜索（`TranscriptSearchIndex/Controller/Bar`＋`ctrl+shift+f`/Enter/`ctrl+g` 键位）、鼠标拖拽选区＋copy-on-select＋`ctrl+c`、flash（`FlashNotice`，1000/5000 ms）、单行 `SingleLineInput`、`TruncatedText`＋`TextColumns`、`DynamicBorder`＋`ThinkingBorderPalette`（编辑器上下横线随思考等级）、`EditorElement` 反白假光标与硬件光标互斥、设置列表宽度感知（对齐/截断/描述折行/滚动指标/鼠标）、`KeybindingHints.keyHint/rawKeyHint` ⇒ 十一行**对齐**（＋12.0）⇒ 读数 **222.5/252＝88.3%**（未加权 123/153）。窄差：N1 搜索条位置、N2 非 ASCII 码点粒度、N3 选择长尾、N4 flash 计时/单条、N5 无 APC 光标标记、N6 子菜单 `navigateTo`、N7 提示返回 Element；D2 bash-mode 边框。**#20（L6 context footer）顺延 W8**：`SessionSnapshot` 无上下文窗口字段（2026-11-24 B293 已落地，见 [`docs/31`](../31-l7-context-footer-design.md)）。
 - **L7 W7（2026-11-24，[`docs/28`](../28-w7-design.md)）**：R14/S2d 图片协议（`TerminalImage`＋`ImageElement`＋`ImageRenderSupport`）、R15/K14 剪贴板图片（`ClipboardImage`＋`ClipboardPasteFlow`）、S18 首次设置向导、S21 show-images 复核、K13 `Ctrl+X` 复制、R8 LaTeX（`util/latex/`）⇒ 八行**对齐**（＋8.0）。窄差：N-W7-1 实机验收、N-W7-2 macOS Finder 路径、N-W7-3 主题预览 system 色、N-W7-4 LaTeX 长尾；D-W7-1 Mermaid、D-W7-2 独立 show-images 组件。
 - **L7 W8（2026-11-24，[`docs/29`](../29-w8-design.md)）**：收尾段。K17 `keybindings.json` 用户覆盖（`KeybindingsManager.create/reload`＋legacy 名迁移＋空数组解绑；`KeybindingsNames` 拆出保 500 行限）缺失→**对齐**；S27 `/share` 复核（`destination` 现读＋W1 loader）存疑→**对齐** ⇒ **232.5/252＝92.3%**（未加权 133/153）。同段对账：missing-cwd 三选／reasoning drop 泛化／changelog 写回／model-selector 刷新保偏好已在此前落地（零代码）；"to resume" 独立成行＋flush、伙伴 `✦` 标记落地；品牌动画（N-W8-1）、彩蛋（D-W8-2）、`/export` 形状（D-W8-3）、流式组件不进 pending 区（D-W8-4）登记窄差；`tui.editor.*` 等直读键不消费覆盖（N-W8-2）。**#20（L6 context footer）仍开放**：`SessionSnapshot` 无上下文窗口字段，需改 record，未在本段处理（2026-11-24 B293 已落地：`ContextUsage`＋`StatusBar`，见 [`docs/31`](../31-l7-context-footer-design.md)）。
-- **无法闭环预判**（§6 of docs/21）：C21／R30（TamboUI 外部框架不可达）、K40/K12（JVM 无 signal API）、R33/行10（性能契约）按窄差 D 处置；正式权重归各段设计与 P12。
+- **无法闭环预判**（§6 of docs/21）：C21／R30（TamboUI 外部框架不可达）、R33/行10（性能契约）按窄差 D 处置；K12 已由 B297（JDK 25 FFM signal）关闭。正式权重归各段设计与 P12。
 - **P12 编号落定（2026-11-24）**：本节 W1–W8 的 N／D-W* 临时记法已统一并入 D 账 **D279–D316**（逐条边界见各层 `docs/map/` 的 D 节），原记法作废；本表行内仍保留临时标签以便对照，判定与权重不变。
 - **B306（2026-12-01，[`docs/04` §1.6](../04-open-items-register.md)）**：P13 四项收口——K27 提示历史 `addToHistory` 重复项前移去重（非相邻重复只留一份）、R14 `TerminalImage.imageIdFor` 内容稳定 ID（`[1,0x7fffffff]`）＋常规模式 `ScrollbackTranscript.printlnImage` 首帧 `a=t`/后续 placement-only、K18 `SettingsListElement`/警告/通告提示读 `KeybindingHints.actionKeys`（默认 `enter/space to change · escape/ctrl+c to cancel`）、OSC 7577 `ProgramResumeProtocol`/`ProgramResumeReporter` 新增（mac 校验、token 读后删除、退出 clear）；四项判定**对齐** ⇒ **251/251＝100%**（未加权 152/152）。
