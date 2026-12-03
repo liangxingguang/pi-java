@@ -51,11 +51,12 @@
             <artifactId>assertj-core</artifactId>
             <scope>test</scope>
         </dependency>
-        <!-- B310：解析 reachability-metadata.json 的进程级断言。 -->
+        <!-- B310：解析 reachability-metadata.json 的进程级断言。
+             不能标 test：dist 自己的 test scope 会覆盖 coding-agent 的运行时传递依赖，
+             使 shade 产物缺 Jackson 3（native-image 分析会失败）。 -->
         <dependency>
             <groupId>tools.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
-            <scope>test</scope>
         </dependency>
     </dependencies>
 
