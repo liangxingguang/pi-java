@@ -43,6 +43,7 @@ class ReachabilityMetadataTest {
         assertThat(jniAccessibleTypes(reflection))
             .anyMatch(type -> type.startsWith("org.sqlite"));
         assertThat(globs(resources))
+            .contains("sql/*.sql")
             .anyMatch(glob -> glob.contains("META-INF/services/"))
             .anyMatch(glob -> glob.contains("sqlitejdbc"));
     }

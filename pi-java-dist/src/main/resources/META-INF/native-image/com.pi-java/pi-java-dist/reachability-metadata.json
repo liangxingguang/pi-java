@@ -2064,6 +2064,9 @@
       "glob": "logback.xml"
     },
     {
+      "glob": "sql/*.sql"
+    },
+    {
       "glob": "org/sqlite/native/Windows/x86_64/sqlitejdbc.dll"
     }
   ]
