@@ -5,3 +5,5 @@ pi-java-ai/src/main/resources/catalog/*.json -text
 # Catalog generator: vendored files are hashed by VENDOR.json and snapshots by
 # SOURCES.json, so their bytes must survive checkout unchanged too.
 pi-java-ai/catalog-generator/** -text
+# Byte/hash locked by CodemodePreludeResourceTest: force LF on every checkout.
+pi-java-codemode/src/main/resources/codemode-prelude.js text eol=lf
