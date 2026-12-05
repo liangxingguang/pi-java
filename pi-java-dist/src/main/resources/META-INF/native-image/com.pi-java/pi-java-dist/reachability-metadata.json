@@ -1779,6 +1779,15 @@
       ]
     },
     {
+      "type": "org.slf4j.simple.SimpleServiceProvider",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
       "type": "org.sqlite.BusyHandler",
       "jniAccessible": true,
       "methods": [
@@ -2389,6 +2398,15 @@
     },
     {
       "glob": "sql/*.sql"
+    },
+    {
+      "glob": "dev/tamboui/tui/bindings/*.properties"
+    },
+    {
+      "glob": "web/index.html"
+    },
+    {
+      "glob": "web/assets/*"
     },
     {
       "glob": "org/sqlite/native/Windows/x86_64/sqlitejdbc.dll"

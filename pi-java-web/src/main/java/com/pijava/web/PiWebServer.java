@@ -65,7 +65,8 @@ public final class PiWebServer {
     public static int run(Args args) {
         int port = args.port() == null ? DEFAULT_PORT : args.port();
         int wsPort = port == DEFAULT_PORT ? DEFAULT_PORT + 1 : port + 1;
-        // 首启自动生成 token 并落盘（默认受保护）；生成时打印一次供浏览器登录
+        // 首启自动生成 token 并落盘（默认受保护）；生成时打印一次供浏览器登录。
+        // native 下由 slf4j-simple provider 输出，不再绕过日志直接写 stdout。
         String token = GatewayToken.configured().orElseGet(() -> {
             String generated = GatewayToken.resolve();
             LOG.info("pi-java web UI gateway token generated: {} (saved to {})",

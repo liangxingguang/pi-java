@@ -51,7 +51,22 @@ rpc_step() {
     fi
 }
 
-step version "${CMD[@]}" --version
+no_slf4j_warning() {
+    local name="$1" out
+    shift
+    echo "[native-smoke] $name"
+    out="$("$@" 2>&1)" || {
+        echo "$out" >&2
+        return 1
+    }
+    if [[ "$out" == *"SLF4J(W): No SLF4J providers were found"* \
+       || "$out" == *"SLF4J(W): Defaulting to no-operation (NOP) logger implementation"* ]]; then
+        echo "[native-smoke] $name: SLF4J provider missing: $out" >&2
+        return 1
+    fi
+}
+
+no_slf4j_warning version "${CMD[@]}" --version
 rpc_step sqlite_get_state '{"id":"1","type":"get_state"}' \
     "${CMD[@]}" --mode rpc "${COMMON[@]}" --session-id native-smoke-sqlite \
     --agent-dir "$AGENT_SQLITE" --session-dir "$DB"

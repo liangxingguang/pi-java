@@ -131,6 +131,16 @@
     <profiles>
         <profile>
             <id>native</id>
+            <!-- 父 POM 在 native profile 把 logback-classic 降为 provided；dist 必须
+                 直接引入 slf4j-simple，否则 fat jar 只有 slf4j-api，运行时退化成 NOP
+                 并打印 "No SLF4J providers were found"。 -->
+            <dependencies>
+                <dependency>
+                    <groupId>org.slf4j</groupId>
+                    <artifactId>slf4j-simple</artifactId>
+                    <scope>runtime</scope>
+                </dependency>
+            </dependencies>
             <build>
                 <plugins>
                     <!-- native-image：fat jar → 二进制（仅 -Pnative 激活） -->

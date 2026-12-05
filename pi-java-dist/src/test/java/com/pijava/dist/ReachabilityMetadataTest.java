@@ -43,6 +43,11 @@ class ReachabilityMetadataTest {
             .contains("com.pijava.agent.entry.Entry")
             .contains("com.pijava.agent.record.LaneRecord")
             .contains("com.pijava.session.sqlite.SqliteSessionCreateOptions");
+        // native 下 Logback 被降级为 provided，真正生效的 provider 是 slf4j-simple。
+        // ServiceLoader 需要无参构造器可达，否则 SLF4J 退化成 NOP。
+        assertThat(hasNoArgConstructor(reflection, "org.slf4j.simple.SimpleServiceProvider"))
+            .as("slf4j-simple provider must be constructible by ServiceLoader")
+            .isTrue();
         // Jackson 读全局 settings 时走 record/POJO 构造器和访问器；native 不能只登记类型。
         // 从 Settings.class 反推期望，新增嵌套块或组件时本测试先红，不必等 native build。
         var nestedSettings = settingsNestedTypes(Settings.class);
@@ -67,6 +72,9 @@ class ReachabilityMetadataTest {
             .anyMatch(type -> type.startsWith("org.sqlite"));
         assertThat(globs(resources))
             .contains("sql/*.sql")
+            .contains("dev/tamboui/tui/bindings/*.properties")
+            .contains("web/index.html")
+            .contains("web/assets/*")
             .anyMatch(glob -> glob.contains("META-INF/services/"))
             .anyMatch(glob -> glob.contains("sqlitejdbc"));
     }
@@ -123,6 +131,22 @@ class ReachabilityMetadataTest {
             }
         }
         return List.of();
+    }
+
+    private static boolean hasNoArgConstructor(JsonNode reflection, String type) {
+        var methods = methods(reflection, type);
+        if (methods == null) {
+            return false;
+        }
+        for (var method : methods) {
+            var name = method.get("name");
+            var parameterTypes = method.get("parameterTypes");
+            if (name != null && "<init>".equals(name.asString())
+                    && parameterTypes != null && parameterTypes.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static List<String> methodNames(JsonNode reflection, String type) {
