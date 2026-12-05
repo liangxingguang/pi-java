@@ -43,14 +43,23 @@ class ReachabilityMetadataTest {
             .contains("com.pijava.agent.entry.Entry")
             .contains("com.pijava.agent.record.LaneRecord")
             .contains("com.pijava.session.sqlite.SqliteSessionCreateOptions");
-        // Jackson 读全局 settings 时走 record/POJO 构造器；native 不能只登记类型。
-        // 从 Settings.class 反推期望，新增嵌套块时本测试先红，不必等 native build。
+        // Jackson 读全局 settings 时走 record/POJO 构造器和访问器；native 不能只登记类型。
+        // 从 Settings.class 反推期望，新增嵌套块或组件时本测试先红，不必等 native build。
         var nestedSettings = settingsNestedTypes(Settings.class);
         assertThat(nestedSettings).as("Settings nested types").isNotEmpty();
         for (var type : nestedSettings) {
             assertThat(constructorParameterTypes(reflection, type.getName()))
                 .as("missing constructor registration for %s", type.getName())
                 .containsExactlyElementsOf(expectedParameterTypes(type));
+            if (type.isRecord()) {
+                assertThat(methodNames(reflection, type.getName()))
+                    .as("missing record accessors for %s", type.getName())
+                    .containsExactlyInAnyOrderElementsOf(expectedRecordAccessors(type));
+            } else {
+                assertThat(fieldNames(reflection, type.getName()))
+                    .as("missing fields for %s", type.getName())
+                    .containsExactlyInAnyOrderElementsOf(expectedFields(type));
+            }
         }
         // GraalVM 25 agent 把 JNI 可达性写进 reflection 条目的 jniAccessible，
         // 不再单独产出顶层 jni 段；sqlite-jdbc 的本地库必须被登记。
@@ -84,30 +93,90 @@ class ReachabilityMetadataTest {
         return Arrays.stream(parameterTypes).map(Class::getName).toList();
     }
 
+    private static List<String> expectedRecordAccessors(Class<?> type) {
+        return Arrays.stream(type.getRecordComponents())
+            .map(component -> component.getName())
+            .toList();
+    }
+
+    private static List<String> expectedFields(Class<?> type) {
+        return Arrays.stream(type.getFields())
+            .map(field -> field.getName())
+            .toList();
+    }
+
     private static List<String> constructorParameterTypes(JsonNode reflection, String type) {
-        for (var entry : reflection) {
-            var entryType = entry.get("type");
-            if (entryType == null || !type.equals(entryType.asString())) {
-                continue;
-            }
-            var methods = entry.get("methods");
-            if (methods == null || !methods.isArray()) {
-                return List.of();
-            }
-            for (var method : methods) {
-                var name = method.get("name");
-                var parameterTypes = method.get("parameterTypes");
-                if (name != null && "<init>".equals(name.asString())
-                        && parameterTypes != null && parameterTypes.isArray()) {
-                    var result = new ArrayList<String>();
-                    for (var parameterType : parameterTypes) {
-                        result.add(parameterType.asString());
-                    }
-                    return result;
+        var methods = methods(reflection, type);
+        if (methods == null) {
+            return List.of();
+        }
+        for (var method : methods) {
+            var name = method.get("name");
+            var parameterTypes = method.get("parameterTypes");
+            if (name != null && "<init>".equals(name.asString())
+                    && parameterTypes != null && parameterTypes.isArray()) {
+                var result = new ArrayList<String>();
+                for (var parameterType : parameterTypes) {
+                    result.add(parameterType.asString());
                 }
+                return result;
             }
         }
         return List.of();
+    }
+
+    private static List<String> methodNames(JsonNode reflection, String type) {
+        var methods = methods(reflection, type);
+        if (methods == null) {
+            return List.of();
+        }
+        var result = new ArrayList<String>();
+        for (var method : methods) {
+            var name = method.get("name");
+            var parameterTypes = method.get("parameterTypes");
+            if (name != null && parameterTypes != null && parameterTypes.isEmpty()) {
+                result.add(name.asString());
+            }
+        }
+        return result;
+    }
+
+    private static List<String> fieldNames(JsonNode reflection, String type) {
+        var entry = entryForType(reflection, type);
+        if (entry == null) {
+            return List.of();
+        }
+        var fields = entry.get("fields");
+        if (fields == null || !fields.isArray()) {
+            return List.of();
+        }
+        var result = new ArrayList<String>();
+        for (var field : fields) {
+            var name = field.get("name");
+            if (name != null) {
+                result.add(name.asString());
+            }
+        }
+        return result;
+    }
+
+    private static JsonNode methods(JsonNode reflection, String type) {
+        var entry = entryForType(reflection, type);
+        if (entry == null) {
+            return null;
+        }
+        var methods = entry.get("methods");
+        return methods != null && methods.isArray() ? methods : null;
+    }
+
+    private static JsonNode entryForType(JsonNode reflection, String type) {
+        for (var entry : reflection) {
+            var entryType = entry.get("type");
+            if (entryType != null && type.equals(entryType.asString())) {
+                return entry;
+            }
+        }
+        return null;
     }
 
     private static InputStream resource() {

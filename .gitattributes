@@ -7,3 +7,5 @@ pi-java-ai/src/main/resources/catalog/*.json -text
 pi-java-ai/catalog-generator/** -text
 # Byte/hash locked by CodemodePreludeResourceTest: force LF on every checkout.
 pi-java-codemode/src/main/resources/codemode-prelude.js text eol=lf
+# Shell scripts run under bash; CRLF makes `set -o pipefail` fail on Windows.
+*.sh text eol=lf

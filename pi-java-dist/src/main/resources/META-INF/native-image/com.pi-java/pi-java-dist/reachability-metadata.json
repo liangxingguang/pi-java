@@ -882,6 +882,14 @@
             "java.lang.Integer",
             "java.lang.Boolean"
           ]
+        },
+        {
+          "name": "reserveTokens",
+          "parameterTypes": []
+        },
+        {
+          "name": "skipPrompt",
+          "parameterTypes": []
         }
       ]
     },
@@ -894,6 +902,14 @@
             "java.lang.String",
             "java.lang.Integer"
           ]
+        },
+        {
+          "name": "mode",
+          "parameterTypes": []
+        },
+        {
+          "name": "inlineBudget",
+          "parameterTypes": []
         }
       ]
     },
@@ -908,6 +924,22 @@
             "java.lang.Integer",
             "java.util.Map"
           ]
+        },
+        {
+          "name": "enabled",
+          "parameterTypes": []
+        },
+        {
+          "name": "reserveTokens",
+          "parameterTypes": []
+        },
+        {
+          "name": "keepRecentTokens",
+          "parameterTypes": []
+        },
+        {
+          "name": "modelOverrides",
+          "parameterTypes": []
         }
       ]
     },
@@ -920,6 +952,14 @@
             "java.lang.Integer",
             "java.lang.Integer"
           ]
+        },
+        {
+          "name": "reserveTokens",
+          "parameterTypes": []
+        },
+        {
+          "name": "keepRecentTokens",
+          "parameterTypes": []
         }
       ]
     },
@@ -932,6 +972,14 @@
             "java.lang.Boolean",
             "java.lang.Boolean"
           ]
+        },
+        {
+          "name": "autoResize",
+          "parameterTypes": []
+        },
+        {
+          "name": "blockImages",
+          "parameterTypes": []
         }
       ]
     },
@@ -944,6 +992,14 @@
             "java.lang.String",
             "java.lang.String"
           ]
+        },
+        {
+          "name": "codeBlockIndent",
+          "parameterTypes": []
+        },
+        {
+          "name": "mermaid",
+          "parameterTypes": []
         }
       ]
     },
@@ -958,6 +1014,22 @@
             "java.lang.Boolean",
             "java.lang.Boolean"
           ]
+        },
+        {
+          "name": "cacheMisses",
+          "parameterTypes": []
+        },
+        {
+          "name": "cacheWarming",
+          "parameterTypes": []
+        },
+        {
+          "name": "compactionCosts",
+          "parameterTypes": []
+        },
+        {
+          "name": "reasoningDrops",
+          "parameterTypes": []
         }
       ]
     },
@@ -971,6 +1043,18 @@
             "java.lang.Integer",
             "java.lang.Long"
           ]
+        },
+        {
+          "name": "timeoutMs",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxRetries",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxRetryDelayMs",
+          "parameterTypes": []
         }
       ]
     },
@@ -986,6 +1070,26 @@
             "java.lang.Long",
             "com.pijava.coding.agent.core.Settings$ProviderRetry"
           ]
+        },
+        {
+          "name": "enabled",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxRetries",
+          "parameterTypes": []
+        },
+        {
+          "name": "baseDelayMs",
+          "parameterTypes": []
+        },
+        {
+          "name": "maxAgentDelayMs",
+          "parameterTypes": []
+        },
+        {
+          "name": "provider",
+          "parameterTypes": []
         }
       ]
     },
@@ -1003,6 +1107,34 @@
             "java.lang.Object",
             "java.lang.Object"
           ]
+        },
+        {
+          "name": "showImages",
+          "parameterTypes": []
+        },
+        {
+          "name": "imageWidthCells",
+          "parameterTypes": []
+        },
+        {
+          "name": "clearOnShrink",
+          "parameterTypes": []
+        },
+        {
+          "name": "showTerminalProgress",
+          "parameterTypes": []
+        },
+        {
+          "name": "hyperlinks",
+          "parameterTypes": []
+        },
+        {
+          "name": "images",
+          "parameterTypes": []
+        },
+        {
+          "name": "trueColor",
+          "parameterTypes": []
         }
       ]
     },
@@ -1012,6 +1144,20 @@
         {
           "name": "<init>",
           "parameterTypes": []
+        }
+      ],
+      "fields": [
+        {
+          "name": "minimal"
+        },
+        {
+          "name": "low"
+        },
+        {
+          "name": "medium"
+        },
+        {
+          "name": "high"
         }
       ]
     },
@@ -1032,6 +1178,46 @@
             "java.lang.Integer",
             "java.lang.Boolean"
           ]
+        },
+        {
+          "name": "scrollMode",
+          "parameterTypes": []
+        },
+        {
+          "name": "scrollEventsPerTick",
+          "parameterTypes": []
+        },
+        {
+          "name": "scrollWheelLines",
+          "parameterTypes": []
+        },
+        {
+          "name": "scrollTrackpadLines",
+          "parameterTypes": []
+        },
+        {
+          "name": "scrollTrackpadAccelEvents",
+          "parameterTypes": []
+        },
+        {
+          "name": "scrollTrackpadAccelMax",
+          "parameterTypes": []
+        },
+        {
+          "name": "scrollInvert",
+          "parameterTypes": []
+        },
+        {
+          "name": "scrollWheelTickDetectMaxMs",
+          "parameterTypes": []
+        },
+        {
+          "name": "scrollWheelLikeMaxDurationMs",
+          "parameterTypes": []
+        },
+        {
+          "name": "disableMouseCapture",
+          "parameterTypes": []
         }
       ]
     },
@@ -1043,6 +1229,10 @@
           "parameterTypes": [
             "java.lang.Boolean"
           ]
+        },
+        {
+          "name": "anthropicExtraUsage",
+          "parameterTypes": []
         }
       ]
     },
