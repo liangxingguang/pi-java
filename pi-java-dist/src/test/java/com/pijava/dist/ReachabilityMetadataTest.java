@@ -2,9 +2,12 @@ package com.pijava.dist;
 
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import com.pijava.coding.agent.core.Settings;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -40,14 +43,15 @@ class ReachabilityMetadataTest {
             .contains("com.pijava.agent.entry.Entry")
             .contains("com.pijava.agent.record.LaneRecord")
             .contains("com.pijava.session.sqlite.SqliteSessionCreateOptions");
-        // Jackson 读全局 settings 时走 record canonical constructor；native 不能只登记类型。
-        assertThat(constructorParameterTypes(reflection,
-                "com.pijava.coding.agent.core.Settings$Compaction"))
-            .containsExactly("java.lang.Boolean", "java.lang.Integer", "java.lang.Integer",
-                "java.util.Map");
-        assertThat(constructorParameterTypes(reflection,
-                "com.pijava.coding.agent.core.Settings$Compaction$ModelOverride"))
-            .containsExactly("java.lang.Integer", "java.lang.Integer");
+        // Jackson 读全局 settings 时走 record/POJO 构造器；native 不能只登记类型。
+        // 从 Settings.class 反推期望，新增嵌套块时本测试先红，不必等 native build。
+        var nestedSettings = settingsNestedTypes(Settings.class);
+        assertThat(nestedSettings).as("Settings nested types").isNotEmpty();
+        for (var type : nestedSettings) {
+            assertThat(constructorParameterTypes(reflection, type.getName()))
+                .as("missing constructor registration for %s", type.getName())
+                .containsExactlyElementsOf(expectedParameterTypes(type));
+        }
         // GraalVM 25 agent 把 JNI 可达性写进 reflection 条目的 jniAccessible，
         // 不再单独产出顶层 jni 段；sqlite-jdbc 的本地库必须被登记。
         assertThat(jniAccessibleTypes(reflection))
@@ -56,6 +60,28 @@ class ReachabilityMetadataTest {
             .contains("sql/*.sql")
             .anyMatch(glob -> glob.contains("META-INF/services/"))
             .anyMatch(glob -> glob.contains("sqlitejdbc"));
+    }
+
+    private static List<Class<?>> settingsNestedTypes(Class<?> outer) {
+        var result = new ArrayList<Class<?>>();
+        for (var nested : outer.getDeclaredClasses()) {
+            result.add(nested);
+            result.addAll(settingsNestedTypes(nested));
+        }
+        return result;
+    }
+
+    private static List<String> expectedParameterTypes(Class<?> type) throws Exception {
+        Class<?>[] parameterTypes;
+        if (type.isRecord()) {
+            var components = Arrays.stream(type.getRecordComponents())
+                .map(component -> component.getType())
+                .toArray(Class<?>[]::new);
+            parameterTypes = type.getDeclaredConstructor(components).getParameterTypes();
+        } else {
+            parameterTypes = type.getDeclaredConstructor().getParameterTypes();
+        }
+        return Arrays.stream(parameterTypes).map(Class::getName).toList();
     }
 
     private static List<String> constructorParameterTypes(JsonNode reflection, String type) {

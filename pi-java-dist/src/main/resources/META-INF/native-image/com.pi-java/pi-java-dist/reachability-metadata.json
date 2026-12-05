@@ -874,10 +874,28 @@
       ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$BranchSummary"
+      "type": "com.pijava.coding.agent.core.Settings$BranchSummary",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Integer",
+            "java.lang.Boolean"
+          ]
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Codemode"
+      "type": "com.pijava.coding.agent.core.Settings$Codemode",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.Integer"
+          ]
+        }
+      ]
     },
     {
       "type": "com.pijava.coding.agent.core.Settings$Compaction",
@@ -906,31 +924,127 @@
       ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Image"
+      "type": "com.pijava.coding.agent.core.Settings$Image",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Boolean"
+          ]
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Markdown"
+      "type": "com.pijava.coding.agent.core.Settings$Markdown",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.String"
+          ]
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Notices"
+      "type": "com.pijava.coding.agent.core.Settings$Notices",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Boolean"
+          ]
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$ProviderRetry"
+      "type": "com.pijava.coding.agent.core.Settings$ProviderRetry",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Long",
+            "java.lang.Integer",
+            "java.lang.Long"
+          ]
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Retry"
+      "type": "com.pijava.coding.agent.core.Settings$Retry",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Integer",
+            "java.lang.Long",
+            "java.lang.Long",
+            "com.pijava.coding.agent.core.Settings$ProviderRetry"
+          ]
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Terminal"
+      "type": "com.pijava.coding.agent.core.Settings$Terminal",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Integer",
+            "java.lang.Boolean",
+            "java.lang.Boolean",
+            "java.lang.Object",
+            "java.lang.Object",
+            "java.lang.Object"
+          ]
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$ThinkingBudgets"
+      "type": "com.pijava.coding.agent.core.Settings$ThinkingBudgets",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": []
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Tui"
+      "type": "com.pijava.coding.agent.core.Settings$Tui",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.lang.Boolean",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.lang.Boolean"
+          ]
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Warnings"
+      "type": "com.pijava.coding.agent.core.Settings$Warnings",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean"
+          ]
+        }
+      ]
     },
     {
       "type": "com.pijava.coding.agent.extension.mcp.McpExtension"

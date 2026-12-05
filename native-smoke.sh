@@ -24,6 +24,10 @@ mkdir -p "$AGENT_SQLITE" "$AGENT_JSONL" "$JSONL_DIR"
 printf '%s' '{"sessionBackend":"sqlite"}' > "$AGENT_SQLITE/settings.json"
 printf '%s' '{}' > "$AGENT_JSONL/settings.json"
 
+AGENT_HELP="$WORK/agent-help"
+mkdir -p "$AGENT_HELP"
+printf '%s' '{"compaction":{"enabled":true,"reserveTokens":16384,"keepRecentTokens":20000,"modelOverrides":{"faux/small":{"reserveTokens":1024,"keepRecentTokens":512}}}}' > "$AGENT_HELP/settings.json"
+
 COMMON=(--offline --no-extensions --no-mcp --no-tools --no-context-files)
 
 step() {
@@ -59,3 +63,6 @@ rpc_step jsonl_get_state '{"id":"3","type":"get_state"}' \
     --agent-dir "$AGENT_JSONL" --session-dir "$JSONL_DIR"
 step list_models "${CMD[@]}" --list-models --offline --agent-dir "$AGENT_SQLITE" \
     --no-extensions --no-mcp --no-context-files
+# --help 走 ExtensionFlagSupport -> SettingsManager.load(null)，只认 agent-dir 环境变量；
+# 用真实用户设置形状覆盖 compaction/modelOverrides 的反序列化与反射登记。
+step help_with_compaction_settings env PI_JAVA_CODING_AGENT_DIR="$AGENT_HELP" "${CMD[@]}" --help
