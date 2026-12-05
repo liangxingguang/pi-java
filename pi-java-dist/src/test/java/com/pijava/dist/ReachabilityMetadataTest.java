@@ -1,7 +1,9 @@
 package com.pijava.dist;
 
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import tools.jackson.databind.JsonNode;
@@ -38,6 +40,14 @@ class ReachabilityMetadataTest {
             .contains("com.pijava.agent.entry.Entry")
             .contains("com.pijava.agent.record.LaneRecord")
             .contains("com.pijava.session.sqlite.SqliteSessionCreateOptions");
+        // Jackson 读全局 settings 时走 record canonical constructor；native 不能只登记类型。
+        assertThat(constructorParameterTypes(reflection,
+                "com.pijava.coding.agent.core.Settings$Compaction"))
+            .containsExactly("java.lang.Boolean", "java.lang.Integer", "java.lang.Integer",
+                "java.util.Map");
+        assertThat(constructorParameterTypes(reflection,
+                "com.pijava.coding.agent.core.Settings$Compaction$ModelOverride"))
+            .containsExactly("java.lang.Integer", "java.lang.Integer");
         // GraalVM 25 agent 把 JNI 可达性写进 reflection 条目的 jniAccessible，
         // 不再单独产出顶层 jni 段；sqlite-jdbc 的本地库必须被登记。
         assertThat(jniAccessibleTypes(reflection))
@@ -46,6 +56,32 @@ class ReachabilityMetadataTest {
             .contains("sql/*.sql")
             .anyMatch(glob -> glob.contains("META-INF/services/"))
             .anyMatch(glob -> glob.contains("sqlitejdbc"));
+    }
+
+    private static List<String> constructorParameterTypes(JsonNode reflection, String type) {
+        for (var entry : reflection) {
+            var entryType = entry.get("type");
+            if (entryType == null || !type.equals(entryType.asString())) {
+                continue;
+            }
+            var methods = entry.get("methods");
+            if (methods == null || !methods.isArray()) {
+                return List.of();
+            }
+            for (var method : methods) {
+                var name = method.get("name");
+                var parameterTypes = method.get("parameterTypes");
+                if (name != null && "<init>".equals(name.asString())
+                        && parameterTypes != null && parameterTypes.isArray()) {
+                    var result = new ArrayList<String>();
+                    for (var parameterType : parameterTypes) {
+                        result.add(parameterType.asString());
+                    }
+                    return result;
+                }
+            }
+        }
+        return List.of();
     }
 
     private static InputStream resource() {

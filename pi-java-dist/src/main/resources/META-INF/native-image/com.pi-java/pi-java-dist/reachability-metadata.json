@@ -880,10 +880,30 @@
       "type": "com.pijava.coding.agent.core.Settings$Codemode"
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Compaction"
+      "type": "com.pijava.coding.agent.core.Settings$Compaction",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Boolean",
+            "java.lang.Integer",
+            "java.lang.Integer",
+            "java.util.Map"
+          ]
+        }
+      ]
     },
     {
-      "type": "com.pijava.coding.agent.core.Settings$Compaction$ModelOverride"
+      "type": "com.pijava.coding.agent.core.Settings$Compaction$ModelOverride",
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.Integer",
+            "java.lang.Integer"
+          ]
+        }
+      ]
     },
     {
       "type": "com.pijava.coding.agent.core.Settings$Image"
