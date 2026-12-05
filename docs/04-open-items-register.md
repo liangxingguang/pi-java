@@ -4,7 +4,7 @@
 >
 > 当前锚点为 pi `31f506b8b`（2026-11-30 P13 收口后切换，见 `docs/map/ANCHOR.md` §当前状态）；旧锚点 `a00a5048d` 降为参照。
 >
-> **保留文档**：`docs/08-b161-codemode-mechanism-design.md`（B161 codemode 机制，**已实施**：能力版落地、仍不进对齐分母）、`docs/09-pi-latest-reanchor-plan.md`（**未对齐项清单**，只保留未完成项）。现行结论入口为 `docs/01`–`docs/05`、`docs/07`、`docs/map/`。
+> **保留文档**：`docs/08-b161-codemode-mechanism-design.md`（B161 codemode 机制，**已实施**：能力版落地、仍不进对齐分母）、`docs/09-pi-latest-reanchor-plan.md`（**未对齐项清单**，只保留未完成项）、`docs/33-native-image-size-optimization-plan.md`（B311 native image 体积优化方案，**待实施**，产物工程不进对齐分母）。现行结论入口为 `docs/01`–`docs/05`、`docs/07`、`docs/map/`。
 
 ## 0. 口径与读数
 
@@ -71,6 +71,12 @@ R29 安装变更重启警告维持不做；若新的 `selfUpdateCommand` 形成�
 - **B3 L2 agent**：唯一改动 `proxy.ts` 属作废 `streamProxy`（w0），`178/178＝100%` 维持。
 - **B6 会话/评测**：`packages/evals/src`、`packages/session-backend-sqlite/src` 零改动；`chord`／`durable` 仍 R5。
 - **B8 examples**：134 个文件两端一致，唯一改动是 `da7e26cc8` 的线性读行（与 B2 第 5 条同源），无行为差。
+
+### 1.9 Native Image 体积优化（B311，待实施）
+
+- 目标：在保持单 exe、同进程多 provider、Web 资源内嵌的前提下降低 native 产物体积；本项是产物工程，不进对齐分母，读数不变。
+- 完整方案见 [`33-native-image-size-optimization-plan.md`](33-native-image-size-optimization-plan.md)。
+- 实施顺序：A1 `--no-fallback` → A2 SQLite 按平台裁剪 → A4 反射配置测试噪音裁剪 → B1 Google 裸 HTTP → B2/B3/B4 逐步替换 OpenAI/Anthropic SDK。
 
 ## 2. 仍需遵守的范围裁决
 
