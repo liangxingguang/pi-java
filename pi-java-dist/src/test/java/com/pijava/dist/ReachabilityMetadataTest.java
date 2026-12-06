@@ -8,6 +8,9 @@ import java.util.List;
 import java.util.Set;
 
 import com.pijava.coding.agent.core.Settings;
+import com.pijava.web.ContextReport;
+import com.pijava.web.SessionInsightsReport;
+import com.pijava.web.WebProtocol;
 
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
@@ -66,6 +69,25 @@ class ReachabilityMetadataTest {
                     .containsExactlyInAnyOrderElementsOf(expectedFields(type));
             }
         }
+        // Web WebSocket 协议同样走 Jackson record；native 下必须登记构造器与全部访问器，
+        // 否则序列化首帧 Ready 就会抛 "Record components not available"。
+        var webRecords = records(WebProtocol.class, ContextReport.class, SessionInsightsReport.class);
+        assertThat(webRecords).as("Web DTO records").isNotEmpty();
+        for (var type : webRecords) {
+            assertThat(constructorParameterTypes(reflection, type.getName()))
+                .as("missing constructor registration for %s", type.getName())
+                .containsExactlyElementsOf(expectedParameterTypes(type));
+            var accessors = new ArrayList<>(expectedRecordAccessors(type));
+            try {
+                type.getDeclaredMethod("type");
+                accessors.add("type");
+            } catch (NoSuchMethodException ignored) {
+                // DTO records do not implement the sealed protocol interfaces.
+            }
+            assertThat(methodNames(reflection, type.getName()))
+                .as("missing record accessors for %s", type.getName())
+                .containsAll(accessors);
+        }
         // GraalVM 25 agent 把 JNI 可达性写进 reflection 条目的 jniAccessible，
         // 不再单独产出顶层 jni 段；sqlite-jdbc 的本地库必须被登记。
         assertThat(jniAccessibleTypes(reflection))
@@ -86,6 +108,23 @@ class ReachabilityMetadataTest {
             result.addAll(settingsNestedTypes(nested));
         }
         return result;
+    }
+
+    private static List<Class<?>> records(Class<?>... roots) {
+        var result = new ArrayList<Class<?>>();
+        for (var root : roots) {
+            collectRecords(root, result);
+        }
+        return result;
+    }
+
+    private static void collectRecords(Class<?> type, List<Class<?>> out) {
+        if (type.isRecord()) {
+            out.add(type);
+        }
+        for (var nested : type.getDeclaredClasses()) {
+            collectRecords(nested, out);
+        }
     }
 
     private static List<String> expectedParameterTypes(Class<?> type) throws Exception {
