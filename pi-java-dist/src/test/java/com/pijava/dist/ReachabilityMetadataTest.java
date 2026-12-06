@@ -1,12 +1,17 @@
 package com.pijava.dist;
 
 import java.io.InputStream;
+import java.lang.reflect.GenericArrayType;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.Type;
+import java.lang.reflect.WildcardType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.pijava.ai.Usage;
 import com.pijava.coding.agent.core.Settings;
 import com.pijava.web.ContextReport;
 import com.pijava.web.SessionInsightsReport;
@@ -69,11 +74,12 @@ class ReachabilityMetadataTest {
                     .containsExactlyInAnyOrderElementsOf(expectedFields(type));
             }
         }
-        // Web WebSocket 协议同样走 Jackson record；native 下必须登记构造器与全部访问器，
-        // 否则序列化首帧 Ready 就会抛 "Record components not available"。
-        var webRecords = records(WebProtocol.class, ContextReport.class, SessionInsightsReport.class);
-        assertThat(webRecords).as("Web DTO records").isNotEmpty();
-        for (var type : webRecords) {
+        // Web 协议与会话载荷同样走 Jackson record；native 下必须登记构造器与全部访问器，
+        // 否则 Ready/Usage 等类型会抛 "Record components not available"。
+        var jacksonRecords = records(
+            Usage.class, WebProtocol.class, ContextReport.class, SessionInsightsReport.class);
+        assertThat(jacksonRecords).as("Web DTO records").isNotEmpty();
+        for (var type : jacksonRecords) {
             assertThat(constructorParameterTypes(reflection, type.getName()))
                 .as("missing constructor registration for %s", type.getName())
                 .containsExactlyElementsOf(expectedParameterTypes(type));
@@ -88,6 +94,11 @@ class ReachabilityMetadataTest {
                 .as("missing record accessors for %s", type.getName())
                 .containsAll(accessors);
         }
+        // Jackson 解析 List/Map 等泛型时会反射创建元素数组；native 下数组类型也要登记，
+        // 否则消息体序列化会抛 MissingReflectionRegistrationError。
+        assertThat(types(reflection))
+            .as("Web DTO array types required by Jackson")
+            .containsAll(expectedArrayTypes(jacksonRecords));
         // GraalVM 25 agent 把 JNI 可达性写进 reflection 条目的 jniAccessible，
         // 不再单独产出顶层 jni 段；sqlite-jdbc 的本地库必须被登记。
         assertThat(jniAccessibleTypes(reflection))
@@ -124,6 +135,36 @@ class ReachabilityMetadataTest {
         }
         for (var nested : type.getDeclaredClasses()) {
             collectRecords(nested, out);
+        }
+    }
+
+    private static Set<String> expectedArrayTypes(List<Class<?>> records) {
+        var result = new HashSet<String>();
+        for (var record : records) {
+            for (var component : record.getRecordComponents()) {
+                collectArrayType(component.getGenericType(), result);
+            }
+        }
+        return result;
+    }
+
+    private static void collectArrayType(Type type, Set<String> out) {
+        if (type instanceof Class<?> clazz) {
+            out.add(clazz.getName() + "[]");
+        } else if (type instanceof ParameterizedType parameterized) {
+            collectArrayType(parameterized.getRawType(), out);
+            for (var argument : parameterized.getActualTypeArguments()) {
+                collectArrayType(argument, out);
+            }
+        } else if (type instanceof GenericArrayType array) {
+            collectArrayType(array.getGenericComponentType(), out);
+        } else if (type instanceof WildcardType wildcard) {
+            for (var bound : wildcard.getUpperBounds()) {
+                collectArrayType(bound, out);
+            }
+            for (var bound : wildcard.getLowerBounds()) {
+                collectArrayType(bound, out);
+            }
         }
     }
 
