@@ -106,7 +106,9 @@ let exportPath = "";
 
 let wsPort: number | null = null;
 let requiresAuth = false;
-let token = localStorage.getItem("pi-java-web-token") || "";
+const urlToken = new URLSearchParams(location.search).get("token");
+let token = urlToken || localStorage.getItem("pi-java-web-token") || "";
+if (urlToken) localStorage.setItem("pi-java-web-token", urlToken);
 
 // pi-java-web: static and WS run on different ports; discover the WS port via /api/config.
 async function getWsUrl(): Promise<string> {

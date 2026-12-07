@@ -1,0 +1,30 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "pi-java-desktop",
+  "version": "0.1.0",
+  "identifier": "com.pijava.desktop",
+  "build": {
+    "frontendDist": "../../pi-java-web/src/main/resources/web"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "create": false,
+        "title": "pi-java",
+        "width": 1280,
+        "height": 800
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "resources": {
+      "../../pi-java-dist/target/desktop-resources/": ""
+    }
+  }
+}

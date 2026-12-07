@@ -1,0 +1,15 @@
+{
+  "name": "pi-java-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tauri shell for the pi-java web backend",
+  "scripts": {
+    "prepare-backend": "node scripts/prepare-backend.mjs",
+    "dev": "npm run prepare-backend && tauri dev",
+    "build": "npm run prepare-backend && tauri build",
+    "build:exe": "npm run prepare-backend && tauri build --no-bundle"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.0"
+  }
+}
