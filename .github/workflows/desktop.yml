@@ -2,9 +2,7 @@ name: Desktop
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+    tags: ['desktop-*']
 
 permissions:
   contents: read
