@@ -94,7 +94,9 @@ fn backend_root(app: &App) -> io::Result<PathBuf> {
             }
         }
     }
-    app.path().resource_dir()
+    app.path()
+        .resource_dir()
+        .map_err(|error| io::Error::new(io::ErrorKind::Other, error.to_string()))
 }
 
 fn java_binary(root: &Path) -> PathBuf {
