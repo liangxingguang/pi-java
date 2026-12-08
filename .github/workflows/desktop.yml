@@ -49,16 +49,15 @@ jobs:
           npm ci
           npm run build:exe -- --ci
 
-      - name: Stage backend beside executable
+      - name: Stage desktop package
         shell: bash
         run: |
-          cp -R pi-java-dist/target/desktop-resources \
-            pi-java-desktop/src-tauri/target/release/desktop-resources
+          mkdir -p desktop-package
+          cp pi-java-desktop/src-tauri/target/release/pi-java-desktop.exe desktop-package/
+          cp -R pi-java-dist/target/desktop-resources desktop-package/
 
-      - name: Upload desktop executable
+      - name: Upload desktop package
         uses: actions/upload-artifact@v4
         with:
           name: pi-java-desktop-windows
-          path: |
-            pi-java-desktop/src-tauri/target/release/pi-java-desktop.exe
-            pi-java-desktop/src-tauri/target/release/desktop-resources/
+          path: desktop-package/*

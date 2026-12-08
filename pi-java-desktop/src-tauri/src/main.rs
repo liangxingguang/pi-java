@@ -4,6 +4,8 @@ use std::env;
 use std::fs;
 use std::io;
 use std::net::{TcpStream, ToSocketAddrs};
+#[cfg(windows)]
+use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::sync::Mutex;
@@ -18,14 +20,20 @@ struct Backend {
     child: Mutex<Option<Child>>,
 }
 
-impl Drop for Backend {
-    fn drop(&mut self) {
+impl Backend {
+    fn stop(&self) {
         if let Ok(mut guard) = self.child.lock() {
-            if let Some(child) = guard.as_mut() {
+            if let Some(mut child) = guard.take() {
                 let _ = child.kill();
                 let _ = child.wait();
             }
         }
+    }
+}
+
+impl Drop for Backend {
+    fn drop(&mut self) {
+        self.stop();
     }
 }
 
@@ -51,15 +59,40 @@ fn main() {
                 .arg("web")
                 .arg("--port")
                 .arg(port.to_string())
-                .stdout(Stdio::inherit())
-                .stderr(Stdio::inherit());
+                .stdout(if cfg!(debug_assertions) {
+                    Stdio::inherit()
+                } else {
+                    Stdio::null()
+                })
+                .stderr(if cfg!(debug_assertions) {
+                    Stdio::inherit()
+                } else {
+                    Stdio::null()
+                });
+            #[cfg(windows)]
+            command.creation_flags(0x0800_0000);
             if !token.is_empty() {
                 command.env("PI_JAVA_WEB_TOKEN", &token);
+            }
+            if let Some(dir) = env::var_os("PI_JAVA_CWD") {
+                let dir = PathBuf::from(dir);
+                if !dir.is_dir() {
+                    return Err(io::Error::new(
+                        io::ErrorKind::NotFound,
+                        format!("PI_JAVA_CWD is not a directory: {}", dir.display()),
+                    )
+                    .into());
+                }
+                command.current_dir(dir);
             }
 
             let child = command.spawn()?;
             wait_for_http(port)?;
-            let token = if token.is_empty() { read_gateway_token()? } else { token };
+            let token = if token.is_empty() {
+                read_gateway_token()?
+            } else {
+                token
+            };
             let url = Url::parse(&format!(
                 "http://127.0.0.1:{}/?token={}",
                 port,
@@ -74,8 +107,17 @@ fn main() {
             });
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .expect("error while running tauri application");
+        .build(tauri::generate_context!())
+        .expect("failed to build tauri application")
+        .run(|app_handle, event| {
+            if matches!(&event, tauri::RunEvent::ExitRequested { .. })
+                || matches!(&event, tauri::RunEvent::Exit)
+            {
+                if let Some(backend) = app_handle.try_state::<Backend>() {
+                    backend.stop();
+                }
+            }
+        });
 }
 
 fn backend_root(app: &App) -> io::Result<PathBuf> {
