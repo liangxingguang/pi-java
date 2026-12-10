@@ -1,14 +1,14 @@
 # Phase 5 (P5-4)：三平台 native 构建矩阵。
-# 前置：仓库需为公开（GitHub Actions 对 public repo 无限免费，含 macOS）。
-name: Native Image
+# 【已禁用】按 2026-12-10 决定，构建只保留 Desktop；保留文件作历史参考。
+# 恢复：把下面的 workflow_dispatch 换回 push/pull_request 触发，并删掉 job 的 if: false。
+name: Native Image (disabled)
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+  workflow_dispatch:
 
 jobs:
   native:
+    if: false
     name: Native build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:

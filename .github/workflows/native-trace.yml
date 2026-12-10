@@ -1,5 +1,7 @@
 # B310：手动刷新三平台 Tracing Agent 配置。生成物仅上传 artifact，人工复核后再入仓。
-name: Native reachability trace
+# 【已禁用】按 2026-12-10 决定，构建只保留 Desktop；保留文件作历史参考。
+# 恢复：删掉 job 的 if: false 即可（触发仍为 workflow_dispatch）。
+name: Native reachability trace (disabled)
 
 on:
   workflow_dispatch:
@@ -9,6 +11,7 @@ permissions:
 
 jobs:
   trace:
+    if: false
     name: Trace (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
