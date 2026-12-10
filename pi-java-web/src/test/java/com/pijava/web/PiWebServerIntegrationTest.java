@@ -145,6 +145,23 @@ class PiWebServerIntegrationTest {
             client.send("{\"type\":\"setSetting\",\"key\":\"theme\",\"value\":\"" + original + "\"}");
             assertThat(awaitContaining(received, "\"theme\":\"" + original + "\"")).isTrue();
 
+            // Web 设置面板新增项：baseUrl / apiKey 往返
+            assertThat(state).contains("\"defaultBaseUrl\":");
+            assertThat(state).contains("\"defaultApiKey\":");
+            String originalBaseUrl = extractSetting(state, "defaultBaseUrl");
+            String testBaseUrl = "https://example.invalid/v1";
+            client.send("{\"type\":\"setSetting\",\"key\":\"defaultBaseUrl\",\"value\":\"" + testBaseUrl + "\"}");
+            assertThat(awaitContaining(received, "\"defaultBaseUrl\":\"" + testBaseUrl + "\"")).isTrue();
+            client.send("{\"type\":\"setSetting\",\"key\":\"defaultBaseUrl\",\"value\":\"" + originalBaseUrl + "\"}");
+            assertThat(awaitContaining(received, "\"defaultBaseUrl\":\"" + originalBaseUrl + "\"")).isTrue();
+
+            String originalApiKey = extractSetting(state, "defaultApiKey");
+            String testApiKey = "web-setting-test-key";
+            client.send("{\"type\":\"setSetting\",\"key\":\"defaultApiKey\",\"value\":\"" + testApiKey + "\"}");
+            assertThat(awaitContaining(received, "\"defaultApiKey\":\"" + testApiKey + "\"")).isTrue();
+            client.send("{\"type\":\"setSetting\",\"key\":\"defaultApiKey\",\"value\":\"" + originalApiKey + "\"}");
+            assertThat(awaitContaining(received, "\"defaultApiKey\":\"" + originalApiKey + "\"")).isTrue();
+
             client.close();
         } finally {
             handle.close();
@@ -272,9 +289,8 @@ class PiWebServerIntegrationTest {
         assertThat(awaitType(received, "dirListing")).isEqualTo("dirListing");
 
         client.send("{\"type\":\"gitStatus\"}");
-        // GitService 行为已由 GitServiceTest 覆盖；此处只验证 WS 有响应
-        //（gitStatusResult 或 error——测试 cwd 不保证是 JGit 可解析的仓库）。
-        assertThat(awaitAny(received, "gitStatusResult", "error")).isIn("gitStatusResult", "error");
+        // 非 git cwd 也返回 gitStatusResult（repo=false），不再走 error 横幅。
+        assertThat(awaitType(received, "gitStatusResult")).isEqualTo("gitStatusResult");
 
         client.close();
     }

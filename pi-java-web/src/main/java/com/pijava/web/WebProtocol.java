@@ -26,8 +26,7 @@ public final class WebProtocol {
     // ── DTO ─────────────────────────────────────────────────────────────
 
     /** 模型信息（pi-webui {@code ModelInfo}）。 */
-    public record ModelInfo(String provider, String id, String name) {
-    }
+    public record ModelInfo(String provider, String id, String name) {}
 
     /** 会话列表项（pi-webui {@code SessionListItem}）。 */
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -39,48 +38,28 @@ public final class WebProtocol {
     /** 序列化 agent 状态（pi-webui {@code SerializedAgentState}）。 */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SerializedAgentState(
-            List<ObjectNode> messages,
-            ModelInfo model,
-            String thinkingLevel,
-            String systemPrompt,
-            boolean isStreaming,
-            ObjectNode streamingMessage,
-            String errorMessage,
-            List<String> tools,
-            String sessionId,
-            String sessionName) {
+            List<ObjectNode> messages, ModelInfo model, String thinkingLevel,
+            String systemPrompt, boolean isStreaming, ObjectNode streamingMessage,
+            String errorMessage, List<String> tools, String sessionId, String sessionName) {
     }
 
     // ── Stage B DTO：文件 / git ─────────────────────────────────────────
 
     /** 目录项（文件浏览器）。 */
-    public record DirEntry(String name, String kind, long size, long modifiedMs) {
-    }
+    public record DirEntry(String name, String kind, long size, long modifiedMs) {}
 
     /** git status 项（{@code indexStatus}/{@code workTreeStatus}：A/M/D/R/C/U，空 = 无）。 */
-    public record StatusEntry(String path, String indexStatus, String workTreeStatus) {
-    }
+    public record StatusEntry(String path, String indexStatus, String workTreeStatus) {}
 
     /** git 提交项。 */
-    public record CommitInfo(String id, String message, String author, String date) {
-    }
+    public record CommitInfo(String id, String message, String author, String date) {}
 
     /** skill 项（Stage C）。 */
-    public record SkillInfo(String name, String description) {
-    }
+    public record SkillInfo(String name, String description) {}
 
-    /**
-     * 扩展面板项（web 独有面，pi 仓库无对应物）——{@link WebExtensions} 把「会话
-     * 已加载」与「resolve 已安装」两份视图合成一行。
-     *
-     * @param name 扩展名（清单 name，缺失时回落文件名/合成前缀后缀）
-     * @param path 身份路径（{@code builtin:<name>}／JAR 路径／{@code inline:<name>}）
-     * @param source sourceInfo 来源标签；{@code builtin} 是否自动发现身份
-     * @param scope sourceInfo 域（user/project/temporary）；{@code origin} 同族
-     * @param loaded 本次会话是否真的加载了它（false ⇒ 已安装未加载）
-     * @param version 清单版本；{@code description} 同（无清单空串）
-     * @param tools 清单声明的工具名；{@code commands}/{@code providers}/{@code skills} 同
-     */
+    /** 扩展面板项（web 独有面）——{@link WebExtensions} 合成「已加载 + 已安装」视图。
+     * 字段：name/path/source/scope/origin/builtin/loaded/version/description/tools/
+     * commands/providers/skills；详意见 docs/map/05。 */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record ExtensionInfo(
             String name, String path, String source, String scope, String origin,
@@ -124,7 +103,8 @@ public final class WebProtocol {
         @JsonSubTypes.Type(value = WebClientMessage.GetSessionInsights.class),
         @JsonSubTypes.Type(value = WebClientMessage.GetSettings.class),
         @JsonSubTypes.Type(value = WebClientMessage.SetSetting.class),
-        @JsonSubTypes.Type(value = WebClientMessage.GetExtensions.class)
+        @JsonSubTypes.Type(value = WebClientMessage.GetExtensions.class),
+        @JsonSubTypes.Type(value = WebClientMessage.WorkspaceCommand.class)
     })
     public sealed interface WebClientMessage {
 
@@ -294,6 +274,13 @@ public final class WebProtocol {
         record GetExtensions() implements WebClientMessage {
             @Override public String type() { return "getExtensions"; }
         }
+
+        /** 工作区命令（{@code workspaceCommand}）；action: list/add/rename/remove/switch。 */
+        @JsonTypeName("workspaceCommand")
+        record WorkspaceCommand(String action, String id, String path, String title)
+                implements WebClientMessage {
+            @Override public String type() { return "workspaceCommand"; }
+        }
     }
 
     // ── 服务端 → 客户端 ─────────────────────────────────────────────────
@@ -324,7 +311,8 @@ public final class WebProtocol {
         @JsonSubTypes.Type(value = WebServerMessage.ContextInsights.class),
         @JsonSubTypes.Type(value = WebServerMessage.SessionInsights.class),
         @JsonSubTypes.Type(value = WebServerMessage.SettingsState.class),
-        @JsonSubTypes.Type(value = WebServerMessage.Extensions.class)
+        @JsonSubTypes.Type(value = WebServerMessage.Extensions.class),
+        @JsonSubTypes.Type(value = WebServerMessage.WorkspaceList.class)
     })
     public sealed interface WebServerMessage {
 
@@ -410,9 +398,9 @@ public final class WebProtocol {
             @Override public String type() { return "fileContent"; }
         }
 
-        /** git status 响应（{@code gitStatusResult}）。 */
+        /** git status 响应（{@code gitStatusResult}）；非仓库用 repo=false + reason 表达，不抛异常。 */
         @JsonTypeName("gitStatusResult")
-        record GitStatusResult(String cwd, List<StatusEntry> status)
+        record GitStatusResult(String cwd, boolean repo, String reason, List<StatusEntry> status)
                 implements WebServerMessage {
             @Override public String type() { return "gitStatusResult"; }
         }
@@ -495,6 +483,13 @@ public final class WebProtocol {
         @JsonTypeName("extensions")
         record Extensions(List<ExtensionInfo> extensions) implements WebServerMessage {
             @Override public String type() { return "extensions"; }
+        }
+
+        /** 工作区列表（{@code workspaceList}，web 独有面）。 */
+        @JsonTypeName("workspaceList")
+        record WorkspaceList(List<WorkspaceProtocol.WorkspaceEntry> workspaces,
+                             String currentWorkspaceId) implements WebServerMessage {
+            @Override public String type() { return "workspaceList"; }
         }
     }
 }

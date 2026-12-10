@@ -134,10 +134,8 @@ public final class AgentSession implements AutoCloseable {
     public Args sessionArgs() { return args; }
 
     // ── 公开嵌套类型（API 面，留壳）──
-    /**
-     * pi {@code navigateTree} 的返回：取消旗＋摘要中止旗（pi 区分 {@code {cancelled:true}} 扩展取消与
-     * {@code {cancelled:true, aborted:true}} 摘要中止，:4032/:4069）＋编辑器回填文本＋摘要 entry（可无）。
-     */
+    /** pi {@code navigateTree} 返回：取消旗＋摘要中止旗＋编辑器回填文本＋摘要 entry。
+     * 中止区分见 pi :4032/:4069。 */
     public record TreeNavigation(boolean cancelled, boolean aborted, String editorText,
                                  Entry.BranchSummary summaryEntry) {}
     /** 会话列表摘要（web UI 用；对齐 pi {@code SessionManager.list}）。 */
@@ -162,6 +160,8 @@ public final class AgentSession implements AutoCloseable {
     // ── 工厂委托（→ AgentSessionFactory）──
     /** Web 默认入口（→ {@link AgentSessionFactory}）。 */
     public static AgentSession createWeb(Args args) { return AgentSessionFactory.createWeb(args); }
+    /** 指定 cwd 的 Web 入口（工作区切换）：默认入口同形，cwd 可注入。 */
+    public static AgentSession createWeb(Args args, String cwd) { return AgentSessionFactory.createWeb(args, cwd); }
     static AgentSession createWeb(Args args, ProviderRegistry providers, ToolContext toolContext) {
         return AgentSessionFactory.createWeb(args, providers, toolContext);
     }

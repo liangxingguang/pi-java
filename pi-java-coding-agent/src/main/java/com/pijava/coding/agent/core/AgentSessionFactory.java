@@ -35,6 +35,11 @@ final class AgentSessionFactory {
 
 	/** Web 默认入口：恢复最近一个持久会话，仅当无会话时新建（刷新/重连不丢历史）。 */
     static AgentSession createWeb(Args args) {
+        return createWeb(args, System.getProperty("user.dir"));
+    }
+
+    /** 指定 cwd 的 Web 入口（工作区切换）：与 {@link #createWeb(Args)} 同形，cwd 可注入。 */
+    static AgentSession createWeb(Args args, String cwd) {
         var settings = SettingsManager.load(args.projectTrustOverride());
         // 批 23（T3）：信任七级链先于 settings 消费（pi main.ts:740-777 序对位）；
         // web 无弹窗（prompter null＝pi 无 UI 臂）。
@@ -50,16 +55,16 @@ final class AgentSessionFactory {
         var session = assemble(args, settings,
             DefaultProviders.defaultProviders(effective.catalogBaseUrl),
             new ToolContext(
-                System.getProperty("user.dir"),
+                cwd,
                 Map.of(),
                 new DefaultShellExecutor(effective.shellPath),
                 new DefaultFileSystem()),
             handle, handle.repository(),
             // pi hasExistingSession＝buildSessionContext().messages.length>0；assemble
             // 前查 latest 等价（裁决⑥：resume 存量会话时不应用 scoped 初始模型）。
-            handle.latest(System.getProperty("user.dir")).isPresent());
+            handle.latest(cwd).isPresent());
         session.persistentRepository(handle);
-        var resolved = SessionPersistence.resolvePersistentWeb(session, args);
+        var resolved = SessionPersistence.resolvePersistentWeb(session, args, cwd);
         attachTrustWarnings(resolved, trustWarnings);
         return resolved;
     }

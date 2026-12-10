@@ -3,7 +3,6 @@ package com.pijava.coding.agent.core;
 import java.util.List;
 import java.util.UUID;
 
-
 import com.pijava.agent.entry.Entry;
 import com.pijava.agent.entry.ProvisionedEntry;
 import com.pijava.agent.record.LaneRecord;
@@ -136,18 +135,13 @@ final class SessionPersistence {
     /**
      * Close an operation a crash left open on the lane (原 docs/30 §4.2).
      *
-     * <p>A process killed mid-run leaves an {@code OperationStarted} with no
-     * matching {@code OperationFinished}. The record fold restores such a lane
-     * to the checkpoint phase and relies on the drive loop's
-     * {@code TryFinishRun} to close it — but <b>that action lives only in the
-     * retired step chain</b>, while {@code PiLaneEngine.run} refuses any lane
-     * that is not idle. A resumed session therefore threw
-     * {@code IllegalStateException: Cannot start run} on its first prompt.</p>
+     * <p>A process killed mid-run leaves an {@code OperationStarted} with no matching
+     * {@code OperationFinished}. The fold restores the lane to checkpoint phase and relies
+     * on the retired step chain's {@code TryFinishRun} to close it — but {@code PiLaneEngine.run}
+     * refuses non-idle lanes, so a resumed session threw {@code Cannot start run}.</p>
      *
-     * <p>Settling here, at the resume boundary, fixes that for both drivers:
-     * the appended {@code OperationFinished} is read back by the fold, so the
-     * lane restores to idle. Storage only rejects a <em>second</em>
-     * {@code OperationStarted} on a lane, so closing is always permitted.</p>
+     * <p>Settling here, at the resume boundary, fixes that for both drivers: the appended
+     * {@code OperationFinished} is read back by the fold, so the lane restores to idle.</p>
      *
      * <p>{@code ABORTED}, not {@code FAILED}: the process dying is a stop, not
      * a failure. {@code HarnessUtils.determineOutcome} keeps {@code "aborted"}
@@ -194,9 +188,13 @@ final class SessionPersistence {
             && (arg.contains("/") || arg.contains("\\") || arg.endsWith(".jsonl"));
     }
 
-    /** Resolve {@code -c/-r/--fork/--session-id} against the persistent repo. */
     /** Web 默认：恢复最近一个持久会话（刷新/重连保留历史），仅当无会话时新建。 */
     static AgentSession resolvePersistentWeb(AgentSession session, Args args) {
+        return resolvePersistentWeb(session, args, System.getProperty("user.dir"));
+    }
+
+    /** 指定 cwd 的 Web 会话恢复（工作区切换）：仅 cwd 取处不同，语义同默认入口。 */
+    static AgentSession resolvePersistentWeb(AgentSession session, Args args, String cwd) {
         // 裁决⑤（docs/25 T14，B54 销号）：--no-session 赢——与 CLI 臂
         //（SessionSetup.resolveSession:122-124）同语义；ephemeral 是更安全一侧
         //（不落盘的一方可逆，反之不可）。
@@ -206,7 +204,6 @@ final class SessionPersistence {
             return session;
         }
         var handle = session.persistentRepository();
-        var cwd = System.getProperty("user.dir");
         // Scoped to this project's directory (原 docs/39 §6.1) —— 全项目扫描是 A12
         // 的根因：`ready` 压在它后面，成本随全部会话文件数线性增长。
         var latest = handle.latest(cwd);

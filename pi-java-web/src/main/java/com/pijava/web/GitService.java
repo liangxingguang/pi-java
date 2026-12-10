@@ -19,8 +19,8 @@ import org.eclipse.jgit.lib.Constants;
  */
 final class GitService {
 
-    /** status 结果。 */
-    record Status(String cwd, List<StatusEntry> entries) {
+    /** status 结果；非 git 目录返回 repo=false + reason，不抛异常。 */
+    record Status(String cwd, boolean repo, String reason, List<StatusEntry> entries) {
     }
 
     /** diff 结果（unified diff 文本）。 */
@@ -62,9 +62,9 @@ final class GitService {
             for (var path : st.getConflicting()) {
                 entries.add(new StatusEntry(path, "U", "U"));
             }
-            return new Status(cwd.toString(), entries);
+            return new Status(cwd.toString(), true, null, entries);
         } catch (IOException | GitAPIException e) {
-            throw new IllegalArgumentException("Not a git repository: " + cwd);
+            return new Status(cwd.toString(), false, "Not a git repository", List.of());
         }
     }
 

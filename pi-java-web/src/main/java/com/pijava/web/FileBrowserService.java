@@ -25,6 +25,11 @@ final class FileBrowserService {
         this.root = root.normalize().toAbsolutePath();
     }
 
+    /** 以新工作区根派生实例（切换工作区时用；原实例不变）。 */
+    FileBrowserService withRoot(Path newRoot) {
+        return new FileBrowserService(newRoot);
+    }
+
     /** 目录列表结果。 */
     record Listing(String path, List<DirEntry> entries) {
     }

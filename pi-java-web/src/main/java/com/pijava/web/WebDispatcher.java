@@ -21,6 +21,7 @@ import com.pijava.coding.agent.cli.ThinkingLevels;
 import com.pijava.coding.agent.core.AgentSession;
 import com.pijava.coding.agent.core.PromptConfig;
 import com.pijava.coding.agent.core.SettingsAccessors;
+import com.pijava.coding.agent.core.SettingsManager;
 import com.pijava.web.WebProtocol.ModelInfo;
 import com.pijava.web.WebProtocol.SerializedAgentState;
 import com.pijava.web.WebProtocol.SessionListItem;
@@ -42,11 +43,12 @@ final class WebDispatcher {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     private final WebSessionState state;
-    private final FileBrowserService files;
+    private volatile FileBrowserService files;
     private final GitService git = new GitService();
     private volatile AgentSession session;
     private AutoCloseable eventSubscription;
     private final WebSessionCommands commands;
+    private final WorkspaceSessionService workspaces;
 
     WebDispatcher(WebSessionState state, AgentSession session, Args args,
                   Consumer<WebServerMessage> send) {
@@ -58,6 +60,7 @@ final class WebDispatcher {
         this.translator = new AgentEventTranslator(() -> state.session().accumulatedMessages());
         this.files = new FileBrowserService(Path.of(System.getProperty("user.dir")));
         this.commands = new WebSessionCommands(this, args, send, translator);
+        this.workspaces = new WorkspaceSessionService(args, state, send);
     }
 
     // ── WebSessionCommands 钩子（包私有）─────────────────────────────────
@@ -73,6 +76,7 @@ final class WebDispatcher {
     /** swap/rebroadcast 广播臂：换视图、重订阅、向本客户端回推当前状态。 */
     void onSessionSwapped(AgentSession next) {
         this.session = next;
+        this.files = files.withRoot(workspace());
         commands.resubscribe();
         send.accept(new WebServerMessage.SessionChanged(next.sessionId()));
         send.accept(stateSync());
@@ -90,6 +94,8 @@ final class WebDispatcher {
     void start() {
         commands.resubscribe();
         send.accept(new WebServerMessage.Ready());
+        workspaces.handle(new WebProtocol.WebClientMessage.WorkspaceCommand(
+            "list", null, null, null));
     }
 
     /** 分发一条客户端消息；异常回 {@code error} 而非抛出（对齐 pi-webui 前端）。 */
@@ -152,6 +158,7 @@ final class WebDispatcher {
                 case WebClientMessage.GetExtensions ignored -> send.accept(
                     new WebServerMessage.Extensions(WebExtensions.list(
                         session.extensionSourceInfos(), session.extensionResourcePaths())));
+                case WebClientMessage.WorkspaceCommand c -> workspaces.handle(c);
             }
         } catch (Exception e) {
             send.accept(new WebServerMessage.Error(
@@ -205,7 +212,7 @@ final class WebDispatcher {
     }
 
     private WebServerMessage.Sessions sessions() {
-        var items = session.listSessionsSummary(System.getProperty("user.dir")).stream()
+        var items = session.listSessionsSummary(workspace().toString()).stream()
             .map(WebDispatcher::toSessionListItem)
             .toList();
         return new WebServerMessage.Sessions(items, session.sessionId());
@@ -237,7 +244,7 @@ final class WebDispatcher {
         sessionsAbort = signal;
         Thread.startVirtualThread(() -> {
             try {
-                var items = session.listSessionsSummary(System.getProperty("user.dir"),
+                var items = session.listSessionsSummary(workspace().toString(),
                     (loaded, total, partials) -> {
                         if (partials == null || generation != sessionsGeneration.get()) {
                             return;   // 非发布点不携快照（pi 同）；代次过期整帧弃
@@ -326,13 +333,18 @@ final class WebDispatcher {
 
     // ── Phase 3：设置（web 相关子集，对齐 TUI /settings）────────────────
 
+    private SettingsManager settingsManager() {
+        return session.services().settings();
+    }
+
     private SettingsAccessors settings() {
-        return session.services().settings().accessors();
+        return settingsManager().accessors();
     }
 
     /** 当前有效设置快照（web 相关 key，null 归默认）。 */
     private WebServerMessage.SettingsState settingsState() {
         var a = settings();
+        var network = settingsManager().network();
         var m = new LinkedHashMap<String, String>();
         m.put("theme", firstNonNull(a.getTheme(), "dark"));
         m.put("defaultThinkingLevel", firstNonNull(a.getDefaultThinkingLevel(), "off"));
@@ -340,12 +352,15 @@ final class WebDispatcher {
         m.put("followUpMode", firstNonNull(a.getFollowUpMode(), "one-at-a-time"));
         m.put("defaultProjectTrust", firstNonNull(a.getDefaultProjectTrust(), "prompt"));
         m.put("hideThinkingBlock", String.valueOf(Boolean.TRUE.equals(a.getHideThinkingBlock())));
+        m.put("defaultBaseUrl", firstNonNull(network.getDefaultBaseUrl(), ""));
+        m.put("defaultApiKey", firstNonNull(network.getDefaultApiKey(), ""));
         return new WebServerMessage.SettingsState(m);
     }
 
     /** 写单个设置（写入全局 scope 并持久化）。 */
     private void setSetting(String key, String value) {
         var a = settings();
+        var network = settingsManager().network();
         switch (key == null ? "" : key) {
             case "theme" -> a.setTheme(value);
             case "defaultThinkingLevel" -> a.setDefaultThinkingLevel(value);
@@ -353,9 +368,11 @@ final class WebDispatcher {
             case "followUpMode" -> a.setFollowUpMode(value);
             case "defaultProjectTrust" -> a.setDefaultProjectTrust(value);
             case "hideThinkingBlock" -> a.setHideThinkingBlock(Boolean.parseBoolean(value));
+            case "defaultBaseUrl" -> network.setDefaultBaseUrl(value);
+            case "defaultApiKey" -> network.setDefaultApiKey(value);
             default -> throw new IllegalArgumentException("Unknown setting: " + key);
         }
-        session.services().settings().flush();
+        settingsManager().flush();
     }
 
     private static String firstNonNull(String v, String dflt) {
@@ -376,7 +393,7 @@ final class WebDispatcher {
 
     private WebServerMessage gitStatus() {
         var s = git.status(workspace());
-        return new WebServerMessage.GitStatusResult(s.cwd(), s.entries());
+        return new WebServerMessage.GitStatusResult(s.cwd(), s.repo(), s.reason(), s.entries());
     }
 
     private WebServerMessage gitDiff(String file, Boolean staged) {
@@ -389,8 +406,9 @@ final class WebDispatcher {
         return new WebServerMessage.GitHistoryResult(h.file(), h.commits());
     }
 
-    private static Path workspace() {
-        return Path.of(System.getProperty("user.dir"));
+    /** 当前工作区 cwd（无登记则用启动目录）。 */
+    private Path workspace() {
+        return workspaces.cwd();
     }
 
     // ── Stage C：skills（终端 / fork / 导出迁 WebSessionCommands）─────────

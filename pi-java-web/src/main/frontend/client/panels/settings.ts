@@ -1,12 +1,18 @@
-// Phase 3：设置面板（web 相关子集，对齐 TUI /settings）。
+// 设置弹窗（web 独有面，参考 dsh）：模态 + 左侧分类导航 + 右侧内容区。
 import { html, nothing } from "lit";
 import { icon } from "@mariozechner/mini-lit";
-import { X } from "lucide";
+import { X, Settings2, Cpu, Puzzle } from "lucide";
 
 import { send, requestRender } from "../runtime.js";
+import * as extensionsPanel from "./extensions.js";
 
-let settingsOpen = false;
-let settingsState: Record<string, string> | undefined;
+type Section = "general" | "model" | "extensions";
+
+const SECTIONS: { id: Section; label: string; icon: unknown }[] = [
+  { id: "general", label: "General", icon: Settings2 },
+  { id: "model", label: "Model", icon: Cpu },
+  { id: "extensions", label: "Extensions", icon: Puzzle },
+];
 
 const SETTING_DEFS: { key: string; label: string; options: string[] }[] = [
   { key: "theme", label: "Theme", options: ["dark", "light"] },
@@ -17,6 +23,15 @@ const SETTING_DEFS: { key: string; label: string; options: string[] }[] = [
   { key: "hideThinkingBlock", label: "Hide thinking block", options: ["false", "true"] },
 ];
 
+const TEXT_SETTING_DEFS: { key: string; label: string; type: "text" | "password"; placeholder: string }[] = [
+  { key: "defaultBaseUrl", label: "API base URL", type: "text", placeholder: "https://api.example.com/v1" },
+  { key: "defaultApiKey", label: "API key", type: "password", placeholder: "blank = env / auth.json" },
+];
+
+let settingsOpen = false;
+let settingsState: Record<string, string> | undefined;
+let section: Section = "general";
+
 export function isSettingsOpen(): boolean {
   return settingsOpen;
 }
@@ -24,7 +39,9 @@ export function isSettingsOpen(): boolean {
 export function toggleSettings() {
   if (!settingsOpen) {
     settingsState = undefined;
+    section = "general";
     send({ type: "getSettings" });
+    extensionsPanel.ensureExtensions();
   }
   settingsOpen = !settingsOpen;
   requestRender();
@@ -36,38 +53,76 @@ function setSetting(key: string, value: string) {
   requestRender();
 }
 
-export function renderSettingsPanel() {
-  if (!settingsOpen) return nothing;
-  return html`
-    <div class="history-overlay open" @click=${toggleSettings}></div>
-    <div class="stats-panel open" style="width:380px">
-      <div class="history-header">
-        <span style="font-size:13px;font-weight:600;color:var(--foreground)">Settings</span>
-        <button class="history-header-btn" @click=${toggleSettings} title="Close">${icon(X, "sm")}</button>
-      </div>
-      <div class="stats-body">
-        ${!settingsState ? html`
-          <div class="debug-empty">Loading...</div>
-        ` : SETTING_DEFS.map((d) => html`
-          <div class="setting-row">
-            <label>${d.label}</label>
-            <select
-              class="setting-select"
-              .value=${settingsState?.[d.key] ?? ""}
-              @change=${(e: Event) => setSetting(d.key, (e.target as HTMLSelectElement).value)}
-            >
-              ${d.options.map((o) => html`<option value=${o}>${o}</option>`)}
-            </select>
-          </div>
-        `)}
-        <div class="history-hint">Settings persist globally (shared across sessions).</div>
-      </div>
-    </div>
-  `;
-}
-
 /** 处理 settingsState 服务端消息。 */
 export function onSettingsState(settings: Record<string, string>): void {
   settingsState = settings;
   requestRender();
+}
+
+function renderGeneral() {
+  if (!settingsState) return html`<div class="debug-empty">Loading...</div>`;
+  return html`
+    <div class="settings-section-title">General</div>
+    ${SETTING_DEFS.map((d) => html`
+      <div class="setting-row">
+        <label>${d.label}</label>
+        <select class="setting-select" .value=${settingsState?.[d.key] ?? ""}
+          @change=${(e: Event) => setSetting(d.key, (e.target as HTMLSelectElement).value)}>
+          ${d.options.map((o) => html`<option value=${o}>${o}</option>`)}
+        </select>
+      </div>
+    `)}
+    <div class="history-hint">Settings persist globally and apply immediately where supported.</div>
+  `;
+}
+
+function renderModel() {
+  if (!settingsState) return html`<div class="debug-empty">Loading...</div>`;
+  return html`
+    <div class="settings-section-title">API access</div>
+    ${TEXT_SETTING_DEFS.map((d) => html`
+      <div class="setting-row">
+        <label>${d.label}</label>
+        <input class="setting-select" type=${d.type} placeholder=${d.placeholder}
+          .value=${settingsState?.[d.key] ?? ""}
+          @change=${(e: Event) => setSetting(d.key, (e.target as HTMLInputElement).value)} />
+      </div>
+    `)}
+    <div class="history-hint">API base URL/key take effect on the next request; models.json providers keep their own baseUrl. Current model and thinking level are controlled from the top bar.</div>
+  `;
+}
+
+function renderContent() {
+  switch (section) {
+    case "general": return renderGeneral();
+    case "model": return renderModel();
+    case "extensions": return html`
+      <div class="settings-section-title">Extensions</div>
+      ${extensionsPanel.renderExtensionList()}
+    `;
+  }
+}
+
+export function renderSettingsPanel() {
+  if (!settingsOpen) return nothing;
+  return html`
+    <div class="history-overlay open" @click=${toggleSettings}></div>
+    <div class="settings-modal" role="dialog" aria-label="Settings">
+      <div class="settings-topbar">
+        <span style="font-size:14px;font-weight:600">Settings</span>
+        <button class="history-header-btn" @click=${toggleSettings} title="Close">${icon(X, "sm")}</button>
+      </div>
+      <div class="settings-body">
+        <nav class="settings-nav">
+          ${SECTIONS.map((s) => html`
+            <button class="settings-nav-item ${s.id === section ? "active" : ""}"
+              @click=${() => { section = s.id; requestRender(); }}>
+              ${icon(s.icon as never, "sm")}<span>${s.label}</span>
+            </button>
+          `)}
+        </nav>
+        <div class="settings-content">${renderContent()}</div>
+      </div>
+    </div>
+  `;
 }

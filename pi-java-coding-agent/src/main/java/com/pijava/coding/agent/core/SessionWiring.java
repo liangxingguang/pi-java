@@ -120,7 +120,7 @@ final class SessionWiring {
         // 先建后填对位）——bus 在 loadExtensions 才诞生，install 回填前全钩空跳。
         var providerBridge = new com.pijava.coding.agent.extension.bridge.ProviderEventBridge();
         var streamFn = DefaultProviders.streamFnFor(
-            args, effective.defaultProvider, providers, effective, args.sessionId(),
+            args, effective.defaultProvider, providers, settings::effective, args.sessionId(),
             providerBridge);
         // pi sdk.ts:43-46 的模块顶层副作用对位（setDefaultStreamFn(streamSimple)）：
         // 进程级缺省兜底，给省略 streamFn 的 HarnessConfig.build() 回落（#69）。
@@ -256,7 +256,7 @@ final class SessionWiring {
             new com.pijava.coding.agent.extension.bridge.CacheWarmingBridge();
         var cacheWarmer = new CacheWarmer(
             warmStream(DefaultProviders.warmStreamFnFor(
-                args, effective.defaultProvider, providers, effective, args.sessionId(),
+                args, effective.defaultProvider, providers, settings::effective, args.sessionId(),
                 providerBridge)),
             new CacheWarmer.SessionAccess() {
                 @Override

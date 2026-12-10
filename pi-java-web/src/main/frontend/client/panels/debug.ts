@@ -17,6 +17,8 @@ let dirEntries: DirEntry[] = [];
 let openFilePath = "";
 let openFileContent = "";
 let gitStatus: StatusEntry[] = [];
+let gitStatusLoaded = false;
+let gitRepoReason = "";
 let gitDiffFile = "";
 let gitDiffText = "";
 let gitHistoryCommits: CommitInfo[] = [];
@@ -34,7 +36,7 @@ export function toggleDebug() {
   if (debugOpen && !dirPath && dirEntries.length === 0) {
     send({ type: "listDir", path: "" });
   }
-  if (debugOpen && gitStatus.length === 0) {
+  if (debugOpen && !gitStatusLoaded) {
     send({ type: "gitStatus" });
   }
 }
@@ -44,7 +46,7 @@ function switchDebugTab(tab: "files" | "git" | "terminal" | "skills") {
   if (tab === "files" && dirEntries.length === 0) {
     send({ type: "listDir", path: "" });
   }
-  if (tab === "git" && gitStatus.length === 0) {
+  if (tab === "git" && !gitStatusLoaded) {
     send({ type: "gitStatus" });
   }
   if (tab === "skills" && skills.length === 0) {
@@ -159,8 +161,8 @@ function renderGitPanel() {
   return html`
     <div class="debug-section">
       <div class="debug-breadcrumb">
-        <span class="flex-1">${gitStatus.length} changed</span>
-        <button @click=${loadGitHistory} title="Git history">${icon(History, "xs")}</button>
+        <span class="flex-1">${gitRepoReason || `${gitStatus.length} changed`}</span>
+        ${gitRepoReason ? nothing : html`<button @click=${loadGitHistory} title="Git history">${icon(History, "xs")}</button>`}
         <button @click=${refreshGit} title="Refresh">${icon(RefreshCw, "xs")}</button>
       </div>
       <div class="debug-tree">
@@ -170,7 +172,8 @@ function renderGitPanel() {
             <span class="truncate flex-1">${s.path}</span>
           </button>
         `)}
-        ${gitStatus.length === 0 ? html`<div class="debug-empty">Working tree clean</div>` : nothing}
+        ${gitRepoReason ? html`<div class="debug-empty">${gitRepoReason}</div>`
+          : gitStatus.length === 0 ? html`<div class="debug-empty">Working tree clean</div>` : nothing}
       </div>
       ${gitHistoryCommits.length > 0 ? html`
         <div class="debug-breadcrumb" style="margin-top:8px">
@@ -287,8 +290,11 @@ export function onFileContent(path: string, content: string): void {
   requestRender();
 }
 
-export function onGitStatusResult(status: StatusEntry[]): void {
+export function onGitStatusResult(repo: boolean, reason: string | null | undefined, status: StatusEntry[]): void {
+  gitStatusLoaded = true;
+  gitRepoReason = repo ? "" : (reason || "Not a git repository");
   gitStatus = status;
+  gitHistoryCommits = [];
   requestRender();
 }
 

@@ -32,6 +32,7 @@ import * as settingsPanel from "./panels/settings.js";
 import * as contextPanel from "./panels/context.js";
 import * as insightsPanel from "./panels/insights.js";
 import * as extensionsPanel from "./panels/extensions.js";
+import * as workspacesPanel from "./panels/workspaces.js";
 import { initRuntime } from "./runtime.js";
 import { truncateText } from "./utils.js";
 
@@ -141,6 +142,7 @@ function connectWs() {
       send({ type: "getState" });
       send({ type: "listDir", path: "" });
       send({ type: "gitStatus" });
+      send({ type: "workspaceCommand", action: "list" });
       renderApp();
     };
 
@@ -242,7 +244,7 @@ function handleServerMessage(msg: ServerMessage) {
       break;
 
     case "gitStatusResult":
-      debug.onGitStatusResult(msg.status);
+      debug.onGitStatusResult(msg.repo, msg.reason, msg.status);
       break;
 
     case "gitDiffResult":
@@ -297,6 +299,10 @@ function handleServerMessage(msg: ServerMessage) {
     // ── 扩展面板：已加载 / 已安装扩展清单 ──
     case "extensions":
       extensionsPanel.onExtensions(msg.extensions);
+      break;
+
+    case "workspaceList":
+      workspacesPanel.onWorkspaceList(msg);
       break;
   }
 }
@@ -602,6 +608,7 @@ function sessionTitle(s: SessionListItem): string {
 function renderSidebar() {
   return html`
     <div class="sidebar-inner h-full flex flex-col">
+      ${workspacesPanel.renderWorkspaces()}
       <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--border);flex-shrink:0">
         <span style="font-size:14px;font-weight:600;color:var(--foreground)">Sessions</span>
         <div style="display:flex;align-items:center;gap:4px">

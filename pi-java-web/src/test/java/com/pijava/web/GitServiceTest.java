@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * Git 服务（Phase 7 Stage B）：status / diff / history（JGit）。
@@ -44,6 +43,8 @@ class GitServiceTest {
 
         var status = service.status(tempDir);
 
+        assertThat(status.repo()).isTrue();
+        assertThat(status.reason()).isNull();
         var b = status.entries().stream().filter(e -> e.path().equals("b.txt")).findFirst();
         assertThat(b).isPresent();
         assertThat(b.get().workTreeStatus()).isEqualTo("M");
@@ -74,9 +75,11 @@ class GitServiceTest {
     }
 
     @Test
-    void nonGitDirIsRejected() {
-        assertThatThrownBy(() -> service.status(tempDir))
-            .isInstanceOf(IllegalArgumentException.class)
-            .hasMessageContaining("Not a git repository");
+    void nonGitDirReturnsReasonInsteadOfThrowing() {
+        var status = service.status(tempDir);
+
+        assertThat(status.repo()).isFalse();
+        assertThat(status.reason()).isEqualTo("Not a git repository");
+        assertThat(status.entries()).isEmpty();
     }
 }

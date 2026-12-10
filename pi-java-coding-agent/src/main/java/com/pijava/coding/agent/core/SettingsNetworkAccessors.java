@@ -41,6 +41,30 @@ public final class SettingsNetworkAccessors {
         manager.markModified("transport");
     }
 
+    /** Web 设置面板：模型请求 baseUrl 覆盖（空串 = provider 默认）。 */
+    public String getDefaultBaseUrl() {
+        var value = manager.effective().defaultBaseUrl;
+        return value == null ? "" : value;
+    }
+
+    /** Web 设置面板：写全局 baseUrl 覆盖；请求面每次请求现读。 */
+    public void setDefaultBaseUrl(String baseUrl) {
+        manager.global().defaultBaseUrl = baseUrl == null ? "" : baseUrl;
+        manager.markModified("defaultBaseUrl");
+    }
+
+    /** Web 设置面板：API key 覆盖（空串 = 环境变量 / auth.json）。 */
+    public String getDefaultApiKey() {
+        var value = manager.effective().defaultApiKey;
+        return value == null ? "" : value;
+    }
+
+    /** Web 设置面板：写全局 API key 覆盖；请求面每次请求现读。 */
+    public void setDefaultApiKey(String apiKey) {
+        manager.global().defaultApiKey = apiKey == null ? "" : apiKey;
+        manager.markModified("defaultApiKey");
+    }
+
     /** pi {@code getWebSocketConnectTimeoutMs}（:935-937）：缺席 ⇒ 空（无默认）。 */
     public java.util.OptionalLong getWebSocketConnectTimeoutMs() {
         return TimeoutSettings.parseTimeoutSetting(

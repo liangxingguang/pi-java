@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
+import java.util.function.Supplier;
 
 /**
  * Assembly helpers for providers and the harness {@link StreamFn}
@@ -164,7 +165,7 @@ public final class DefaultProviders {
     public static StreamFn streamFnFor(Args args, String defaultProvider,
                                        ProviderRegistry providers, Settings settings,
                                        String sessionId) {
-        return streamFnFor(args, defaultProvider, providers, settings, sessionId, null);
+        return streamFnFor(args, defaultProvider, providers, () -> settings, sessionId);
     }
 
     /**
@@ -172,23 +173,31 @@ public final class DefaultProviders {
      * （{@code onPayload}/{@code onResponse}/{@code onProviderStreamEvent} 经 extra
      * 三键下车道、{@code transformHeaders} 在 createApi 前缝消费）对位。
      * {@code bridge} 为 {@code null} ⇒ 零注入（旧行为）。
+     *
+     * <p>{@link Settings} 重载保留固定快照语义；会话装配传 {@link Supplier} 重载，
+     * 请求面每次现读设置，Web 设置面板改 baseUrl/key 后下一条请求即生效。</p>
      */
     public static StreamFn streamFnFor(Args args, String defaultProvider,
                                        ProviderRegistry providers, Settings settings,
                                        String sessionId,
                                        com.pijava.coding.agent.extension.bridge.ProviderEventBridge bridge) {
-        var fallbackName = resolveProviderName(args, defaultProvider);
-        return (model, context, options) -> {
-            var provider = providers.get(model.provider()).orElseGet(() -> {
-                System.err.println("[provider] unknown model provider \"" + model.provider()
-                    + "\"; falling back to \"" + fallbackName + "\"");
-                return providers.get(fallbackName).orElseThrow(
-                    () -> new IllegalStateException("Unknown provider: " + fallbackName));
-            });
-            return streamBlocking(provider, model, context, options,
-                apiOptions(args, model.provider(), settings, Credentials::resolveCredential,
-                    requestExtra(options, sessionId)), bridge, settings, sessionId);
-        };
+        return streamFnFor(args, defaultProvider, providers, () -> settings, sessionId, bridge);
+    }
+
+    /** 每次请求从 {@code settings} 现读有效设置（Web 设置面板即时生效口）。 */
+    public static StreamFn streamFnFor(Args args, String defaultProvider,
+                                       ProviderRegistry providers, Supplier<Settings> settings,
+                                       String sessionId) {
+        return streamFnFor(args, defaultProvider, providers, settings, sessionId, null);
+    }
+
+    /** 带请求面桥的现读形态。 */
+    public static StreamFn streamFnFor(Args args, String defaultProvider,
+                                       ProviderRegistry providers, Supplier<Settings> settings,
+                                       String sessionId,
+                                       com.pijava.coding.agent.extension.bridge.ProviderEventBridge bridge) {
+        return ProviderStreamFns.streamFnFor(args, defaultProvider, providers, settings,
+            sessionId, bridge);
     }
 
     /**
@@ -303,29 +312,19 @@ public final class DefaultProviders {
                                            ProviderRegistry providers, Settings settings,
                                            String sessionId,
                                            com.pijava.coding.agent.extension.bridge.ProviderEventBridge bridge) {
-        var fallbackName = resolveProviderName(args, defaultProvider);
-        return (model, context, options) -> {
-            var provider = providers.get(model.provider()).orElseGet(() -> {
-                System.err.println("[provider] unknown model provider \"" + model.provider()
-                    + "\"; falling back to \"" + fallbackName + "\"");
-                return providers.get(fallbackName).orElseThrow(
-                    () -> new IllegalStateException("Unknown provider: " + fallbackName));
-            });
-            // pi cache-warming.ts:76-79：暖重放重复上一请求，不改写会话的 Anthropic
-            // thread 状态（extra 通道见 AnthropicStreamSupport.disableContinuationOf）。
-            var warm = com.pijava.ai.api.CacheWarmingPolicy.WARM_REQUEST_OPTIONS;
-            var extra = requestExtra(options, sessionId);
-            extra.put("disableContinuation", warm.disableContinuation());
-            var resolved = apiOptions(args, model.provider(), settings,
-                Credentials::resolveCredential, extra);
-            // ①：maxRetries 钉 0（docs/13 §3.7）；三项覆盖值唯一真源 = ai 的 WARM_REQUEST_OPTIONS。
-            resolved = withMaxRetries(resolved, warm.maxRetries());
-            return streamBlocking(provider, model, context, options, resolved, bridge,
-                settings, true, sessionId);
-        };
+        return warmStreamFnFor(args, defaultProvider, providers, () -> settings, sessionId, bridge);
     }
 
-    private static StreamIterator streamBlocking(
+    /** 暖请求也走现读口，避免设置面板改 URL 后暖重放仍打旧端点。 */
+    public static StreamFn warmStreamFnFor(Args args, String defaultProvider,
+                                           ProviderRegistry providers, Supplier<Settings> settings,
+                                           String sessionId,
+                                           com.pijava.coding.agent.extension.bridge.ProviderEventBridge bridge) {
+        return ProviderStreamFns.warmStreamFnFor(args, defaultProvider, providers, settings,
+            sessionId, bridge);
+    }
+
+    static StreamIterator streamBlocking(
             Provider provider,
             ModelId<?> model,
             com.pijava.agent.harness.Context context,
@@ -338,7 +337,7 @@ public final class DefaultProviders {
             settings, false, sessionId);
     }
 
-    private static StreamIterator streamBlocking(
+    static StreamIterator streamBlocking(
             Provider provider,
             ModelId<?> model,
             com.pijava.agent.harness.Context context,

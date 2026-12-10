@@ -128,10 +128,11 @@ web 对齐面：已对齐且无差异 13 条（逐条证据见 git 历史）；�
 | **本地 Web UI 整体**（`pi-java-web`，1912 Java + 1654 TS + 675 CSS） | pi 仓库无 web 包。基线取自**仓库外**的第三方项目 `Zetaphor/pi-webui`，前端复用外部 npm 包 `@mariozechner/pi-web-ui` 的 `<message-list>` / `<streaming-message-container>` / `<message-editor>` / `<theme-toggle>` 自定义元素（`frontend/package.json:9-16`、`client/main.ts:809-870`） |
 | WebSocket 网关 + 网关令牌鉴权 | `PiWebServer.java:1`（**325** 行，本锚点期修了 listener 就绪竞态）、`GatewayToken.java:1`（91 行）、`PiWebServerAuthTest` + `PiWebServerStartupTest` |
 | 前端面板：会话侧栏（新建/切换/重命名/克隆/导出） | `client/main.ts:554-658 renderSidebar`、`:448-482` |
-| 前端面板：代码调试（文件浏览器 / git status·diff·history / 终端 / skills 四 tab） | `client/panels/debug.ts:1`（321 行）+ `FileBrowserService.java`（87）、`GitService.java`（154） |
+| 前端面板：代码调试（文件浏览器 / git status·diff·history / 终端 / skills 四 tab） | `client/panels/debug.ts:1`（321 行）+ `FileBrowserService.java`（87）、`GitService.java`（154）；非 git 目录按 pi 模型返回 repo=false 并在 tab 内提示（不再走全局 error） |
+| 工作区侧栏（web 独有，dsh 形态） | `client/panels/workspaces.ts` + `WorkspaceRegistry.java`（登记 `~/.pi-java/web/workspaces.json`，首次使用把启动目录登记为默认工作区 `default-workspace`、`defaultWorkspaceId` 删除后保留不重建，兼容旧数组格式）＋ `WorkspaceSessionService.java`（按 cwd 重建会话经 `state.swap()` 广播）；`AgentSession.createWeb(args, cwd)`／`SessionPersistence.resolvePersistentWeb(session, args, cwd)` 为 cwd 注入缝。desktop 原生目录选择待联网加 `tauri-plugin-dialog` |
 | 前端面板：树 / fork 可视化 | `client/panels/tree.ts:1`（137 行） |
 | 前端面板：会话统计弹层 | `client/panels/stats.ts:1`（68 行） |
-| 前端面板：设置（web 子集 6 项） | `client/panels/settings.ts:1`（73 行） |
+| 前端：设置弹窗（参考 dsh 形态） | `client/panels/settings.ts`：800px 模态 + 左导航 + 右内容；分类 General（6 项即时写）/ Model（API base URL+key）/ Extensions（复用 `renderExtensionList`）；`app.css` `.settings-modal` 系列样式。工作区不在设置内——常驻侧栏 `panels/workspaces.ts`，标题显示当前工作区名（无登记 = Default workspace） |
 | 前端：静默钟 + 三点等待指示（全 UI 唯一等待指示） | `client/main.ts:56-105,703-708` |
 | 前端：错误块内联 + Retry 按钮 | `client/main.ts:845-857` |
 | 前端：移动端侧栏覆盖层 / Tailwind 响应式 | `client/app.css`（675 行）、`vite.config.ts:5`（`@tailwindcss/vite`） |

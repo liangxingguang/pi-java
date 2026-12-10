@@ -261,6 +261,32 @@ class DefaultProvidersTest {
         assertThat(calls).containsExactly("beta");
     }
 
+    /** Web 设置面板改 baseUrl/apiKey 后，下一条请求必须读到新值（无需重启会话）。 */
+    @Test
+    void streamFnReadsSettingsOnEveryRequest() {
+        var registry = ProviderRegistry.create();
+        var alpha = new RecordingProvider("alpha", new ArrayList<>());
+        registry.register(alpha);
+        var settings = new Settings();
+        settings.defaultBaseUrl = "https://first.example/v1";
+        settings.defaultApiKey = "key-first";
+        var args = ArgsParser.parse(new String[] {"--provider", "alpha"});
+        var streamFn = DefaultProviders.streamFnFor(args, "alpha", registry, () -> settings,
+            "session-1");
+
+        streamFn.stream(ModelId.of("alpha", "alpha-model"), Context.of(List.of()),
+            StreamOptions.defaults());
+        settings.defaultBaseUrl = "https://second.example/v1";
+        settings.defaultApiKey = "key-second";
+        streamFn.stream(ModelId.of("alpha", "alpha-model"), Context.of(List.of()),
+            StreamOptions.defaults());
+
+        assertThat(alpha.optionsSeen).extracting(ApiOptions::baseUrl)
+            .containsExactly("https://first.example/v1", "https://second.example/v1");
+        assertThat(alpha.optionsSeen).extracting(ApiOptions::apiKey)
+            .containsExactly("key-first", "key-second");
+    }
+
     /**
      * 裁决 ①（§8.31.7）：模型的 provider 未注册 ⇒ 回退会话 provider
      * （不新增硬失败，只在 stderr 留一行警告）。本用例今天就该绿 —— 它钉的是

@@ -84,6 +84,25 @@ function refresh() {
   requestRender();
 }
 
+/** 纯列表内容（供设置弹窗「扩展」分类复用，不含面板壳）。 */
+export function renderExtensionList() {
+  if (loading && !rows) return html`<div class="debug-empty">Loading extensions...</div>`;
+  if (!rows) return html`<div class="debug-empty">No extension data</div>`;
+  if (rows.length === 0) return html`<div class="debug-empty">
+    No extensions loaded. Add one with <code>-e &lt;path&gt;</code>, keep a JAR on
+    the classpath, or run <code>pi-java install &lt;source&gt;</code>.
+  </div>`;
+  return html`${rows.map(renderRow)}`;
+}
+
+/** 确保扩展数据已拉取（设置弹窗打开时调用）。 */
+export function ensureExtensions(): void {
+  if (rows === null && !loading) {
+    loading = true;
+    send({ type: "getExtensions" });
+  }
+}
+
 function renderRow(e: ExtensionInfo) {
   return html`
     <div class="ext-row ${e.loaded ? "" : "ext-row-idle"}">

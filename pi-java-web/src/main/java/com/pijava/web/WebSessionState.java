@@ -1,5 +1,6 @@
 package com.pijava.web;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -25,12 +26,18 @@ final class WebSessionState {
 
     private final Args args;
     private final SessionInsightsService insights;
+    final WorkspaceRegistry workspaces = new WorkspaceRegistry();
+    private volatile String currentWorkspaceId;
     private volatile AgentSession session;
     private final List<WebDispatcher> dispatchers = new CopyOnWriteArrayList<>();
 
     WebSessionState(Args args) {
         this.args = args;
         this.insights = new SessionInsightsService(args);
+        // 首次使用：把启动目录登记为默认工作区（对齐 dsh 的 defaultWorkspace）。
+        var startup = Path.of(System.getProperty("user.dir")).toString();
+        var base = workspaces.ensureDefault(startup);
+        this.currentWorkspaceId = base == null ? workspaces.defaultId() : base.id();
     }
 
     /** 测试缝：直接种入已建会话（不走 {@link #ensure} 的 createWeb）。 */
@@ -38,6 +45,8 @@ final class WebSessionState {
         this.args = args;
         this.insights = new SessionInsightsService(args);
         this.session = existing;
+        // 测试缝：不落盘默认工作区，避免污染真实 ~/.pi-java。
+        this.currentWorkspaceId = null;
     }
 
     /** 跨会话洞察扫描器（进程内缓存，随服务端共享）。 */
@@ -56,6 +65,15 @@ final class WebSessionState {
     /** 当前共享会话（权威读点；dispatcher 内部视图由 {@link #swap} 同步）。 */
     AgentSession session() {
         return session;
+    }
+
+    /** 当前工作区 id（null = 默认启动目录）。 */
+    String currentWorkspaceId() {
+        return currentWorkspaceId;
+    }
+
+    void currentWorkspaceId(String id) {
+        this.currentWorkspaceId = id;
     }
 
     void attach(WebDispatcher dispatcher) {

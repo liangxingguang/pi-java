@@ -38,7 +38,9 @@ export type ClientMessage =
   | { type: "getSettings" }
   | { type: "setSetting"; key: string; value: string }
   // ── 扩展面板：已加载 / 已安装扩展清单 ──
-  | { type: "getExtensions" };
+  | { type: "getExtensions" }
+  // ── 工作区（web 独有）：action=list/add/rename/remove/switch ──
+  | { type: "workspaceCommand"; action: string; id?: string; path?: string; title?: string };
 
 // ── Server → Client messages ──
 
@@ -82,6 +84,12 @@ export interface CommitInfo {
 export interface SkillInfo {
   name: string;
   description: string;
+}
+
+export interface WorkspaceEntry {
+  id: string;
+  path: string;
+  title: string;
 }
 
 // ── 扩展面板：已加载 / 已安装扩展清单（web 独有面）──
@@ -231,7 +239,7 @@ export type ServerMessage =
   // ── Stage B ──
   | { type: "dirListing"; path: string; entries: DirEntry[] }
   | { type: "fileContent"; path: string; content: string; truncated: boolean }
-  | { type: "gitStatusResult"; cwd: string; status: StatusEntry[] }
+  | { type: "gitStatusResult"; cwd: string; repo: boolean; reason?: string | null; status: StatusEntry[] }
   | { type: "gitDiffResult"; file?: string; staged: boolean; diff: string }
   | { type: "gitHistoryResult"; file?: string; commits: CommitInfo[] }
   // ── Stage C ──
@@ -249,7 +257,8 @@ export type ServerMessage =
   // ── Phase 3：设置 ──
   | { type: "settingsState"; settings: Record<string, string> }
   // ── 扩展面板：已加载 / 已安装扩展清单 ──
-  | { type: "extensions"; extensions: ExtensionInfo[] };
+  | { type: "extensions"; extensions: ExtensionInfo[] }
+  | { type: "workspaceList"; workspaces: WorkspaceEntry[]; currentWorkspaceId?: string };
 
 export interface SerializedAgentState {
   messages: any[];
