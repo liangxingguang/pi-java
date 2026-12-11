@@ -5,7 +5,7 @@ on:
     tags: ['desktop-*']
 
 permissions:
-  contents: read
+  contents: write   # 创建 GitHub Release 需要写权限
 
 jobs:
   windows:
@@ -56,8 +56,22 @@ jobs:
           cp pi-java-desktop/src-tauri/target/release/pi-java-desktop.exe desktop-package/
           cp -R pi-java-dist/target/desktop-resources desktop-package/
 
+      - name: Zip desktop package
+        shell: pwsh
+        run: Compress-Archive -Path 'desktop-package/*' -DestinationPath 'pi-java-desktop-windows.zip'
+
       - name: Upload desktop package
         uses: actions/upload-artifact@v4
         with:
           name: pi-java-desktop-windows
-          path: desktop-package/*
+          path: |
+            pi-java-desktop-windows.zip
+            desktop-package/*
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: pi-java-desktop-windows.zip
+          generate_release_notes: true
+          draft: false
+          fail_on_unmatched_files: true

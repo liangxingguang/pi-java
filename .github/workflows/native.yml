@@ -6,6 +6,9 @@ on:
   push:
     tags: ['native-*']
 
+permissions:
+  contents: write   # 创建 GitHub Release 需要写权限
+
 jobs:
   native:
     name: Native build (${{ matrix.os }})
@@ -36,13 +39,31 @@ jobs:
       - name: Build native image (pi-java)
         run: ./mvnw -Pnative clean package --batch-mode
 
+      - name: Stage native binary
+        shell: bash
+        run: |
+          BIN=pi-java-dist/target/pi-java
+          [[ -f "$BIN" ]] || BIN=pi-java-dist/target/pi-java.exe
+          mkdir -p native-package
+          cp "$BIN" native-package/
+
+      - name: Zip native binary (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: Compress-Archive -Path 'native-package/*' -DestinationPath 'pi-java-native-windows.zip'
+
+      - name: Tar native binary (Linux)
+        if: matrix.os != 'windows-latest'
+        shell: bash
+        run: tar -czf pi-java-native-linux.tar.gz -C native-package .
+
       - name: Upload native binary
         uses: actions/upload-artifact@v4
         with:
           name: pi-java-native-${{ matrix.os }}
           path: |
-            pi-java-dist/target/pi-java
-            pi-java-dist/target/pi-java.exe
+            pi-java-native-linux.tar.gz
+            pi-java-native-windows.zip
 
       - name: Native smoke (shared stage-1 matrix)
         shell: bash
@@ -52,3 +73,26 @@ jobs:
           bash native-smoke.sh "$BIN"
 
       # TODO: `pi-ai` 原生产物（pi-java-ai 模块尚需补 shade + native-image）。
+
+  release:
+    name: Publish GitHub Release
+    needs: native
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all native binaries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: pi-java-native-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: List release assets
+        run: ls -la release-assets
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-assets/*
+          generate_release_notes: true
+          draft: false
+          fail_on_unmatched_files: true
