@@ -8,9 +8,26 @@ permissions:
   contents: write   # 创建 GitHub Release 需要写权限
 
 jobs:
-  windows:
-    name: Build Tauri shell on windows-latest
-    runs-on: windows-latest
+  build:
+    name: Build (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: windows-x64
+            binary: pi-java-desktop.exe
+            asset: pi-java-desktop-windows-x64.zip
+          - os: ubuntu-latest
+            target: linux-x64
+            binary: pi-java-desktop
+            asset: pi-java-desktop-linux-x64.tar.gz
+          # macos-14 = arm64，与 dist.sh native 产出的 macos-aarch64 对应。
+          - os: macos-14
+            target: macos-aarch64
+            binary: pi-java-desktop
+            asset: pi-java-desktop-macos-aarch64.tar.gz
 
     steps:
       - uses: actions/checkout@v4
@@ -34,6 +51,12 @@ jobs:
           cache: npm
           cache-dependency-path: pi-java-desktop/package-lock.json
 
+      - name: Install Linux Tauri dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+
       - name: Build JVM backend
         shell: bash
         env:
@@ -53,25 +76,45 @@ jobs:
         shell: bash
         run: |
           mkdir -p desktop-package
-          cp pi-java-desktop/src-tauri/target/release/pi-java-desktop.exe desktop-package/
+          cp "pi-java-desktop/src-tauri/target/release/${{ matrix.binary }}" desktop-package/
           cp -R pi-java-dist/target/desktop-resources desktop-package/
 
-      - name: Zip desktop package
+      - name: Zip desktop package (Windows)
+        if: matrix.os == 'windows-latest'
         shell: pwsh
-        run: Compress-Archive -Path 'desktop-package/*' -DestinationPath 'pi-java-desktop-windows.zip'
+        run: Compress-Archive -Path 'desktop-package/*' -DestinationPath '${{ matrix.asset }}'
+
+      - name: Tar desktop package (Linux/macOS)
+        if: matrix.os != 'windows-latest'
+        shell: bash
+        run: tar -czf '${{ matrix.asset }}' -C desktop-package .
 
       - name: Upload desktop package
         uses: actions/upload-artifact@v4
         with:
-          name: pi-java-desktop-windows
-          path: |
-            pi-java-desktop-windows.zip
-            desktop-package/*
+          name: pi-java-desktop-${{ matrix.target }}
+          path: ${{ matrix.asset }}
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all desktop packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: pi-java-desktop-*
+          merge-multiple: true
+          path: release-assets
+
+      - name: List release assets
+        run: ls -la release-assets
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: pi-java-desktop-windows.zip
+          files: release-assets/*
           generate_release_notes: true
           draft: false
           fail_on_unmatched_files: true
