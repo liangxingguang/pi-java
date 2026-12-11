@@ -1,38 +1,16 @@
-// 扩展面板：展示本次会话已加载的扩展，以及包里 resolve 出但没加载的已安装扩展。
+// 扩展清单数据源（仅在设置弹窗「Extensions」分类展示，无独立面板）。
 import { html, nothing } from "lit";
-import { icon } from "@mariozechner/mini-lit";
-import { X, RefreshCw } from "lucide";
 
 import type { ExtensionInfo } from "../../shared/protocol.js";
 import { send, requestRender } from "../runtime.js";
 
-let extensionsOpen = false;
 let loading = false;
 let rows: ExtensionInfo[] | null = null;
 
-export function isExtensionsOpen(): boolean {
-  return extensionsOpen;
-}
-
-export function toggleExtensions() {
-  if (!extensionsOpen) {
-    rows = null;
-    loading = true;
-    send({ type: "getExtensions" });
-  } else {
-    loading = false;
-  }
-  extensionsOpen = !extensionsOpen;
-  requestRender();
-}
-
-/** 会话换实例（new/fork/load）后清单会变，重新拉一遍。 */
-export function onSessionChanged() {
-  if (!extensionsOpen) return;
+/** 会话换实例（new/fork/load）后清单会变：标记失效，下次打开设置时重新拉。 */
+export function onSessionChanged(): void {
   rows = null;
-  loading = true;
-  send({ type: "getExtensions" });
-  requestRender();
+  loading = false;
 }
 
 /** 处理 extensions 服务端消息。 */
@@ -42,49 +20,7 @@ export function onExtensions(extensions: ExtensionInfo[]): void {
   requestRender();
 }
 
-export function renderExtensionsPanel() {
-  if (!extensionsOpen) return nothing;
-  const list = rows || [];
-  const loadedCount = list.filter((e) => e.loaded).length;
-  return html`
-    <div class="history-overlay open" @click=${toggleExtensions}></div>
-    <div class="stats-panel open" style="width:480px">
-      <div class="history-header">
-        <span style="font-size:13px;font-weight:600;color:var(--foreground)">
-          Extensions
-          ${rows
-            ? html`<span class="ext-summary">${loadedCount} loaded / ${list.length} installed</span>`
-            : nothing}
-        </span>
-        <div style="display:flex;align-items:center;gap:4px">
-          <button class="history-header-btn" title="Reload list" @click=${refresh}>${icon(RefreshCw, "sm")}</button>
-          <button class="history-header-btn" @click=${toggleExtensions} title="Close">${icon(X, "sm")}</button>
-        </div>
-      </div>
-      <div class="stats-body ext-body">
-        ${loading && !rows
-          ? html`<div class="debug-empty">Loading extensions...</div>`
-          : !rows
-            ? html`<div class="debug-empty">No extension data</div>`
-            : list.length === 0
-              ? html`<div class="debug-empty">
-                  No extensions loaded. Add one with <code>-e &lt;path&gt;</code>, keep a JAR on
-                  the classpath, or run <code>pi-java install &lt;source&gt;</code>.
-                </div>`
-              : list.map(renderRow)}
-      </div>
-    </div>
-  `;
-}
-
-function refresh() {
-  rows = null;
-  loading = true;
-  send({ type: "getExtensions" });
-  requestRender();
-}
-
-/** 纯列表内容（供设置弹窗「扩展」分类复用，不含面板壳）。 */
+/** 扩展列表内容（供设置弹窗渲染）。 */
 export function renderExtensionList() {
   if (loading && !rows) return html`<div class="debug-empty">Loading extensions...</div>`;
   if (!rows) return html`<div class="debug-empty">No extension data</div>`;
@@ -92,7 +28,11 @@ export function renderExtensionList() {
     No extensions loaded. Add one with <code>-e &lt;path&gt;</code>, keep a JAR on
     the classpath, or run <code>pi-java install &lt;source&gt;</code>.
   </div>`;
-  return html`${rows.map(renderRow)}`;
+  const loaded = rows.filter((e) => e.loaded).length;
+  return html`
+    <div class="history-hint">${loaded} loaded / ${rows.length} installed</div>
+    ${rows.map(renderRow)}
+  `;
 }
 
 /** 确保扩展数据已拉取（设置弹窗打开时调用）。 */

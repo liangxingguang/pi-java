@@ -3,7 +3,7 @@ import "./app.css";
 
 import { html, render, nothing } from "lit";
 import { icon } from "@mariozechner/mini-lit";
-import { ChevronDown, Plus, History, PanelLeftClose, Menu, Code2, GitFork, Download, Pencil, Info, Send, Compass, Settings, BarChart3, Puzzle } from "lucide";
+import { ChevronDown, Plus, History, PanelLeftClose, Menu, Code2, GitFork, Download, Pencil, Info, Send, Compass, Settings, BarChart3 } from "lucide";
 
 import type { AgentMessage } from "@mariozechner/pi-agent-core";
 import type { ToolResultMessage } from "@mariozechner/pi-ai";
@@ -851,14 +851,6 @@ function renderApp() {
 
         <button
           class="p-1.5 rounded hover:bg-accent transition-colors shrink-0"
-          title="Extensions (loaded / installed)"
-          @click=${extensionsPanel.toggleExtensions}
-        >
-          ${extensionsPanel.isExtensionsOpen() ? icon(PanelLeftClose, "sm") : icon(Puzzle, "sm")}
-        </button>
-
-        <button
-          class="p-1.5 rounded hover:bg-accent transition-colors shrink-0"
           title="Settings"
           @click=${settingsPanel.toggleSettings}
         >
@@ -967,8 +959,6 @@ function renderApp() {
     ${contextPanel.renderContextPanel()}
 
     ${insightsPanel.renderInsightsPanel()}
-
-    ${extensionsPanel.renderExtensionsPanel()}
 
     ${settingsPanel.renderSettingsPanel()}
   `;
