@@ -147,18 +147,36 @@ class MessageEndReplacementTest {
                     && text.text().equals("leak")));
     }
 
+    @Test
+    void requestCarriesTheToolSchema() {
+        var requests = new CopyOnWriteArrayList<List<Message>>();
+        var toolNames = new CopyOnWriteArrayList<List<String>>();
+        var h = harness(requests, toolNames, scripted(List.of(textTurn("answer"))));
+
+        h.prompt(AgentHarness.DEFAULT_LANE, "go", List.of(), null);
+
+        assertThat(toolNames).hasSize(1);
+        assertThat(toolNames.get(0)).as("请求上下文带工具本体").contains("tool");
+    }
+
     // ═══════════════════════════════════════════════════════════
     // 夹具
     // ═══════════════════════════════════════════════════════════
 
     private static AgentHarness harness(CopyOnWriteArrayList<List<Message>> requests,
                                         StreamFn script) {
+        return harness(requests, null, script);
+    }
+
+    private static AgentHarness harness(CopyOnWriteArrayList<List<Message>> requests,
+                                        CopyOnWriteArrayList<List<String>> toolNames,
+                                        StreamFn script) {
         var registry = new ToolRegistry(null);
         var tool = tool();
         registry.register(tool);
         var context = new ToolContext(System.getProperty("java.io.tmpdir"), Map.of(),
             new DefaultShellExecutor(), new DefaultFileSystem());
-        var capturing = capturing(requests, script);
+        var capturing = capturing(requests, toolNames, script);
         return AgentHarness.create(new HarnessConfig(
             capturing, MODEL, ModelThinkingLevel.off(), "", Set.of(tool), 200_000,
             registry, context, null, null, Map.of(),
@@ -167,9 +185,14 @@ class MessageEndReplacementTest {
             event -> { }));
     }
 
-    private static StreamFn capturing(List<List<Message>> requests, StreamFn inner) {
+    private static StreamFn capturing(List<List<Message>> requests,
+                                      List<List<String>> toolNames, StreamFn inner) {
         return (model, context, options) -> {
             requests.add(List.copyOf(context.messages()));
+            if (toolNames != null) {
+                toolNames.add(context.tools() == null ? List.of()
+                    : context.tools().stream().map(AgentTool::name).toList());
+            }
             return inner.stream(model, context, options);
         };
     }

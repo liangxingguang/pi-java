@@ -6,7 +6,7 @@
 >
 > 【范围裁决】用户明确：**不考虑存量消息**。不为旧会话里没有工具声明的 transcript 做兼容回退；本方案只保证修复后的新会话/新转录正确。
 >
-> 【状态】已实现（2026-12-11，测试补齐 2026-12-12）：L1/L2/L3 全部落地。定向测试 27 例全绿——`DsmlToolCallRecoveryTest` 11（解析/恢复/未知工具名）、`DsmlRecoveryExtensionTest` 7（ServiceLoader 注册、message_end 桥接、`enabled`/`models`/`hideWhileStreaming` 配置门、流式掩码）、`ToolDeclarationResumeTest` 4（落盘含 `toolsAdded`、resume 恰为默认工具集、无 `(none)` 补丁、中途增删与零工具会话）、`MessageEndReplacementTest` 5（替换回流工具分派、处理器单次触发、error 替换收口不执行、role 不一致丢弃、无处理器不变）；`PromptLoadoutTest` 补落盘断言。§5.4 端到端桩（openai-completions 重放）未做，登记为后续项。`pi-java-agent-core`＋`pi-java-coding-agent` 全量 2126 测试（补齐前基线）仅剩 `PackageUpdateTest` 一处既有并发 flaky（单跑通过），与本包无关。未 push。
+> 【状态】已实现（2026-12-11，测试补齐 2026-12-12）：L1/L2/L3 全部落地。定向测试 28 例全绿——`DsmlToolCallRecoveryTest` 11（解析/恢复/未知工具名）、`DsmlRecoveryExtensionTest` 7（ServiceLoader 注册、message_end 桥接、`enabled`/`models`/`hideWhileStreaming` 配置门、流式掩码）、`ToolDeclarationResumeTest` 4（落盘含 `toolsAdded`、resume 恰为默认工具集、无 `(none)` 补丁、中途增删与零工具会话）、`MessageEndReplacementTest` 6（替换回流工具分派、处理器单次触发、error 替换收口不执行、role 不一致丢弃、请求体带工具本体、无处理器不变）；`PromptLoadoutTest` 补落盘断言。§5.4 端到端桩（openai-completions 重放）未做，登记为后续项。`pi-java-agent-core`＋`pi-java-coding-agent` 全量 2126 测试（补齐前基线）仅剩 `PackageUpdateTest` 一处既有并发 flaky（单跑通过），与本包无关。未 push。
 
 ## 1. 目标与非目标
 
@@ -173,9 +173,9 @@ pi-java 的 `message_end` 替换只影响：
 | 键 | 默认 | 含义 |
 |---|---|---|
 | `enabled` | `true` | 关闭后不解析、不注册 transformer；同时是本扩展的回退开关 |
-| `models` | 未设置 | 模型 id 的正则片段，忽略大小写；未设置时对所有模型生效（与 `pi-dsml` 一致，解析只在命中 DSML 标记时才发生） |
+| `models` | 未设置 | 匹配 **`provider/model` 拼接串**（如 `ark-code/ark-code-latest`）的正则片段，find 语义、忽略大小写；未设置时对所有模型生效（与 `pi-dsml` 一致，解析只在命中 DSML 标记时才发生） |
 | `hideWhileStreaming` | `true` | 是否注册流式显示 transformer |
-| `debug` | `false` | 输出恢复与清理的数量 |
+| `debug` | `false` | 输出一条恢复日志，含恢复出的调用数量（`recovered=N tool call(s)`） |
 
 注册方式：内置扩展，经 `META-INF/services/com.pijava.coding.agent.extension.PiExtension` 注册，默认激活。
 
@@ -197,7 +197,7 @@ pi-java 的 `message_end` 替换只影响：
 | 零工具会话（`--no-tools`）resume | 激活集仍为空。 |
 | 落盘去重 | 同一时间戳的 system 补丁在转录里只有一条。 |
 | resume 后 prompt loadout | 不再生成 `<tools>(none)</tools>` 补丁。 |
-| 模型请求体 | tools schema 存在，且包含 bash。用例放在 `pi-java-coding-agent`，经注入的 provider 读取 `StreamRequest` 的工具表。 |
+| 模型请求体 | tools schema 存在且含目标工具。断言点在 `pi-java-agent-core` 的 `MessageEndReplacementTest`（capturing StreamFn 直接读 `Context.tools()`——工具本体只在该记录上，provider 边界才投影成定义）；coding-agent 层由激活集、`toolsAdded` 落盘与转录重放三处间接保证。 |
 | 存量 transcript | 明确不在范围，不写兼容测试。 |
 
 ### 5.2 L2 回归

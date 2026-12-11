@@ -52,7 +52,11 @@ public final class DsmlRecoveryExtension implements PiExtension {
                     return null;
                 }
                 if (options.debug()) {
-                    System.err.println("[dsml-recovery] recovered assistant message at message_end");
+                    long calls = recovered.content().stream()
+                        .filter(com.pijava.ai.message.ContentBlock.ToolUseContent.class::isInstance)
+                        .count();
+                    System.err.println("[dsml-recovery] recovered=" + calls
+                        + " tool call(s) at message_end");
                 }
                 return new ExtensionResults.MessageEndEventResult(recovered);
             });
