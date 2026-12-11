@@ -128,6 +128,12 @@ public final class PiLaneEngine {
         // 故此处不会读到陈旧输入。
         var promptMessage = HarnessUtils.buildUserMessage(prompt, images == null ? List.of() : images);
         var firstLoadout = assembler.promptLoadout(lane, lane.messages);
+        // B312 L1（docs/34 §4.1）：段补丁在**落盘之前**先合并工具声明。否则 startRun 写下的
+        // 是没有 toolsAdded/toolsRemoved 的版本，循环内 declareToolChanges 生成的声明副本又会
+        // 因时间戳相同被 sink 抑制 —— 转录里永远缺声明，resume 后工具集为空。
+        if (firstLoadout != null) {
+            firstLoadout = withDeclaredTools(lane, firstLoadout);
+        }
         var run = lifecycle.startRun(laneName, promptMessage, firstLoadout);
         // 起手把用户 entry 交给 sink 在 `message_end` 上写；这里直接拿**同一个对象**当 PiLoop
         // 的 prompt，sink 按引用抑制重复写入（PiLoop 会为 prompt 发 message_start/end）。
@@ -327,6 +333,21 @@ public final class PiLaneEngine {
         var config = laneConfig.configFor(laneName, lane, sink);
         var runContext = new Context(systemPrompt, new ArrayList<>(lane.messages), tools);
         return new Pass(sink, config, runContext, passPrompts);
+    }
+
+    /**
+     * B312 L1：把工具增删合并进**即将落盘**的段补丁。
+     *
+     * <p>基准与随后 {@link #startPass} 交给循环的一致：{@code lane.messages} +
+     * {@code activeTools(lane)}。补丁本身是 pending 里的唯一 system 消息，
+     * {@link ToolChangeDeclaration#declare} 会以它为锚点、剥掉其工具字段后重算，
+     * 因此结果恰好是「本转录相对可执行集的差」。</p>
+     */
+    private Message.SystemMessage withDeclaredTools(LaneState lane,
+                                                    Message.SystemMessage loadout) {
+        var context = new Context(null, new ArrayList<>(lane.messages), activeTools(lane));
+        var declared = ToolChangeDeclaration.declare(context, List.<Message>of(loadout));
+        return declared.get(0) instanceof Message.SystemMessage system ? system : loadout;
     }
 
     /** 段补丁消息前置进本 pass 的 pending（pi 的 {@code messages.unshift(updateMessage)}）。 */

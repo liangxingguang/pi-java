@@ -93,6 +93,19 @@ public final class PiLoop {
     public interface Sink {
         /** 同步接收一个事件（pi 的 {@code emit} 是 async，pi-java 侧全部同步）。 */
         void emit(Event event);
+
+        /**
+         * B312 L2（docs/34 §4.2）：助手终局消息的**替换缝**。
+         *
+         * <p>pi 的 {@code message_end} 处理器原地替换 {@code message}，随后
+         * {@code runAgentLoop} 用同一个对象做工具分派。java 的 {@code emit} 是 {@code void}，
+         * 替换结果回不到循环，故单独开这个入口：{@link PiLoopRunner} 在写工作副本与发
+         * {@code message_start}/{@code message_end} <b>之前</b>调用它，返回值即本轮定案消息。
+         * 默认实现原样返回（无替换时行为逐字不变）。</p>
+         */
+        default Message finalizeAssistantMessage(Message message) {
+            return message;
+        }
     }
 
     // ═══════════════════════════════════════════════════════════════

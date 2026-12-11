@@ -150,11 +150,16 @@ final class PiLaneSink implements PiLoop.Sink {
                 // 只把 pi role 交给钩上下文；message 本体与下游事件不变。
                 String role = lane.customOrigins.containsKey(end.message())
                     ? "custom" : end.message().role();
-                var replaced = ctx.hookSystem().fireMessageEnd(laneName,
-                    new MessageEndContext(laneName, lane.runId, end.message(), role));
-                if (replaced != null) {
-                    end = new PiLoop.Event.MessageEnd(replaced);
-                    event = end;
+                // B312 L2：assistant 的替换由 PiLoopRunner 在定案时经
+                // finalizeAssistantMessage 完成（结果已进工作副本与事件），这里不再重复触发，
+                // 否则同一消息的扩展处理器会跑两次。
+                if (!"assistant".equals(role)) {
+                    var replaced = ctx.hookSystem().fireMessageEnd(laneName,
+                        new MessageEndContext(laneName, lane.runId, end.message(), role));
+                    if (replaced != null) {
+                        end = new PiLoop.Event.MessageEnd(replaced);
+                        event = end;
+                    }
                 }
                 onMessageEnd(end.message());
             }
@@ -177,6 +182,23 @@ final class PiLaneSink implements PiLoop.Sink {
     // ═══════════════════════════════════════════════════════════
     // 消息生命周期
     // ═══════════════════════════════════════════════════════════
+
+    /**
+     * B312 L2（docs/34 §4.2）：assistant 终局消息的扩展替换。
+     *
+     * <p>由 {@link PiLoopRunner} 在消息进工作副本/转录/下游事件之前调用，返回值即本轮
+     * 定案消息；{@code null}（无替换）⇒ 原样返回。加锁与 {@link #emit} 同一监视器，
+     * 保证替换与事件串行（处理器只在循环线程上跑）。</p>
+     */
+    @Override
+    public Message finalizeAssistantMessage(Message message) {
+        synchronized (emitLock) {
+            var lane = ctx.requireLane(laneName);
+            var replaced = ctx.hookSystem().fireMessageEnd(laneName,
+                new MessageEndContext(laneName, lane.runId, message, "assistant"));
+            return replaced == null ? message : replaced;
+        }
+    }
 
     private void onMessageEnd(Message message) {
         var lane = ctx.requireLane(laneName);

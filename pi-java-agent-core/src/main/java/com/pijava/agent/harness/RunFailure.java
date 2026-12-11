@@ -56,7 +56,12 @@ final class RunFailure {
      * （{@code 原 docs/31 §8.36.4}）。</p>
      */
     static void settle(LaneState lane, PiLaneSink sink, Throwable thrown) {
-        var failure = synthesize(lane, thrown);
+        var synthesized = synthesize(lane, thrown);
+        // B312 L2：合成失败消息同样走 assistant 的 message_end 替换入口 ——
+        // PiLaneSink 已不再对 assistant MessageEnd 触发扩展处理器，这里不经过它就会漏触发。
+        var finalized = sink.finalizeAssistantMessage(synthesized);
+        var failure = finalized instanceof Message.AssistantMessage assistant
+            ? assistant : synthesized;
         sink.emit(new PiLoop.Event.MessageStart(failure));
         sink.emit(new PiLoop.Event.MessageEnd(failure));
         sink.emit(new PiLoop.Event.TurnEnd(failure, List.of()));

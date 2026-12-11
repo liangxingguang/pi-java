@@ -83,8 +83,10 @@ class CrossExtensionOrderTest {
                 tmp.toUri().toURL(), testClasses.toUri().toURL()},
                 ExtensionManager.class.getClassLoader())) {
             // 批 24：父委托会捎上主源码集的内置 mcp 扩展——按名排除（--no-mcp 同通道）；
-            // 批 27：tool-search 同通道（B162/T7 内置扩展）；B161：codemode 同通道。
-            manager.loadAll(loader, java.util.Set.of("mcp", "tool-search", "codemode"));
+            // 批 27：tool-search 同通道（B162/T7 内置扩展）；B161：codemode 同通道；
+            // B312：dsml-recovery 同通道（内置扩展，会订阅 message_end）。
+            manager.loadAll(loader,
+                java.util.Set.of("mcp", "tool-search", "codemode", "dsml-recovery"));
         }
         assertThat(manager.loadedNames()).containsExactlyInAnyOrder("ext-a", "ext-b");
 

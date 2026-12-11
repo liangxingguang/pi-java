@@ -8,3 +8,6 @@ com.pijava.coding.agent.extension.toolsearch.ToolSearchExtension
 # B4：内置 codemode 扩展（pi extensions/codemode/index.ts:49 对位；builtin:codemode；
 # defaultActive:false ⇒ 注册不激活，经 --tools/defaultTools/setActiveTools/MCP 激活）。
 com.pijava.coding.agent.codemode.CodemodeExtension
+# B312 L3（docs/34）：内置 DSML 恢复扩展（pi-dsml 对位；builtin:dsml-recovery；
+# 默认激活，dsmlRecovery.enabled=false 可整体停用）。
+com.pijava.coding.agent.extension.dsml.DsmlRecoveryExtension

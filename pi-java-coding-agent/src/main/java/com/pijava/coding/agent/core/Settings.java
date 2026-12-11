@@ -84,6 +84,11 @@ public final class Settings {
     public Integer outputPad;
     public Integer autocompleteMaxVisible;
     public Markdown markdown;
+    /**
+     * B312 L3（docs/34 §4.3）：DSML 工具调用恢复配置（键 {@code dsmlRecovery}）。
+     * 全部可选，缺省见 {@code DsmlRecoveryOptions}。
+     */
+    public DsmlRecovery dsmlRecovery;
     public String sessionDir;
     public String sessionBackend;
     public String httpProxy;
@@ -145,6 +150,18 @@ public final class Settings {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record Warnings(
         @JsonProperty("anthropicExtraUsage") Boolean anthropicExtraUsage
+    ) {}
+
+    /**
+     * B312 L3（docs/34 §4.3）：{@code dsmlRecovery} 配置节，对齐第三方包
+     * {@code pi-dsml} 的四键。缺省值由 {@code DsmlRecoveryOptions} 补。
+     */
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    public record DsmlRecovery(
+        @JsonProperty("enabled") Boolean enabled,
+        @JsonProperty("models") List<String> models,
+        @JsonProperty("hideWhileStreaming") Boolean hideWhileStreaming,
+        @JsonProperty("debug") Boolean debug
     ) {}
 
     /**

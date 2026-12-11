@@ -208,7 +208,7 @@ pi-java 的**引擎钩子** = `pi-java-agent-core/.../agent/hook/HookSystem.java
 | 29 | `turn_end` | `:1624` | ✅ | 2 | **对齐** | 批 5 `BoundaryBridge`（`should_stop_after_turn` 钩，位置与 pi finishTurn 包裹同位；顺手修真钩子载荷——旧喂 lane.partial＋空工具结果）；`turnIndex` 与宿主桥共享 |
 | 30 | `message_start` | `:1625` | ✅ | 2 | **对齐** | 批 4 桥接 |
 | 31 | `message_update` | `:1626` | ✅ | **3** | **对齐** | 批 4 桥接：`message` 从 `StreamEvent.partial()` 投影（`Message.AssistantMessage.fromPartial`，验证任务 V1 通过）；无订阅者零投影快走 |
-| 32 | `message_end` | `:1627` | ✅ | 2 | **对齐** | 批 5 裁决①：引擎新钩 `message_end` 在 `PiLaneSink` 前替换（宿主事件在 flush 后、Message 不可变——唯一保语义的缝）；观察/结果同批火一次（宿主桥 case 已删防双发） |
+| 32 | `message_end` | `:1627` | ✅ | 2 | **对齐** | 批 5 裁决①＋**B312**：assistant 在 `PiLoopRunner` 定案时经 `Sink.finalizeAssistantMessage` 替换（返回值进入 `callsOf`／工作副本／下游事件，与 pi 原地替换一致）；user/system/tool/custom 仍在 `PiLaneSink` 替换；观察/结果同批火一次（宿主桥 case 已删防双发） |
 | 33 | `tool_execution_start` | `:1628` | ✅ | 2 | **对齐** | 批 4 桥接（宿主 `SessionRunner.java:231`），字段直译 |
 | 34 | `tool_execution_update` | `:1629` | ✅ | 2 | **对齐** | 批 4 桥接（宿主 `SessionRunner.java:235`）—— 台账 **B46** 的扩展面已补 |
 | 35 | `tool_execution_end` | `:1630` | ✅ | 2 | **对齐** | 批 4 桥接（宿主 `SessionRunner.java:239`）；载荷与 pi types.ts:1086-1097 逐字段一致（`durationMs` 可空直译；pi 的 end 本就无 `args`） |
@@ -238,7 +238,7 @@ pi-java 的**引擎钩子** = `pi-java-agent-core/.../agent/hook/HookSystem.java
 
 | # | 内容 | 等级 |
 |---|---|---|
-| D9 | `message_end` 观察处理器在 sink 时点与结果处理器同批火一次（看到链中值）；pi 观察与结果同序但后续观察看到链终值。替换对宿主监听者/TUI/RPC 的效果与 pi 原地改写一致 | [内部] |
+| D9 | `message_end` 观察处理器与结果处理器同批火一次（看到链中值）；pi 观察与结果同序但后续观察看到链终值。assistant 的替换在 `PiLoopRunner` 定案时（早于 `message_start/end`），其余角色在 sink 时点；替换对宿主监听者/TUI/RPC 的效果与 pi 原地改写一致（B312） | [内部] |
 | D10 | ~~`user_bash` 的 `{operations}` 臂不移植~~ **已闭环（B286，2026-11-19）**：`UserBashEventResult` 改为 sealed 联合（`Operations(ShellExecutor)` / `Result(ShellResult)`），会话 bash 按臂执行并落会话；`spawnHook` 仍无对位（D240） | [内部] |
 | D11 | `before_agent_start` 的 `systemPromptOptions` 可变对象不移植（java 无 BuildSystemPromptOptions 面；selectedTools 编辑臂随之不移植）；`systemPrompt` 覆盖是 harness **全局态**（粘性），非 pi 的 per-prompt options；事件的 `systemPrompt` 是配置原值（渲染拼装在引擎内） | [模型可见：覆盖持续生效] |
 | D12 | `input` 事件 `images` 恒 null；扩展来源消息以 `source="extension"` 进入 processPrompt | [内部，边缘] |

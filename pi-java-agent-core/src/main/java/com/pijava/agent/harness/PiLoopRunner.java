@@ -372,6 +372,12 @@ final class PiLoopRunner {
         // 流中 partial 不盖（与 pi message_update 不可观察一致）。
         finalMessage = finalMessage.withThinkingLevel(
             config.thinking() == null ? "off" : config.thinking().label());
+        // B312 L2（docs/34 §4.2）：message_end 替换必须在写工作副本与发事件**之前**发生，
+        // 返回值才是本轮定案消息 —— 后续 callsOf / TurnEnd / NextTurnContext 都读它。
+        var finalized = emit.finalizeAssistantMessage(finalMessage);
+        if (finalized instanceof Message.AssistantMessage assistant) {
+            finalMessage = assistant;
+        }
         if (addedPartial) {
             messages.set(messages.size() - 1, finalMessage);
         } else {

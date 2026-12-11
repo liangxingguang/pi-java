@@ -74,6 +74,26 @@ class PromptLoadoutTest {
         assertThat(transcriptRoles(h)).containsExactly("system", "user", "assistant");
     }
 
+    @Test
+    void thePersistedStartLoadoutCarriesTheToolDeclaration() {
+        var requests = new CopyOnWriteArrayList<List<Message>>();
+        var h = harness(requests, scripted(List.of(textTurn("answer"))), first());
+
+        h.prompt(AgentHarness.DEFAULT_LANE, "go", List.of(), null);
+
+        var persisted = transcriptOf(h).stream()
+            .filter(Message.SystemMessage.class::isInstance)
+            .map(Message.SystemMessage.class::cast)
+            .toList();
+        assertThat(persisted).as("起手只有一条段补丁").hasSize(1);
+        assertThat(persisted.get(0).toolsAdded())
+            .as("B312 L1：落盘版本必须带工具声明，否则 resume 重放为空")
+            .extracting(d -> d.name()).containsExactly("first");
+        assertThat(com.pijava.ai.api.Transcripts.getCurrentTools(transcriptOf(h)))
+            .as("从转录重放得到的工具集与请求一致")
+            .extracting(d -> d.name()).containsExactly("first");
+    }
+
     /**
      * pi 的 {@code :110-145} —— 切工具之后的**下一个请求**带最小差分补丁，且工具增删合并在同一条上。
      */
