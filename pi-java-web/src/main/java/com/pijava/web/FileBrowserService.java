@@ -7,7 +7,7 @@ import java.util.List;
 
 import com.pijava.agent.tool.DefaultFileSystem;
 import com.pijava.agent.tool.FileSystem;
-import com.pijava.web.WebProtocol.DirEntry;
+import com.pijava.web.WebProtocolDto.DirEntry;
 
 /**
  * 文件浏览器（代码调试，Phase 7 Stage B）。工作区根 = 会话 cwd；

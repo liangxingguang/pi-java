@@ -22,9 +22,9 @@ import com.pijava.coding.agent.core.AgentSession;
 import com.pijava.coding.agent.core.PromptConfig;
 import com.pijava.coding.agent.core.SettingsAccessors;
 import com.pijava.coding.agent.core.SettingsManager;
-import com.pijava.web.WebProtocol.ModelInfo;
-import com.pijava.web.WebProtocol.SerializedAgentState;
-import com.pijava.web.WebProtocol.SessionListItem;
+import com.pijava.web.WebProtocolDto.ModelInfo;
+import com.pijava.web.WebProtocolDto.SerializedAgentState;
+import com.pijava.web.WebProtocolDto.SessionListItem;
 import com.pijava.web.WebProtocol.WebClientMessage;
 import com.pijava.web.WebProtocol.WebServerMessage;
 
@@ -159,6 +159,7 @@ final class WebDispatcher {
                     new WebServerMessage.Extensions(WebExtensions.list(
                         session.extensionSourceInfos(), session.extensionResourcePaths())));
                 case WebClientMessage.WorkspaceCommand c -> workspaces.handle(c);
+                case WebClientMessage.BrowseDir b -> workspaces.browseDir(b.path());
             }
         } catch (Exception e) {
             send.accept(new WebServerMessage.Error(
@@ -415,7 +416,7 @@ final class WebDispatcher {
 
     private WebServerMessage.Skills listSkills() {
         var skills = session.harness().skillManager().all().stream()
-            .map(s -> new WebProtocol.SkillInfo(s.name(), s.description()))
+            .map(s -> new WebProtocolDto.SkillInfo(s.name(), s.description()))
             .toList();
         return new WebServerMessage.Skills(skills);
     }

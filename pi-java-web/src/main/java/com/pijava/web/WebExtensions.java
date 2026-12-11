@@ -13,7 +13,7 @@ import java.util.Map;
 import com.pijava.coding.agent.core.source.SourceInfo;
 import com.pijava.coding.agent.extension.InstalledExtension;
 
-import com.pijava.web.WebProtocol.ExtensionInfo;
+import com.pijava.web.WebProtocolDto.ExtensionInfo;
 
 /**
  * 扩展面板数据源（web 独有面）——把会话的两份<b>既有公开视图</b>合成一张清单：

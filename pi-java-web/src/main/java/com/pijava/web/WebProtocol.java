@@ -12,61 +12,13 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * WebSocket JSON 协议（Phase 7）—— 基线对齐 pi-webui {@code shared/protocol.ts}，
- * 完整功能作协议超集。
- *
- * <p>客户端 → 服务端：{@link WebClientMessage}；服务端 → 客户端：{@link WebServerMessage}。
- * 事件/状态载荷（{@code agentEvent.event}、{@code stateSync.state}）为预序列化的
- * JSON 节点（经 {@code SessionJson.mapper()}），事件字段名对齐 pi-webui 前端
- * {@code handleAgentEvent} / {@code applyStateSync} 期望。</p>
+ * 完整功能作协议超集。客户端→服务端 {@link WebClientMessage}；服务端→客户端
+ * {@link WebServerMessage}。事件/状态载荷为预序列化 JSON 节点（经
+ * {@code SessionJson.mapper()}），字段对齐 pi-webui 前端期望。
  */
 public final class WebProtocol {
 
     private WebProtocol() {}
-
-    // ── DTO ─────────────────────────────────────────────────────────────
-
-    /** 模型信息（pi-webui {@code ModelInfo}）。 */
-    public record ModelInfo(String provider, String id, String name) {}
-
-    /** 会话列表项（pi-webui {@code SessionListItem}）。 */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record SessionListItem(
-            String id, String path, String name, String cwd,
-            String created, String modified, int messageCount, String firstMessage) {
-    }
-
-    /** 序列化 agent 状态（pi-webui {@code SerializedAgentState}）。 */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record SerializedAgentState(
-            List<ObjectNode> messages, ModelInfo model, String thinkingLevel,
-            String systemPrompt, boolean isStreaming, ObjectNode streamingMessage,
-            String errorMessage, List<String> tools, String sessionId, String sessionName) {
-    }
-
-    // ── Stage B DTO：文件 / git ─────────────────────────────────────────
-
-    /** 目录项（文件浏览器）。 */
-    public record DirEntry(String name, String kind, long size, long modifiedMs) {}
-
-    /** git status 项（{@code indexStatus}/{@code workTreeStatus}：A/M/D/R/C/U，空 = 无）。 */
-    public record StatusEntry(String path, String indexStatus, String workTreeStatus) {}
-
-    /** git 提交项。 */
-    public record CommitInfo(String id, String message, String author, String date) {}
-
-    /** skill 项（Stage C）。 */
-    public record SkillInfo(String name, String description) {}
-
-    /** 扩展面板项（web 独有面）——{@link WebExtensions} 合成「已加载 + 已安装」视图。
-     * 字段：name/path/source/scope/origin/builtin/loaded/version/description/tools/
-     * commands/providers/skills；详意见 docs/map/05。 */
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record ExtensionInfo(
-            String name, String path, String source, String scope, String origin,
-            boolean builtin, boolean loaded, String version, String description,
-            List<String> tools, List<String> commands, List<String> providers,
-            List<String> skills) {
-    }
 
     // ── 客户端 → 服务端 ─────────────────────────────────────────────────
 
@@ -104,7 +56,8 @@ public final class WebProtocol {
         @JsonSubTypes.Type(value = WebClientMessage.GetSettings.class),
         @JsonSubTypes.Type(value = WebClientMessage.SetSetting.class),
         @JsonSubTypes.Type(value = WebClientMessage.GetExtensions.class),
-        @JsonSubTypes.Type(value = WebClientMessage.WorkspaceCommand.class)
+        @JsonSubTypes.Type(value = WebClientMessage.WorkspaceCommand.class),
+        @JsonSubTypes.Type(value = WebClientMessage.BrowseDir.class)
     })
     public sealed interface WebClientMessage {
 
@@ -281,6 +234,12 @@ public final class WebProtocol {
                 implements WebClientMessage {
             @Override public String type() { return "workspaceCommand"; }
         }
+
+        /** 目录选择浏览（{@code browseDir}）；path 为空 = 文件系统根。 */
+        @JsonTypeName("browseDir")
+        record BrowseDir(String path) implements WebClientMessage {
+            @Override public String type() { return "browseDir"; }
+        }
     }
 
     // ── 服务端 → 客户端 ─────────────────────────────────────────────────
@@ -328,7 +287,7 @@ public final class WebProtocol {
 
         /** 状态快照（{@code stateSync}）。 */
         @JsonTypeName("stateSync")
-        record StateSync(SerializedAgentState state) implements WebServerMessage {
+        record StateSync(WebProtocolDto.SerializedAgentState state) implements WebServerMessage {
             @Override public String type() { return "stateSync"; }
         }
 
@@ -341,14 +300,14 @@ public final class WebProtocol {
         /** 模型列表（{@code models}）。 */
         @JsonTypeName("models")
         @JsonInclude(JsonInclude.Include.NON_NULL)
-        record Models(List<ModelInfo> models, ModelInfo current, String thinkingLevel)
+        record Models(List<WebProtocolDto.ModelInfo> models, WebProtocolDto.ModelInfo current, String thinkingLevel)
                 implements WebServerMessage {
             @Override public String type() { return "models"; }
         }
 
         /** 模型/思考等级变更广播（{@code modelChanged}）。 */
         @JsonTypeName("modelChanged")
-        record ModelChanged(ModelInfo model, String thinkingLevel)
+        record ModelChanged(WebProtocolDto.ModelInfo model, String thinkingLevel)
                 implements WebServerMessage {
             @Override public String type() { return "modelChanged"; }
         }
@@ -361,7 +320,7 @@ public final class WebProtocol {
 
         /** 会话列表（{@code sessions}）——终态全量（渐进臂的收尾帧）。 */
         @JsonTypeName("sessions")
-        record Sessions(List<SessionListItem> sessions, String currentSessionId)
+        record Sessions(List<WebProtocolDto.SessionListItem> sessions, String currentSessionId)
                 implements WebServerMessage {
             @Override public String type() { return "sessions"; }
         }
@@ -372,7 +331,7 @@ public final class WebProtocol {
          会话的活动序部分表。
          */
         @JsonTypeName("sessionsProgress")
-        record SessionsProgress(int loaded, int total, List<SessionListItem> sessions)
+        record SessionsProgress(int loaded, int total, List<WebProtocolDto.SessionListItem> sessions)
                 implements WebServerMessage {
             @Override public String type() { return "sessionsProgress"; }
         }
@@ -387,7 +346,7 @@ public final class WebProtocol {
 
         /** 目录列表响应（{@code dirListing}）。 */
         @JsonTypeName("dirListing")
-        record DirListing(String path, List<DirEntry> entries) implements WebServerMessage {
+        record DirListing(String path, List<WebProtocolDto.DirEntry> entries) implements WebServerMessage {
             @Override public String type() { return "dirListing"; }
         }
 
@@ -400,7 +359,7 @@ public final class WebProtocol {
 
         /** git status 响应（{@code gitStatusResult}）；非仓库用 repo=false + reason 表达，不抛异常。 */
         @JsonTypeName("gitStatusResult")
-        record GitStatusResult(String cwd, boolean repo, String reason, List<StatusEntry> status)
+        record GitStatusResult(String cwd, boolean repo, String reason, List<WebProtocolDto.StatusEntry> status)
                 implements WebServerMessage {
             @Override public String type() { return "gitStatusResult"; }
         }
@@ -414,7 +373,7 @@ public final class WebProtocol {
 
         /** git 历史响应（{@code gitHistoryResult}）。 */
         @JsonTypeName("gitHistoryResult")
-        record GitHistoryResult(String file, List<CommitInfo> commits)
+        record GitHistoryResult(String file, List<WebProtocolDto.CommitInfo> commits)
                 implements WebServerMessage {
             @Override public String type() { return "gitHistoryResult"; }
         }
@@ -443,7 +402,7 @@ public final class WebProtocol {
 
         /** skill 列表（{@code skills}）。 */
         @JsonTypeName("skills")
-        record Skills(List<SkillInfo> skills) implements WebServerMessage {
+        record Skills(List<WebProtocolDto.SkillInfo> skills) implements WebServerMessage {
             @Override public String type() { return "skills"; }
         }
 
@@ -456,7 +415,7 @@ public final class WebProtocol {
         /** 会话统计快照（{@code sessionStats}）。 */
         @JsonTypeName("sessionStats")
         record SessionStats(String sessionId, String name, int messageCount, int entryCount,
-                            ModelInfo model, String thinkingLevel) implements WebServerMessage {
+                            WebProtocolDto.ModelInfo model, String thinkingLevel) implements WebServerMessage {
             @Override public String type() { return "sessionStats"; }
         }
 
@@ -481,14 +440,15 @@ public final class WebProtocol {
 
         /** 扩展清单快照（{@code extensions}，扩展面板数据源）。 */
         @JsonTypeName("extensions")
-        record Extensions(List<ExtensionInfo> extensions) implements WebServerMessage {
+        record Extensions(List<WebProtocolDto.ExtensionInfo> extensions) implements WebServerMessage {
             @Override public String type() { return "extensions"; }
         }
 
         /** 工作区列表（{@code workspaceList}，web 独有面）。 */
         @JsonTypeName("workspaceList")
         record WorkspaceList(List<WorkspaceProtocol.WorkspaceEntry> workspaces,
-                             String currentWorkspaceId) implements WebServerMessage {
+                             String currentWorkspaceId, String defaultWorkspaceId)
+                implements WebServerMessage {
             @Override public String type() { return "workspaceList"; }
         }
     }

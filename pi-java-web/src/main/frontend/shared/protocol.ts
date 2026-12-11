@@ -40,7 +40,8 @@ export type ClientMessage =
   // ── 扩展面板：已加载 / 已安装扩展清单 ──
   | { type: "getExtensions" }
   // ── 工作区（web 独有）：action=list/add/rename/remove/switch ──
-  | { type: "workspaceCommand"; action: string; id?: string; path?: string; title?: string };
+  | { type: "workspaceCommand"; action: string; id?: string; path?: string; title?: string }
+  | { type: "browseDir"; path?: string };
 
 // ── Server → Client messages ──
 
@@ -258,7 +259,7 @@ export type ServerMessage =
   | { type: "settingsState"; settings: Record<string, string> }
   // ── 扩展面板：已加载 / 已安装扩展清单 ──
   | { type: "extensions"; extensions: ExtensionInfo[] }
-  | { type: "workspaceList"; workspaces: WorkspaceEntry[]; currentWorkspaceId?: string };
+  | { type: "workspaceList"; workspaces: WorkspaceEntry[]; currentWorkspaceId?: string; defaultWorkspaceId?: string };
 
 export interface SerializedAgentState {
   messages: any[];

@@ -237,6 +237,7 @@ function handleServerMessage(msg: ServerMessage) {
     // ── Stage B：文件 / git（debug 面板）──
     case "dirListing":
       debug.onDirListing(msg.path, msg.entries);
+      workspacesPanel.onDirListing(msg.path, msg.entries);
       break;
 
     case "fileContent":

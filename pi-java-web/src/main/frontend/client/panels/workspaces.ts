@@ -1,21 +1,39 @@
 // 工作区侧栏（web 独有面，dsh 形态）：登记本地目录，切换决定会话 cwd。
 import { html, nothing } from "lit";
 import { icon } from "@mariozechner/mini-lit";
-import { FolderOpen, Plus, Pencil, Trash2 } from "lucide";
+import { FolderOpen, Plus, Pencil, Trash2, Folder } from "lucide";
 
-import type { WorkspaceEntry } from "../../shared/protocol.js";
+import type { WorkspaceEntry, DirEntry } from "../../shared/protocol.js";
 import { send, requestRender } from "../runtime.js";
 
 let workspaces: WorkspaceEntry[] = [];
 let currentId: string | null = null;
+let defaultId: string | null = null;
 let adding = false;
 let editingId: string | null = null;
 let draftPath = "";
 let draftTitle = "";
+// 目录选择弹窗状态
+let browsing = false;
+let browsePath = "";
+let browseEntries: DirEntry[] | null = null;
 
-export function onWorkspaceList(msg: { workspaces: WorkspaceEntry[]; currentWorkspaceId?: string }): void {
+export function onWorkspaceList(msg: {
+  workspaces: WorkspaceEntry[];
+  currentWorkspaceId?: string;
+  defaultWorkspaceId?: string;
+}): void {
   workspaces = msg.workspaces || [];
   currentId = msg.currentWorkspaceId || null;
+  defaultId = msg.defaultWorkspaceId || null;
+  requestRender();
+}
+
+/** 目录浏览结果（browseDir 回包）。 */
+export function onDirListing(path: string, entries: DirEntry[]): void {
+  if (!browsing) return;
+  browsePath = path;
+  browseEntries = entries;
   requestRender();
 }
 
@@ -66,6 +84,65 @@ function cancelDraft(): void {
   requestRender();
 }
 
+function openBrowser(): void {
+  browsing = true;
+  browsePath = "";
+  browseEntries = null;
+  send({ type: "browseDir", path: "" });
+  requestRender();
+}
+
+function closeBrowser(): void {
+  browsing = false;
+  requestRender();
+}
+
+function browseInto(entry: DirEntry): void {
+  const child = browsePath ? `${browsePath.replace(/[\\/]$/, "")}/${entry.name}` : entry.name;
+  send({ type: "browseDir", path: child });
+  requestRender();
+}
+
+function selectBrowsed(): void {
+  if (browsePath) {
+    draftPath = browsePath;
+  }
+  closeBrowser();
+  requestRender();
+}
+
+/** 目录选择弹窗。 */
+function renderBrowser() {
+  if (!browsing) return nothing;
+  return html`
+    <div class="history-overlay open" @click=${closeBrowser}></div>
+    <div class="stats-panel open" style="width:520px" role="dialog" aria-label="Select directory">
+      <div class="history-header">
+        <span style="font-size:13px;font-weight:600">Select directory</span>
+        <button class="history-header-btn" @click=${closeBrowser} title="Close">${icon(FolderOpen, "sm")}</button>
+      </div>
+      <div style="padding:8px 12px;font-size:12px;color:var(--muted-foreground);word-break:break-all">
+        ${browsePath || "File system roots"}
+      </div>
+      <div class="stats-body ext-body" style="min-height:240px;max-height:360px;overflow-y:auto">
+        ${browseEntries === null ? html`<div class="debug-empty">Loading...</div>`
+          : browseEntries.length === 0 ? html`<div class="debug-empty">No subdirectories</div>`
+          : browseEntries.map((e) => html`
+            <button class="history-node" style="width:100%;text-align:left"
+                    @click=${() => browseInto(e)}>
+              ${icon(Folder, "xs")}<span class="truncate">${e.name}</span>
+            </button>
+          `)}
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:6px;padding:10px 12px;border-top:1px solid var(--border)">
+        <button class="text-xs px-2 py-1 rounded border border-border" @click=${closeBrowser}>Cancel</button>
+        <button class="text-xs px-2 py-1 rounded border border-border" @click=${selectBrowsed}
+                .disabled=${!browsePath}>Select current</button>
+      </div>
+    </div>
+  `;
+}
+
 /** 侧栏工作区区块（渲染在 Sessions 标题之上）。 */
 export function renderWorkspaces() {
   return html`
@@ -83,8 +160,12 @@ export function renderWorkspaces() {
       ${(adding || editingId) ? html`
         <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px">
           ${adding ? html`
-            <input type="text" placeholder="Directory path" class="w-full px-2 py-1 text-xs rounded border border-border bg-background text-foreground outline-none"
-              .value=${draftPath} @input=${(e: Event) => { draftPath = (e.target as HTMLInputElement).value; }} />
+            <div style="display:flex;gap:4px">
+              <input type="text" placeholder="Directory path" class="w-full px-2 py-1 text-xs rounded border border-border bg-background text-foreground outline-none"
+                .value=${draftPath} @input=${(e: Event) => { draftPath = (e.target as HTMLInputElement).value; }} />
+              <button class="text-xs px-2 py-1 rounded border border-border" title="Browse directories"
+                      @click=${openBrowser}>…</button>
+            </div>
           ` : nothing}
           <input type="text" placeholder="Display name" class="w-full px-2 py-1 text-xs rounded border border-border bg-background text-foreground outline-none"
             .value=${draftTitle} @input=${(e: Event) => { draftTitle = (e.target as HTMLInputElement).value; }} />
@@ -105,13 +186,16 @@ export function renderWorkspaces() {
                     title="Rename" @click=${(e: Event) => { e.stopPropagation(); startEdit(w); }}>
               ${icon(Pencil, "xs")}
             </button>
-            <button style="border:none;background:transparent;cursor:pointer;padding:2px;color:var(--muted-foreground)"
-                    title="Remove" @click=${(e: Event) => { e.stopPropagation(); command("remove", { id: w.id }); }}>
-              ${icon(Trash2, "xs")}
-            </button>
+            ${w.id === defaultId ? nothing : html`
+              <button style="border:none;background:transparent;cursor:pointer;padding:2px;color:var(--muted-foreground)"
+                      title="Remove" @click=${(e: Event) => { e.stopPropagation(); command("remove", { id: w.id }); }}>
+                ${icon(Trash2, "xs")}
+              </button>
+            `}
           </div>
         `)}
       </div>
+      ${renderBrowser()}
     </div>
   `;
 }

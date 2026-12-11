@@ -5,8 +5,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
-import com.pijava.web.WebProtocol.CommitInfo;
-import com.pijava.web.WebProtocol.StatusEntry;
+import com.pijava.web.WebProtocolDto.CommitInfo;
+import com.pijava.web.WebProtocolDto.StatusEntry;
 
 import org.eclipse.jgit.api.Git;
 import org.eclipse.jgit.api.errors.GitAPIException;

@@ -84,9 +84,9 @@ class WebExtensionsTest {
             List.of(loaded(loadedJar, "local", SourceInfo.Scope.USER)),
             List.of(loadedJar, "/tmp/extensions/alpha.jar"));
 
-        assertThat(rows).extracting(WebProtocol.ExtensionInfo::name)
+        assertThat(rows).extracting(WebProtocolDto.ExtensionInfo::name)
             .containsExactly("zeta", "alpha");
-        assertThat(rows).extracting(WebProtocol.ExtensionInfo::loaded)
+        assertThat(rows).extracting(WebProtocolDto.ExtensionInfo::loaded)
             .containsExactly(true, false);
     }
 
