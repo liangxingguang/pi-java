@@ -105,6 +105,10 @@ final class AgentSessionFactory {
         return create(args, (SessionStartInfo) null);
     }
 
+    private static AgentSession create(Args args, SessionStartInfo startInfo) {
+        return create(args, startInfo, null, System.getProperty("user.dir"));
+    }
+
     /**
      * 批 17（T7，docs/28 §3-T7.1）：交互模式的扩展 UI 构造期注入——pi
      * {@code bindings.uiContext} 构造期传入（agent-session.ts:3260）对位：
@@ -178,15 +182,19 @@ final class AgentSessionFactory {
      */
     static AgentSession createReplacing(Args args, String previousSessionId,
                                         String parentSession) {
-        return create(args, new SessionStartInfo("new", previousSessionId), parentSession);
+        return createReplacing(args, previousSessionId,
+            System.getProperty("user.dir"), parentSession);
     }
 
-    private static AgentSession create(Args args, SessionStartInfo startInfo) {
-        return create(args, startInfo, null);
+    /** Web 工作区：替换式新建时指定新会话 cwd。 */
+    static AgentSession createReplacing(Args args, String previousSessionId,
+                                        String cwd, String parentSession) {
+        return create(args, new SessionStartInfo("new", previousSessionId),
+            parentSession, cwd);
     }
 
     private static AgentSession create(Args args, SessionStartInfo startInfo,
-                                       String parentSessionId) {
+                                       String parentSessionId, String cwd) {
         var settings = SettingsManager.load(args.projectTrustOverride());
         // 批 23（T3）：替换式新建经 cwd 缓存短路（pi projectTrustByCwd——
         // /new 不重问）；缓存未中走完整七级链（无弹窗缝——初始装配已问过）。
@@ -201,7 +209,7 @@ final class AgentSessionFactory {
                 : PersistentSessionRepositories.jsonl(sessionDir.path());
         var session = create(args, handle, DefaultProviders.defaultProviders(effective.catalogBaseUrl),
             new ToolContext(
-                System.getProperty("user.dir"),
+                cwd,
                 Map.of(),
                 new DefaultShellExecutor(effective.shellPath),
                 new DefaultFileSystem()),

@@ -36,7 +36,8 @@ final class WebSessionCommands {
         var previous = base.session();
         var previousId = previous.sessionId();
         // docs/15（B250）：替换式新建＋替换式关闭（shutdown{new, 新 id}）。
-        var next = AgentSession.createReplacing(args, previousId);
+        // 工作区语义：新会话沿用当前登记目录，不回退到进程启动目录。
+        var next = AgentSession.createReplacingForCwd(args, previousId, base.workspacePath());
         try {
             previous.closeForReplacement("new", next.sessionId());
         } catch (Exception ignored) {

@@ -1,5 +1,4 @@
 package com.pijava.coding.agent.core;
-
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.HashSet;
@@ -61,7 +60,6 @@ import com.pijava.coding.agent.theme.Theme;
  * 公开嵌套类型、包私有访问器、public 方法的一行委托。</p>
  */
 public final class AgentSession implements AutoCloseable {
-
     // ── 批 29：包私有协作者（实现簇的新家；壳内仅委托）──
     private final ModelToolControl modelTools = new ModelToolControl(this);
     private final VirtualModelRouting routing = new VirtualModelRouting(this);
@@ -71,7 +69,6 @@ public final class AgentSession implements AutoCloseable {
     private final SessionMessagingLifecycle messaging = new SessionMessagingLifecycle(this);
     private final ExtensionLoading extensions = new ExtensionLoading(this);
     private final SessionDataViews views = new SessionDataViews(this);
-
     private final AgentHarness harness;
     private final SessionServices services;
     private String name;
@@ -127,12 +124,10 @@ public final class AgentSession implements AutoCloseable {
     public SessionServices services() { return services; }
     /** Session display name. */
     public String sessionName() { return name; }
-
     public java.util.List<String> skillWarnings() { return views.skillWarnings(); }
     public void setSkillWarnings(java.util.List<String> w) { views.setSkillWarnings(w); }
     /** The CLI arguments this session was assembled from ({@code /new}). */
     public Args sessionArgs() { return args; }
-
     // ── 公开嵌套类型（API 面，留壳）──
     /** pi {@code navigateTree} 返回：取消旗＋摘要中止旗＋编辑器回填文本＋摘要 entry。
      * 中止区分见 pi :4032/:4069。 */
@@ -183,6 +178,11 @@ public final class AgentSession implements AutoCloseable {
     public static AgentSession createReplacing(Args args, String previousSessionId,
                                                String parentSession) {
         return AgentSessionFactory.createReplacing(args, previousSessionId, parentSession);
+    }
+    /** 指定 cwd 的替换式新建（Web 工作区新会话）。 */
+    public static AgentSession createReplacingForCwd(Args args, String previousSessionId,
+                                                     String cwd) {
+        return AgentSessionFactory.createReplacing(args, previousSessionId, cwd, null);
     }
     /** 委托 {@link AgentSessionFactory}。 */
     public static AgentSession create(Args args, ProviderRegistry providers, ToolContext toolContext) { return AgentSessionFactory.create(args, providers, toolContext); }

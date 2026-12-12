@@ -37,7 +37,13 @@ final class WebSessionState {
         // 首次使用：把启动目录登记为默认工作区（对齐 dsh 的 defaultWorkspace）。
         var startup = Path.of(System.getProperty("user.dir")).toString();
         var base = workspaces.ensureDefault(startup);
-        this.currentWorkspaceId = base == null ? workspaces.defaultId() : base.id();
+        var current = base == null ? workspaces.defaultId() : base.id();
+        // 默认登记被删但 id 保留时，不回退到进程启动目录，改选首个登记。
+        if (current == null || workspaces.find(current) == null) {
+            var first = workspaces.list().stream().findFirst().orElse(null);
+            current = first == null ? null : first.id();
+        }
+        this.currentWorkspaceId = current;
     }
 
     /** 测试缝：直接种入已建会话（不走 {@link #ensure} 的 createWeb）。 */

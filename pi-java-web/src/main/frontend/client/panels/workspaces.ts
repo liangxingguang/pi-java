@@ -43,6 +43,10 @@ function currentName(): string {
   return current ? current.title : "Default workspace";
 }
 
+function hasCurrentWorkspace(): boolean {
+  return currentId !== null && workspaces.some((w) => w.id === currentId);
+}
+
 export function refreshWorkspaces(): void {
   send({ type: "workspaceCommand", action: "list" });
 }
@@ -103,6 +107,26 @@ function browseInto(entry: DirEntry): void {
   requestRender();
 }
 
+/** 上一级目录；已在盘符根/文件系统根时回到根列表（空路径）。 */
+function parentPath(path: string): string {
+  if (!path) return "";
+  const trimmed = path.replace(/[\\/]+$/, "");
+  if (!trimmed || /^[A-Za-z]:$/.test(trimmed)) return "";
+  const slash = Math.max(trimmed.lastIndexOf("/"), trimmed.lastIndexOf("\\"));
+  if (slash < 0) return "";
+  if (slash === 0) return trimmed.startsWith("/") ? "/" : "";
+  const parent = trimmed.slice(0, slash);
+  return /^[A-Za-z]:$/.test(parent) ? `${parent}\\` : parent;
+}
+
+function browseUp(): void {
+  const parent = parentPath(browsePath);
+  browsePath = parent;
+  browseEntries = null;
+  send({ type: "browseDir", path: parent });
+  requestRender();
+}
+
 function selectBrowsed(): void {
   if (browsePath) {
     draftPath = browsePath;
@@ -111,8 +135,8 @@ function selectBrowsed(): void {
   requestRender();
 }
 
-/** 目录选择弹窗。 */
-function renderBrowser() {
+/** 目录选择弹窗（挂到应用根节点，避免被侧栏 transform 变成定位包含块）。 */
+export function renderBrowser() {
   if (!browsing) return nothing;
   return html`
     <div class="history-overlay open" @click=${closeBrowser}></div>
@@ -121,8 +145,10 @@ function renderBrowser() {
         <span style="font-size:13px;font-weight:600">Select directory</span>
         <button class="history-header-btn" @click=${closeBrowser} title="Close">${icon(FolderOpen, "sm")}</button>
       </div>
-      <div style="padding:8px 12px;font-size:12px;color:var(--muted-foreground);word-break:break-all">
-        ${browsePath || "File system roots"}
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 12px;font-size:12px;color:var(--muted-foreground)">
+        <button class="text-xs px-2 py-1 rounded border border-border" @click=${browseUp}
+                .disabled=${!browsePath}>↑ Up</button>
+        <span style="word-break:break-all">${browsePath || "File system roots"}</span>
       </div>
       <div class="stats-body ext-body" style="min-height:240px;max-height:360px;overflow-y:auto">
         ${browseEntries === null ? html`<div class="debug-empty">Loading...</div>`
@@ -157,6 +183,11 @@ export function renderWorkspaces() {
           @click=${startAdd}
         >${icon(Plus, "xs")}</button>
       </div>
+      ${workspaces.length > 0 && !hasCurrentWorkspace() ? html`
+        <div style="font-size:11px;color:var(--muted-foreground);margin-bottom:6px">
+          Click a workspace below to switch.
+        </div>
+      ` : nothing}
       ${(adding || editingId) ? html`
         <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px">
           ${adding ? html`
@@ -179,9 +210,15 @@ export function renderWorkspaces() {
         ${workspaces.map((w) => html`
           <div style="display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:6px;
                       background:${w.id === currentId ? 'var(--accent)' : 'transparent'};cursor:pointer"
+               title="Click to switch workspace"
                @click=${() => command("switch", { id: w.id })}>
             ${icon(FolderOpen, "xs")}
             <span class="truncate flex-1" style="font-size:12px" title=${w.path}>${w.title}</span>
+            <button class="text-xs px-2 py-1 rounded border border-border"
+                    title="Switch to this workspace"
+                    @click=${(e: Event) => { e.stopPropagation(); command("switch", { id: w.id }); }}>
+              Switch
+            </button>
             <button style="border:none;background:transparent;cursor:pointer;padding:2px;color:var(--muted-foreground)"
                     title="Rename" @click=${(e: Event) => { e.stopPropagation(); startEdit(w); }}>
               ${icon(Pencil, "xs")}
@@ -195,7 +232,6 @@ export function renderWorkspaces() {
           </div>
         `)}
       </div>
-      ${renderBrowser()}
     </div>
   `;
 }

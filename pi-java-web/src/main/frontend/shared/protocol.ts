@@ -60,6 +60,9 @@ export interface SessionListItem {
   modified: string;
   messageCount: number;
   firstMessage: string;
+  workspaceId?: string;
+  workspaceTitle?: string;
+  workspacePath?: string;
 }
 
 export interface DirEntry {

@@ -83,7 +83,7 @@ function renderModel() {
     ${TEXT_SETTING_DEFS.map((d) => html`
       <div class="setting-row">
         <label>${d.label}</label>
-        <input class="setting-select" type=${d.type} placeholder=${d.placeholder}
+        <input class="setting-input" type=${d.type} placeholder=${d.placeholder}
           .value=${settingsState?.[d.key] ?? ""}
           @change=${(e: Event) => setSetting(d.key, (e.target as HTMLInputElement).value)} />
       </div>

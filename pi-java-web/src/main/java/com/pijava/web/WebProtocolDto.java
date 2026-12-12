@@ -20,7 +20,8 @@ public final class WebProtocolDto {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record SessionListItem(
             String id, String path, String name, String cwd,
-            String created, String modified, int messageCount, String firstMessage) {}
+            String created, String modified, int messageCount, String firstMessage,
+            String workspaceId, String workspaceTitle, String workspacePath) {}
 
     /** 序列化 agent 状态（pi-webui {@code SerializedAgentState}）。 */
     @JsonInclude(JsonInclude.Include.NON_NULL)

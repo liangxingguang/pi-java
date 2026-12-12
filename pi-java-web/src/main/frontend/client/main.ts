@@ -606,6 +606,29 @@ function sessionTitle(s: SessionListItem): string {
   return `Session ${s.id.slice(0, 8)}`;
 }
 
+interface SessionGroup {
+  key: string;
+  title: string;
+  path?: string;
+  sessions: SessionListItem[];
+}
+
+/** 按服务端标注的工作区分组；未登记工作区按 cwd 归为一组。 */
+function groupSessions(sessions: SessionListItem[]): SessionGroup[] {
+  const groups = new Map<string, SessionGroup>();
+  for (const s of sessions) {
+    const path = s.workspacePath || s.cwd;
+    const key = s.workspaceId || `cwd:${path}`;
+    let group = groups.get(key);
+    if (!group) {
+      group = { key, title: s.workspaceTitle || path || "Other", path, sessions: [] };
+      groups.set(key, group);
+    }
+    group.sessions.push(s);
+  }
+  return Array.from(groups.values());
+}
+
 function renderSidebar() {
   return html`
     <div class="sidebar-inner h-full flex flex-col">
@@ -683,7 +706,9 @@ function renderSidebar() {
             ? sessionList.filter((s) =>
                 sessionTitle(s).toLowerCase().includes(q)
                 || (s.firstMessage || "").toLowerCase().includes(q)
-                || s.id.toLowerCase().includes(q))
+                || s.id.toLowerCase().includes(q)
+                || (s.workspaceTitle || "").toLowerCase().includes(q)
+                || (s.workspacePath || "").toLowerCase().includes(q))
             : sessionList;
           if (filtered.length === 0) {
             return html`
@@ -692,20 +717,31 @@ function renderSidebar() {
               </div>
             `;
           }
-          return filtered.map((s) => html`
-            <button
-              class="session-item ${s.id === currentSessionId ? 'active' : ''}"
-              @click=${() => handleLoadSession(s.path)}
-            >
-              <div class="session-item-title">${sessionTitle(s)}</div>
-              ${s.name && s.firstMessage ? html`
-                <div class="session-item-preview">${truncateText(s.firstMessage, 80)}</div>
-              ` : nothing}
-              <div class="session-item-meta">
-                <span>${s.messageCount} messages</span>
-                <span>${formatRelativeTime(s.modified)}</span>
+          return groupSessions(filtered).map((group) => html`
+            <div class="session-group">
+              <div class="session-group-header" title=${group.path || ""}>
+                <span class="session-group-title">${group.title}</span>
+                <span class="session-group-count">${group.sessions.length}</span>
               </div>
-            </button>
+              ${group.path ? html`
+                <div class="session-group-path" title=${group.path}>${group.path}</div>
+              ` : nothing}
+              ${group.sessions.map((s) => html`
+                <button
+                  class="session-item ${s.id === currentSessionId ? 'active' : ''}"
+                  @click=${() => handleLoadSession(s.path)}
+                >
+                  <div class="session-item-title">${sessionTitle(s)}</div>
+                  ${s.name && s.firstMessage ? html`
+                    <div class="session-item-preview">${truncateText(s.firstMessage, 80)}</div>
+                  ` : nothing}
+                  <div class="session-item-meta">
+                    <span>${s.messageCount} messages</span>
+                    <span>${formatRelativeTime(s.modified)}</span>
+                  </div>
+                </button>
+              `)}
+            </div>
           `);
         })()}
       </div>
@@ -962,6 +998,7 @@ function renderApp() {
     ${insightsPanel.renderInsightsPanel()}
 
     ${settingsPanel.renderSettingsPanel()}
+    ${workspacesPanel.renderBrowser()}
   `;
 
   render(appHtml, app);

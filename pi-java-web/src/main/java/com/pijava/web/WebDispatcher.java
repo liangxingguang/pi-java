@@ -1,11 +1,7 @@
 package com.pijava.web;
 
 import java.nio.file.Path;
-import java.time.Instant;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 import java.util.function.Consumer;
 
 import tools.jackson.databind.ObjectMapper;
@@ -24,7 +20,6 @@ import com.pijava.coding.agent.core.SettingsAccessors;
 import com.pijava.coding.agent.core.SettingsManager;
 import com.pijava.web.WebProtocolDto.ModelInfo;
 import com.pijava.web.WebProtocolDto.SerializedAgentState;
-import com.pijava.web.WebProtocolDto.SessionListItem;
 import com.pijava.web.WebProtocol.WebClientMessage;
 import com.pijava.web.WebProtocol.WebServerMessage;
 
@@ -213,17 +208,8 @@ final class WebDispatcher {
     }
 
     private WebServerMessage.Sessions sessions() {
-        var items = session.listSessionsSummary(workspace().toString()).stream()
-            .map(WebDispatcher::toSessionListItem)
-            .toList();
-        return new WebServerMessage.Sessions(items, session.sessionId());
-    }
-
-    /** 批 22（T1）：SessionSummary ⇒ 线格的共享映射。 */
-    private static SessionListItem toSessionListItem(AgentSession.SessionSummary s) {
-        return new SessionListItem(s.id(), s.path(), s.name(), s.cwd(),
-            s.created().toString(), Instant.ofEpochMilli(s.modifiedMs()).toString(),
-            s.messageCount(), s.firstMessage());
+        return new WebServerMessage.Sessions(
+            workspaces.listSessions(session, null, null), session.sessionId());
     }
 
     // ── 批 22（T1，W15）：渐进会话列表（pi SessionListProgress/AbortSignal 对位）──
@@ -245,18 +231,16 @@ final class WebDispatcher {
         sessionsAbort = signal;
         Thread.startVirtualThread(() -> {
             try {
-                var items = session.listSessionsSummary(workspace().toString(),
+                var items = workspaces.listSessions(session,
                     (loaded, total, partials) -> {
-                        if (partials == null || generation != sessionsGeneration.get()) {
-                            return;   // 非发布点不携快照（pi 同）；代次过期整帧弃
+                        if (generation != sessionsGeneration.get()) {
+                            return;   // 代次过期整帧弃
                         }
-                        send.accept(new WebServerMessage.SessionsProgress(loaded, total,
-                            partials.stream().map(WebDispatcher::toSessionListItem).toList()));
+                        send.accept(new WebServerMessage.SessionsProgress(
+                            loaded, total, partials));
                     }, signal);
                 if (generation == sessionsGeneration.get()) {
-                    send.accept(new WebServerMessage.Sessions(
-                        items.stream().map(WebDispatcher::toSessionListItem).toList(),
-                        session.sessionId()));
+                    send.accept(new WebServerMessage.Sessions(items, session.sessionId()));
                 }
             } catch (RuntimeException e) {
                 if (generation == sessionsGeneration.get()) {
@@ -410,6 +394,11 @@ final class WebDispatcher {
     /** 当前工作区 cwd（无登记则用启动目录）。 */
     private Path workspace() {
         return workspaces.cwd();
+    }
+
+    /** 包私有：新建会话要继承当前工作区 cwd。 */
+    String workspacePath() {
+        return workspace().toString();
     }
 
     // ── Stage C：skills（终端 / fork / 导出迁 WebSessionCommands）─────────

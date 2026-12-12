@@ -1,10 +1,17 @@
 package com.pijava.web;
 
 import java.nio.file.Path;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 
+import com.pijava.ai.AbortSignal;
 import com.pijava.coding.agent.cli.Args;
 import com.pijava.coding.agent.core.AgentSession;
+import com.pijava.coding.agent.core.AgentSession.SessionSummary;
 import com.pijava.web.WebProtocol.WebServerMessage;
+import com.pijava.web.WebProtocolDto.SessionListItem;
 import com.pijava.web.WorkspaceProtocol.WorkspaceEntry;
 
 /** 工作区会话服务：登记命令处理 + 按 cwd 重建会话并广播（web 独有面）。 */
@@ -123,4 +130,82 @@ final class WorkspaceSessionService {
         var entry = id == null ? null : state.workspaces.find(id);
         return entry == null ? Path.of(System.getProperty("user.dir")) : Path.of(entry.path());
     }
+
+    /** 列出全部登记工作区的会话；无登记时退回当前启动目录。 */
+    List<SessionListItem> listSessions(AgentSession session,
+            SessionListProgress progress, AbortSignal signal) {
+        var scopes = sessionScopes();
+        var collected = new LinkedHashMap<String, SessionListItem>();
+        int[] base = {0, 0};   // loaded, total（已扫完的工作区累计）
+        for (var scope : scopes) {
+            int[] scopeTotal = {0};
+            var summaries = session.listSessionsSummary(scope.path(),
+                (loaded, total, partials) -> {
+                    scopeTotal[0] = Math.max(scopeTotal[0], total);
+                    if (progress == null || partials == null) {
+                        return;
+                    }
+                    var snapshot = new LinkedHashMap<>(collected);
+                    for (var summary : partials) {
+                        snapshot.putIfAbsent(sessionKey(summary),
+                            toSessionListItem(summary, scope));
+                    }
+                    progress.onProgress(base[0] + loaded,
+                        Math.max(base[1] + total, base[0] + snapshot.size()),
+                        List.copyOf(snapshot.values()));
+                }, signal);
+            for (var summary : summaries) {
+                collected.putIfAbsent(sessionKey(summary), toSessionListItem(summary, scope));
+            }
+            scopeTotal[0] = Math.max(scopeTotal[0], summaries.size());
+            base[1] += scopeTotal[0];
+            base[0] = base[1];
+        }
+        return List.copyOf(collected.values());
+    }
+
+    private List<WorkspaceScope> sessionScopes() {
+        var scopes = new ArrayList<WorkspaceScope>();
+        for (var entry : state.workspaces.list()) {
+            scopes.add(new WorkspaceScope(entry.id(), entry.path(), entry.title()));
+        }
+        var current = cwd().toString();
+        if (scopes.stream().noneMatch(s -> sameWorkspacePath(s.path(), current))) {
+            scopes.add(0, new WorkspaceScope(
+                state.currentWorkspaceId(), current, "Default workspace"));
+        }
+        return scopes;
+    }
+
+    private static boolean sameWorkspacePath(String left, String right) {
+        if (left == null || right == null) {
+            return false;
+        }
+        try {
+            return Path.of(left).toAbsolutePath().normalize()
+                .equals(Path.of(right).toAbsolutePath().normalize());
+        } catch (RuntimeException e) {
+            return left.equalsIgnoreCase(right);
+        }
+    }
+
+    private static String sessionKey(SessionSummary summary) {
+        return summary.path() == null || summary.path().isBlank()
+            ? summary.id() : summary.path();
+    }
+
+    private static SessionListItem toSessionListItem(SessionSummary s, WorkspaceScope scope) {
+        return new SessionListItem(s.id(), s.path(), s.name(), s.cwd(),
+            s.created().toString(), Instant.ofEpochMilli(s.modifiedMs()).toString(),
+            s.messageCount(), s.firstMessage(),
+            scope.id(), scope.title(), scope.path());
+    }
+
+    /** 会话列表进度（已映射为线格 DTO，按工作区累计）。 */
+    @FunctionalInterface
+    interface SessionListProgress {
+        void onProgress(int loaded, int total, List<SessionListItem> sessions);
+    }
+
+    private record WorkspaceScope(String id, String path, String title) {}
 }
