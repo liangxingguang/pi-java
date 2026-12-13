@@ -169,6 +169,43 @@ class PiWebServerIntegrationTest {
     }
 
     @Test
+    void generalSettingsApplyAndBroadcast() throws Exception {
+        var args = ArgsParser.parse(new String[]{"--mode", "web", "--offline", "--no-session"});
+        int port = freePort();
+        int wsPort = freePort();
+        var handle = PiWebServer.start(args, port, wsPort, TOKEN);
+        try {
+            var first = new LinkedBlockingQueue<String>();
+            var second = new LinkedBlockingQueue<String>();
+            var firstClient = connect(wsPort, first);
+            var secondClient = connect(wsPort, second);
+
+            firstClient.send("{\"type\":\"setSetting\",\"key\":\"defaultThinkingLevel\","
+                + "\"value\":\"medium\"}");
+            assertThat(awaitMessage(first, "modelChanged")).contains("\"thinkingLevel\":\"medium\"");
+            assertThat(awaitMessage(second, "modelChanged")).contains("\"thinkingLevel\":\"medium\"");
+            assertThat(awaitMessage(first, "settingsState"))
+                .contains("\"defaultThinkingLevel\":\"medium\"");
+            assertThat(awaitMessage(second, "settingsState"))
+                .contains("\"defaultThinkingLevel\":\"medium\"");
+
+            firstClient.send("{\"type\":\"setSetting\",\"key\":\"theme\",\"value\":\"light\"}");
+            assertThat(awaitContaining(first, "\"theme\":\"light\"")).isTrue();
+            assertThat(awaitContaining(second, "\"theme\":\"light\"")).isTrue();
+
+            firstClient.send("{\"type\":\"setSetting\",\"key\":\"hideThinkingBlock\","
+                + "\"value\":\"true\"}");
+            assertThat(awaitContaining(first, "\"hideThinkingBlock\":\"true\"")).isTrue();
+            assertThat(awaitContaining(second, "\"hideThinkingBlock\":\"true\"")).isTrue();
+
+            firstClient.close();
+            secondClient.close();
+        } finally {
+            handle.close();
+        }
+    }
+
+    @Test
     void sessionRenameRoundtrip() throws Exception {
         var args = ArgsParser.parse(new String[]{"--mode", "web", "--offline", "--no-session"});
         int port = freePort();
@@ -293,6 +330,33 @@ class PiWebServerIntegrationTest {
         assertThat(awaitType(received, "gitStatusResult")).isEqualTo("gitStatusResult");
 
         client.close();
+    }
+
+    private static WebSocketClient connect(int wsPort, BlockingQueue<String> received)
+            throws Exception {
+        var client = new WebSocketClient(
+                new URI("ws://localhost:" + wsPort + "/api/ws?token=" + TOKEN)) {
+            @Override
+            public void onOpen(ServerHandshake handshake) {
+            }
+
+            @Override
+            public void onMessage(String message) {
+                received.offer(message);
+            }
+
+            @Override
+            public void onClose(int code, String reason, boolean remote) {
+            }
+
+            @Override
+            public void onError(Exception ex) {
+            }
+        };
+        client.connectBlocking(10, TimeUnit.SECONDS);
+        assertThat(client.isOpen()).isTrue();
+        assertThat(awaitType(received, "ready")).isEqualTo("ready");
+        return client;
     }
 
     private static String awaitType(BlockingQueue<String> received, String type)

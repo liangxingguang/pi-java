@@ -30,6 +30,8 @@ const TEXT_SETTING_DEFS: { key: string; label: string; type: "text" | "password"
 
 let settingsOpen = false;
 let settingsState: Record<string, string> | undefined;
+let modelDraft: Record<string, string> | undefined;
+let modelDirty = false;
 let section: Section = "general";
 
 export function isSettingsOpen(): boolean {
@@ -39,6 +41,8 @@ export function isSettingsOpen(): boolean {
 export function toggleSettings() {
   if (!settingsOpen) {
     settingsState = undefined;
+    modelDraft = undefined;
+    modelDirty = false;
     section = "general";
     send({ type: "getSettings" });
     extensionsPanel.ensureExtensions();
@@ -53,9 +57,45 @@ function setSetting(key: string, value: string) {
   requestRender();
 }
 
+function modelValues(): Record<string, string> {
+  if (!modelDraft) {
+    modelDraft = Object.fromEntries(
+      TEXT_SETTING_DEFS.map((d) => [d.key, settingsState?.[d.key] ?? ""]));
+  }
+  return modelDraft;
+}
+
+function modelHasChanges(): boolean {
+  if (!modelDraft) return false;
+  return TEXT_SETTING_DEFS.some((d) =>
+    (modelDraft![d.key] ?? "") !== (settingsState?.[d.key] ?? ""));
+}
+
+function updateModelDraft(key: string, value: string) {
+  modelDraft = { ...modelValues(), [key]: value };
+  modelDirty = true;
+  requestRender();
+}
+
+function applyModelSettings() {
+  if (!settingsState || !modelDraft) return;
+  for (const d of TEXT_SETTING_DEFS) {
+    const next = modelDraft[d.key] ?? "";
+    if (next !== (settingsState[d.key] ?? "")) {
+      send({ type: "setSetting", key: d.key, value: next });
+    }
+  }
+  modelDirty = false;
+  requestRender();
+}
+
 /** 处理 settingsState 服务端消息。 */
 export function onSettingsState(settings: Record<string, string>): void {
   settingsState = settings;
+  if (!modelDirty) {
+    modelDraft = Object.fromEntries(
+      TEXT_SETTING_DEFS.map((d) => [d.key, settings[d.key] ?? ""]));
+  }
   requestRender();
 }
 
@@ -78,17 +118,20 @@ function renderGeneral() {
 
 function renderModel() {
   if (!settingsState) return html`<div class="debug-empty">Loading...</div>`;
+  const draft = modelValues();
+  const changed = modelHasChanges();
   return html`
     <div class="settings-section-title">API access</div>
     ${TEXT_SETTING_DEFS.map((d) => html`
       <div class="setting-row">
         <label>${d.label}</label>
         <input class="setting-input" type=${d.type} placeholder=${d.placeholder}
-          .value=${settingsState?.[d.key] ?? ""}
-          @change=${(e: Event) => setSetting(d.key, (e.target as HTMLInputElement).value)} />
+          .value=${draft[d.key] ?? ""}
+          @input=${(e: Event) => updateModelDraft(d.key, (e.target as HTMLInputElement).value)} />
       </div>
     `)}
-    <div class="history-hint">API base URL/key take effect on the next request; models.json providers keep their own baseUrl. Current model and thinking level are controlled from the top bar.</div>
+    <button class="settings-apply-btn" @click=${applyModelSettings} ?disabled=${!changed}>Apply</button>
+    <div class="history-hint">Click Apply to save API base URL/key; they take effect on the next request. models.json providers keep their own baseUrl. Current model and thinking level are controlled from the top bar.</div>
   `;
 }
 

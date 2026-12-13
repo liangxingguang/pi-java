@@ -663,6 +663,22 @@ html, body {
   min-width: 0;
 }
 
+.settings-apply-btn {
+  margin-top: 12px;
+  padding: 6px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.settings-apply-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 /* ── 设置弹窗（dsh 形态：模态 + 左导航 + 右内容）── */
 
 .settings-modal {

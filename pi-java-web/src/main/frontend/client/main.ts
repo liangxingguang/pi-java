@@ -45,6 +45,7 @@ let isStreaming = false;
 let streamingMessage: AgentMessage | null = null;
 let currentModel: ModelInfo | undefined;
 let thinkingLevel = "off";
+let hideThinkingBlock = false;
 let availableModels: ModelInfo[] = [];
 let errorMessage: string | undefined;
 // 最近一次用户发出的文本 —— 错误块的「Retry」重发它。
@@ -140,6 +141,7 @@ function connectWs() {
       connected = true;
       send({ type: "getModels" });
       send({ type: "getState" });
+      send({ type: "getSettings" });
       send({ type: "listDir", path: "" });
       send({ type: "gitStatus" });
       send({ type: "workspaceCommand", action: "list" });
@@ -167,6 +169,47 @@ function connectWs() {
       handleServerMessage(msg);
     };
   });
+}
+
+function applyThemeSetting(theme?: string) {
+  if (theme !== "dark" && theme !== "light") return;
+  const toggle = document.querySelector("theme-toggle") as
+    | (HTMLElement & { setTheme?: (t: string) => void })
+    | null;
+  if (toggle?.setTheme) {
+    toggle.setTheme(theme);
+  } else {
+    localStorage.setItem("theme", theme);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }
+}
+
+function syncThemeToggle() {
+  queueMicrotask(() => {
+    const theme = localStorage.getItem("theme");
+    if (theme === "dark" || theme === "light") {
+      send({ type: "setSetting", key: "theme", value: theme });
+    }
+  });
+}
+
+function stripThinkingBlocks(message: AgentMessage | null): AgentMessage | null {
+  if (!hideThinkingBlock || !message) return message;
+  const content = (message as any).content;
+  if (!Array.isArray(content)) return message;
+  const filtered = content.filter((block: any) => block?.type !== "thinking");
+  if (filtered.length === content.length) return message;
+  return { ...(message as any), content: filtered } as AgentMessage;
+}
+
+function visibleMessages(): AgentMessage[] {
+  if (!hideThinkingBlock) return messages;
+  return messages
+    .map((m) => stripThinkingBlocks(m) as AgentMessage)
+    .filter((m) => {
+      const content = (m as any).content;
+      return (m as any).role !== "assistant" || !Array.isArray(content) || content.length > 0;
+    });
 }
 
 function send(msg: ClientMessage) {
@@ -295,6 +338,10 @@ function handleServerMessage(msg: ServerMessage) {
     // ── Phase 3：设置 ──
     case "settingsState":
       settingsPanel.onSettingsState(msg.settings);
+      applyThemeSetting(msg.settings.theme);
+      hideThinkingBlock = msg.settings.hideThinkingBlock === "true";
+      renderApp();
+      updateStreamingContainer(streamingMessage, isStreaming);
       break;
 
     // ── 扩展面板：已加载 / 已安装扩展清单 ──
@@ -422,8 +469,9 @@ function handleAgentEvent(event: any) {
 function updateStreamingContainer(message: AgentMessage | null, streaming: boolean) {
   const container = document.querySelector("streaming-message-container") as StreamingMessageContainer | null;
   if (container) {
+    const visible = stripThinkingBlocks(message);
     container.isStreaming = streaming;
-    container.setMessage(message, !streaming);
+    container.setMessage(visible, !streaming);
   }
 }
 
@@ -894,7 +942,7 @@ function renderApp() {
           ${settingsPanel.isSettingsOpen() ? icon(PanelLeftClose, "sm") : icon(Settings, "sm")}
         </button>
 
-        <theme-toggle class="shrink-0"></theme-toggle>
+        <theme-toggle class="shrink-0" @click=${syncThemeToggle}></theme-toggle>
       </div>
 
       <!-- Notice banner -->
@@ -915,7 +963,7 @@ function renderApp() {
         ` : html`
           <div class="max-w-4xl mx-auto flex flex-col gap-3">
             <message-list
-              .messages=${messages}
+              .messages=${visibleMessages()}
               .tools=${[]}
               .pendingToolCalls=${new Set()}
               .isStreaming=${isStreaming}

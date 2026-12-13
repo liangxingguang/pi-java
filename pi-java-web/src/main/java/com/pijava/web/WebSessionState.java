@@ -4,7 +4,9 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import com.pijava.agent.harness.QueueMode;
 import com.pijava.coding.agent.cli.Args;
+import com.pijava.coding.agent.cli.ThinkingLevels;
 import com.pijava.coding.agent.core.AgentSession;
 
 /**
@@ -110,5 +112,24 @@ final class WebSessionState {
         for (var d : dispatchers) {
             d.onSessionSwapped(session);
         }
+    }
+
+    /** General 设置写入后的运行时生效与全客户端广播。 */
+    void broadcastSettingApplied(String key) {
+        var a = session.services().settings().accessors();
+        if ("defaultThinkingLevel".equals(key)) {
+            session.setThinkingLevel(ThinkingLevels.parse(a.getDefaultThinkingLevel()));
+        }
+        if ("steeringMode".equals(key) || "followUpMode".equals(key)) {
+            session.harness().setQueueModes(
+                queueMode(a.getSteeringMode()), queueMode(a.getFollowUpMode()));
+        }
+        for (var d : dispatchers) {
+            d.onSettingsApplied();
+        }
+    }
+
+    private static QueueMode queueMode(String value) {
+        return "all".equals(value) ? new QueueMode.All() : new QueueMode.OneAtATime();
     }
 }

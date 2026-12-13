@@ -77,6 +77,13 @@ final class WebDispatcher {
         send.accept(stateSync());
     }
 
+    /** General 设置变更后：只同步模型/思考档与设置，不触碰会话级面板。 */
+    void onSettingsApplied() {
+        send.accept(new WebServerMessage.ModelChanged(currentModelInfo(),
+            thinkingWire(state.session().harness().getThinkingLevel())));
+        send.accept(settingsState());
+    }
+
     AutoCloseable eventSubscription() {
         return eventSubscription;
     }
@@ -148,6 +155,7 @@ final class WebDispatcher {
                 case WebClientMessage.GetSettings ignored -> send.accept(settingsState());
                 case WebClientMessage.SetSetting s -> {
                     setSetting(s.key(), s.value());
+                    state.broadcastSettingApplied(s.key());
                     send.accept(settingsState());
                 }
                 case WebClientMessage.GetExtensions ignored -> send.accept(
