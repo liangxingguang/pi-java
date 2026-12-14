@@ -1,8 +1,6 @@
 package com.pijava.ai.protocol;
 
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
 
 import com.openai.core.JsonValue;
 import com.openai.models.chat.completions.ChatCompletionChunk;
@@ -19,11 +17,6 @@ import com.pijava.ai.stream.StreamPartialBuilder;
  * {@link OpenAICompletionsApi} 调用，避免继续加长。</p>
  */
 final class OpenRouterFinishReason {
-
-    /** pi {@code CLEAN_STOP_NATIVE_REASONS}：大小写不敏感，故意排除 OTHER 等失败原因。 */
-    private static final Set<String> CLEAN_STOPS = Set.of(
-        "stop", "end_turn", "stop_sequence", "eos", "complete", "completed",
-        "pause_turn", "compaction", "end_of_stream");
 
     /** 映射结果（pi 的 {@code {stopReason, errorMessage?}}）。 */
     record MappedStopReason(StopReason reason, String errorMessage) {}
@@ -74,10 +67,9 @@ final class OpenRouterFinishReason {
         return errorMessage + " (native_finish_reason: " + nativeReason + ")";
     }
 
-    /** native reason 是否属于 OpenRouter 的 clean stop（小写比较）。 */
-    static boolean isCleanStop(String nativeReason) {
-        return nativeReason != null
-            && CLEAN_STOPS.contains(nativeReason.toLowerCase(Locale.ROOT));
+    /** pi {@code flagOpenRouterEmptyStop}：只把 malformed_response 视为可重试空 stop。 */
+    static boolean isMalformedResponse(String nativeReason) {
+        return nativeReason != null && nativeReason.equalsIgnoreCase("malformed_response");
     }
 
     /** 空 stop 判定：reasoning 不算可见输出，text 去空白非空和 toolCall 才算。 */

@@ -409,7 +409,7 @@ public class OpenAICompletionsApi extends AbstractChatApi {
             }
             // 9b911b409：OpenRouter 把上游失败映射成 stop，只有 native reason 能区分。
             if (openRouterModel && nativeFinishReason != null && stop.reason == StopReason.STOP
-                    && !OpenRouterFinishReason.isCleanStop(nativeFinishReason)
+                    && OpenRouterFinishReason.isMalformedResponse(nativeFinishReason)
                     && !OpenRouterFinishReason.hasVisibleOutput(
                         OpenRouterFinishReason.contentOf(builder))) {
                 stop.reason = StopReason.ERROR;

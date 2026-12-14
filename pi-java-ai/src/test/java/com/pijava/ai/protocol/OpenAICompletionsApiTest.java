@@ -173,6 +173,55 @@ class OpenAICompletionsApiTest {
         assertThat(errors(events)).isEmpty();
     }
 
+    @Test
+    void unknownNativeReasonEmptyStopStaysStop() throws Exception {
+        var events = collectOpenRouter(stream(
+            nativeChunk("{}", "SOME_NEW_REASON"), finishChunk("stop")));
+
+        var done = last(events, StreamEvent.StreamDone.class);
+        assertThat(done.reason()).isEqualTo(StopReason.STOP);
+        assertThat(errors(events)).isEmpty();
+    }
+
+    @Test
+    void otherNativeReasonEmptyStopStaysStop() throws Exception {
+        var events = collectOpenRouter(stream(
+            nativeChunk("{}", "OTHER"), finishChunk("stop")));
+
+        var done = last(events, StreamEvent.StreamDone.class);
+        assertThat(done.reason()).isEqualTo(StopReason.STOP);
+        assertThat(errors(events)).isEmpty();
+    }
+
+    @Test
+    void insufficientSystemResourceEmptyStopStaysStop() throws Exception {
+        var events = collectOpenRouter(stream(
+            nativeChunk("{}", "insufficient_system_resource"), finishChunk("stop")));
+
+        var done = last(events, StreamEvent.StreamDone.class);
+        assertThat(done.reason()).isEqualTo(StopReason.STOP);
+        assertThat(errors(events)).isEmpty();
+    }
+
+    @Test
+    void lowercaseMalformedResponseEmptyStopStillErrors() throws Exception {
+        var events = collectOpenRouter(stream(
+            nativeChunk("{}", "malformed_response"), finishChunk("stop")));
+
+        assertThat(errorMessage(events))
+            .isEqualTo("OpenRouter returned an empty response (native_finish_reason: malformed_response)");
+    }
+
+    @Test
+    void malformedResponseWithVisibleTextStaysStop() throws Exception {
+        var events = collectOpenRouter(stream(
+            nativeChunk("{\"content\":\"done\"}", "MALFORMED_RESPONSE"), finishChunk("stop")));
+
+        var done = last(events, StreamEvent.StreamDone.class);
+        assertThat(done.reason()).isEqualTo(StopReason.STOP);
+        assertThat(errors(events)).isEmpty();
+    }
+
     /**
      * {@code finish_reason:"content_filter"} ⇒ error + {@code "Provider finish_reason:
      * content_filter"}（pi {@code :1562-1563}）。
