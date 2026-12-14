@@ -243,4 +243,4 @@ RED 预期：修复前 6 条中至少 4 条失败（signature-only 归一化、�
 
 ### 9.3 范围确认
 
-A10 未改 vendor、snapshot 或生成目录；未新增 provider/shard，未改 R2 范围。流式入口放宽仅限 `OpenAICompletionsApi` 的 delta 采集，存储值解析仍严格。未提交、未推送。
+A10 未改 vendor、snapshot 或生成目录；未新增 provider/shard，未改 R2 范围。流式入口放宽仅限 `OpenAICompletionsApi` 的 delta 采集，存储值解析仍严格。已提交并推送到 `origin/main`。
