@@ -670,11 +670,11 @@ packages/telemetry/package.json | 2 +-
 
 `src/` 零 diff；T18–T20 仍按 R5 出分母，现有 17 计分单元无候选变化。结论：L0 读数维持 `17/17＝100%`（加权 `36/36`），`docs/map/01-infra.md` 已补候选锚点证据。G6 切锚前不发布新锚点读数。
 
-### 15.2 L1 AI — 首批已完成（A01–A06）及 A09/A10 兼容修复
+### 15.2 L1 AI — 首批已完成（A01–A06）及 A09/A10/A11 兼容修复
 
-> 包级设计稿：`docs/36-g1-l1-ai-first-batch-reanchor-design.md`（事后补档，覆盖 A01–A06）；A09 设计稿：`docs/37-a09-compat-reanchor-design.md`；A10 设计稿：`docs/38-a10-reasoning-details-reanchor-design.md`（均按 `docs/00` 先审后写）。
+> 包级设计稿：`docs/36-g1-l1-ai-first-batch-reanchor-design.md`（事后补档，覆盖 A01–A06）；A09 设计稿：`docs/37-a09-compat-reanchor-design.md`；A10 设计稿：`docs/38-a10-reasoning-details-reanchor-design.md`；A11 设计稿：`docs/39-a11-openrouter-retry-narrowing-design.md`（均按 `docs/00` 先审后写）。
 
-按 §14.2 的 A01–A13 逐行重测；首批已完成 A01/A02/A05/A03/A04/A06，A07/A08/A12 沿用既有出分母裁决；A09、A10 已按各自独立设计稿完成 RED → GREEN 收口。
+按 §14.2 的 A01–A13 逐行重测；首批已完成 A01/A02/A05/A03/A04/A06，A07/A08/A12 沿用既有出分母裁决；A09、A10、A11 已按各自独立设计稿完成 RED → GREEN 收口。
 
 当前进展：
 
@@ -687,4 +687,6 @@ packages/telemetry/package.json | 2 +-
 - A09 收口后复核：定向测试 RED → GREEN；全量 `pi-java-ai` 2337 tests / 0 failures / 0 errors / 4 skipped，`pi-java-coding-agent` 2139 / 0 / 0，`pi-java-tui` 1056 / 0 / 0 / 1 skipped；catalog `--verify-vendor` 与 `--check` 通过；`git diff --check` exit 0（仅 LF/CRLF 提示）。A09 已提交并推送到 `origin/main`。
 - **A10 已完成**：`A10ReasoningDetailsReanchorTest` 6 个用例先红后绿（RED 为 6 tests / 5 failures）；`CompletionReasoningDetails` 新增流式 `parseStreamed`，把只有 signature 的 `reasoning.text` 归一化为 `text:""`；`append` 改为按 `index` 数值等价合并，text/summary 不同 `index` 保持离散；签名只在源非空且目标为空时补入，`id`/`index` 按 `??=` 补齐。`OpenAICompletionsApi` 采集点改调 `parseStreamed`，`CompletionsReasoningWire` 存储值严格校验不变。未改 vendor/snapshot/生成目录。
 - A10 收口后复核：全量 `pi-java-ai` 2343 tests / 0 failures / 0 errors / 4 skipped，`pi-java-coding-agent` 2139 / 0 / 0，`pi-java-tui` 1056 / 0 / 0 / 1 skipped；catalog `--verify-vendor` 与 `--check` 通过；`git diff --check` exit 0（仅 LF/CRLF 提示）。A10 已提交并推送到 `origin/main`。
+- **A11 已完成**：`OpenAICompletionsApiTest` 新增 5 个用例（3 个收窄红测 + 2 个守卫），RED 为 18 tests / 3 failures；`OpenRouterFinishReason` 删除 clean-stop 白名单与 `isCleanStop`，改为大小写不敏感正匹配 `isMalformedResponse`，`OpenAICompletionsApi.java:412` 同步从“非 clean 即错误”翻转为“仅 malformed_response 且无可见输出才错误”。错误文案、retry pattern、`rawStopReason` 合成与 error/done 控制流均不变；未改 vendor/snapshot/生成目录。
+- A11 收口后复核：全量 `pi-java-ai` 2348 tests / 0 failures / 0 errors / 4 skipped，`pi-java-coding-agent` 2139 / 0 / 0，`pi-java-tui` 1056 / 0 / 0 / 1 skipped；catalog `--verify-vendor` 与 `--check` 通过；`git diff --check` exit 0（仅 LF/CRLF 提示）。A11 已提交并推送到 `origin/main`。
 - 测试预期随新目录更新：`gpt-5`/`gpt-5-chat-latest`/`glm-4.7` 等模型已被上游移除，wire/目录/RPC 夹具改用 `gpt-6-astra`/`gpt-5.4-nano`/`glm-5.3`/`opus-4-5` 等；provider 数 26→27、分片 23→24、chat 665→669、聚合模型 746→750；radius 基线（39→37）、openrouter 双车道（23/389）与 image 首条同步；responses 车道 grammar/strict 钉子因新 compat 的 `supportsAdditionalTools`（CHANGES 传输使顶层 tools 表为空）换到不含该位的模型。
