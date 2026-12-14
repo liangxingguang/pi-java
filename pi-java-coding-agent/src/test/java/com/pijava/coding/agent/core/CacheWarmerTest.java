@@ -44,8 +44,9 @@ import com.pijava.coding.agent.extension.event.ExtensionEvent.CacheWarmingDecisi
 class CacheWarmerTest {
 
     private static final ModelInfo ADAPTIVE = catalogFind("anthropic", "claude-opus-4-6");
-    private static final ModelInfo BUDGET = catalogFind("anthropic", "claude-sonnet-4-5");
-    private static final ModelInfo OPENAI = catalogFind("openai", "gpt-5");
+    // 2026-12-13 重抓后 sonnet-4-5 不再在册；预算制对照换到 haiku-4-5（同样无 adaptive 位）。
+    private static final ModelInfo BUDGET = catalogFind("anthropic", "claude-haiku-4-5");
+    private static final ModelInfo OPENAI = catalogFind("openai", "gpt-6-astra");
     // pi 的 unknownModel＝同 id 覆写 promptCache:undefined（模型对象自带数据）；
     // java 的 ModelInfo 经 id 查目录 ⇒ 无缓存档夹具须用独立 id（opus-4-5 不在他处用）。
     private static final ModelInfo UNKNOWN = withPromptCache(

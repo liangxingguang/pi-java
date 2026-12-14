@@ -63,7 +63,7 @@ class ExtensionContextGapTest {
     @Test
     void catalogModelResolvesAndEmptySessionUsageIsZero() throws Exception {
         var args = ArgsParser.parse(new String[] {
-            "--provider", "anthropic", "--model", "claude-sonnet-4-5",
+            "--provider", "anthropic", "--model", "claude-sonnet-4-6",
             "--no-session", "--no-mcp"});
         try (var session = AgentSession.create(args, InMemorySessionRepository.create(),
                 ProviderRegistry.create(), toolContext(),

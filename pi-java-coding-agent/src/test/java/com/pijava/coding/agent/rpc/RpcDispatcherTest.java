@@ -98,7 +98,7 @@ class RpcDispatcherTest {
         var out = new ByteArrayOutputStream();
         var dispatcher = new RpcDispatcher(ctx.session(), new JsonlWriter(out), ctx.args());
 
-        dispatcher.handleLine("{\"id\":\"1\",\"type\":\"set_model\",\"model\":\"openai/gpt-5\"}");
+        dispatcher.handleLine("{\"id\":\"1\",\"type\":\"set_model\",\"model\":\"openai/gpt-6-astra\"}");
         dispatcher.handleLine("{\"id\":\"2\",\"type\":\"get_available_models\"}");
         dispatcher.handleLine("{\"id\":\"3\",\"type\":\"set_thinking_level\",\"level\":\"medium\"}");
         dispatcher.handleLine("{\"id\":\"4\",\"type\":\"get_available_thinking_levels\"}");
@@ -112,7 +112,7 @@ class RpcDispatcherTest {
         String output = out.toString(StandardCharsets.UTF_8);
         assertThat(output).contains("\"command\":\"set_model\",\"success\":true");
         assertThat(output).contains("\"command\":\"get_available_models\",\"success\":true")
-            .contains("openai/gpt-5");
+            .contains("openai/gpt-6-astra");
         assertThat(output).contains("\"command\":\"set_thinking_level\",\"success\":true");
         assertThat(output).contains("\"command\":\"get_available_thinking_levels\",\"success\":true");
         assertThat(output).contains("\"command\":\"set_session_name\",\"success\":true");
@@ -127,7 +127,7 @@ class RpcDispatcherTest {
         assertThat(output).contains("\"command\":\"get_session_stats\",\"success\":true");
 
         // set_model 实际改动了 harness 模型
-        assertThat(ctx.session().harness().getModel().modelName()).isEqualTo("gpt-5");
+        assertThat(ctx.session().harness().getModel().modelName()).isEqualTo("gpt-6-astra");
         // B223（原 docs/47）：set_auto_compaction 写**全局 settings 文件**并即时 flush
         //（旧实现只改引擎内存态，重启即忘）。
         var settingsFile = ctx.home().resolve(".pi-java").resolve("agent")

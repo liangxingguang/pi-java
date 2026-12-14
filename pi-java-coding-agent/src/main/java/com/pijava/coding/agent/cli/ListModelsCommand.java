@@ -22,11 +22,7 @@ public final class ListModelsCommand {
         var catalog = ModelsJsonConfig.allModels();
         var models = search == null || search.isBlank()
             ? catalog.listModels() : catalog.search(search);
-        var sorted = models.stream()
-            .sorted(Comparator
-                .comparing((ModelInfo m) -> m.id().provider())
-                .thenComparing(m -> m.id().modelName()))
-            .toList();
+        var sorted = models.stream().sorted(comparator()).toList();
 
         if (sorted.isEmpty()) {
             System.out.println("No models found"
@@ -47,6 +43,14 @@ public final class ListModelsCommand {
                     ? String.format("$%.2f", pricing.outputPrice()) : "N/A");
         }
         return 0;
+    }
+
+    /** pi-agent L7：provider/model 为主键，rank 为次键（小者靠前，缺席排后）。 */
+    static Comparator<ModelInfo> comparator() {
+        return Comparator
+            .comparing((ModelInfo m) -> m.id().provider())
+            .thenComparing(m -> m.id().modelName())
+            .thenComparing(m -> m.rank(), Comparator.nullsLast(Integer::compareTo));
     }
 
     private static String formatTokens(int tokens) {

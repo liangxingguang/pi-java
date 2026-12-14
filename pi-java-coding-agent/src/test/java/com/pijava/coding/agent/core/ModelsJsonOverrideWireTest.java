@@ -137,7 +137,7 @@ class ModelsJsonOverrideWireTest {
             var settings = settingsWithTestApiKey();
             var streamFn = DefaultProviders.streamFnFor(ArgsParser.parse(new String[] {}),
                 "openai", registry, settings);
-            drain(streamFn.stream(ModelId.of("openai", "gpt-5"),
+            drain(streamFn.stream(ModelId.of("openai", "gpt-6-astra"),
                 Context.of(List.of()), streamOptions()));
 
             // 请求打到 provider 级 baseUrl（路径是 Responses 的 /responses）。
@@ -163,7 +163,7 @@ class ModelsJsonOverrideWireTest {
 
             var streamFn = DefaultProviders.streamFnFor(ArgsParser.parse(new String[] {}),
                 "openai", registry, settingsWithTestApiKey());
-            drain(streamFn.stream(ModelId.of("openai", "gpt-5"),
+            drain(streamFn.stream(ModelId.of("openai", "gpt-6-astra"),
                 Context.of(List.of()), streamOptions()));
 
             // R2：client-builder default headers 在 streaming 是否透传——真线取证。
@@ -180,7 +180,7 @@ class ModelsJsonOverrideWireTest {
             var config = writeConfig("""
                 {"providers": {"openai": {
                   "baseUrl": "%s",
-                  "models": [{"id": "gpt-5", "api": "openai-completions"}]
+                  "models": [{"id": "gpt-4o", "api": "openai-completions"}]
                 }}}
                 """.formatted(server.baseUrl()), dir);
             var registry = ProviderRegistry.create();
@@ -191,10 +191,10 @@ class ModelsJsonOverrideWireTest {
             var provider = registry.get("openai").orElseThrow();
             var ids = provider.builtinModels().listModels().stream()
                 .map(ModelInfo::id).map(ModelId::modelName).toList();
-            assertThat(ids).contains("gpt-5", "gpt-5-mini", "gpt-5-nano");
+            assertThat(ids).contains("gpt-4o-2024-08-06", "gpt-6.1-sol", "gpt-6-astra");
             // 被替换的走显式 completions。
             var replaced = provider.builtinModels()
-                .find(ModelId.of("openai", "gpt-5")).orElseThrow();
+                .find(ModelId.of("openai", "gpt-4o")).orElseThrow();
             assertThat(replaced.api()).isEqualTo("openai-completions");
         } finally {
            
