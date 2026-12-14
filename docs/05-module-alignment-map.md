@@ -61,8 +61,8 @@
 ## 4. 范围结论
 
 - **R1**：已删除的 experimental harness、session-backends、旧 server/client/plugin 发布面和其他经证据确认的删除面。
-- **R2**：只覆盖已批准的主流 Provider；新增长尾 Provider 不自动扩面。
-- **R5**：codemode 能力版已按 B161/B177 落地（不进分母）；durable、chord、pico3、micro 不做，不进分母。
+- **R2**：只覆盖已批准的主流 Provider；新增长尾 Provider 不自动扩面。候选锚点 `fa1dfe547` 已裁决将 Google AI Ultra 纳入 R2（未切锚，见 `docs/35` §14）。
+- **R5**：codemode 能力版已按 B161/B177 落地（不进分母；切锚变化做能力回归，进入共享消费链则按消费方层重判）；durable、chord、pico3、micro 不做，不进分母。
 - **pi-java 独有面**：web 和 SQLite 独立后端不虚构 pi 对照分母，只做行为与兼容验证。
 
 ## 5. 权威入口
@@ -73,4 +73,5 @@
 | 当前发布读数与新计分口径 | 本文档 §1（`31f506b8b`）；旧锚点对照见 `docs/04` §0 |
 | 当前层级执行状态 | 本文件 §1；各层差异见 `docs/map/` |
 | 当前锚点取证与切换规则 | `docs/map/ANCHOR.md` |
+| 候选锚点切锚设计与门禁 | `docs/35-pi-reanchor-design.md` |
 | 逐单元源码证据 | `docs/map/01..07` 与 `docs/map/ANCHOR.md` |

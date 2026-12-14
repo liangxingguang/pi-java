@@ -100,7 +100,7 @@ pi-java 的目标是使用 **JDK 25** 以 **Pure Java** 方式实现相同的主
 
 1. **不追求所有内部形状相同** — 以可观察行为对齐为准；会话 JSONL 与 pi 主流 v3 双向互读，SQLite schema 保持本仓独立设计。
 2. **不内置全部长尾 Provider** — Provider SPI 支持扩展，内置范围按 R2。
-3. **不做 TypeScript 扩展运行时、codemode、durable 或 chord** — 按当前 R5 裁决执行。
+3. **不做 TypeScript 扩展运行时；codemode 已按 B161/B177 实现能力版但仍按 R5 不进对齐分母；durable 与 chord 不对齐、不进分母** — 按当前 R5 裁决执行。
 4. **不复制 Bun 或 Native Image 分发** — 使用 fat jar。
 5. **不做 Slack/Chat 集成** — 独立项目范围；`pi-java-web` 是本项目既有交互面。
 

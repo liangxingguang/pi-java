@@ -12,10 +12,11 @@ REFERENCE_PI_DATE=2026-11-20
 ```
 
 - 当前锚点 `31f506b8b` 为 2026-11-30 main HEAD，2026-11-30 P13 收口后切换；换锚过程历史在 git，当前未对齐项见 [`docs/09`](../09-pi-latest-reanchor-plan.md)。
-- 七层（L0–L7）与 L8 已按该锚点复核：发布读数 **1,391.5/1,397＝99.6%**、L8 按件 **88/88**（`docs/05` §1）。缺口集中在 TUI 97.8%；AI 100%（B304 收口）、MCP 100%（B303 收口）、coding-agent 100%（B305 收口），逐项见 `docs/04` §1.4–§1.7。
+- 七层（L0–L7）与 L8 已按该锚点复核：发布读数 **1,397/1,397＝100%**、L8 按件 **88/88**（`docs/05` §1）；B303/B304/B305/B306 已分别收口 MCP、AI、coding-agent 与 TUI，逐项见 `docs/04` §1.4–§1.7。
 - 旧锚点 `a00a5048d` 转为参照（`REFERENCE_PI_PIN`），其读数 **1,381.5/1,384＝99.8%** 仅作切锚前对照；其证据仍保留在个别行内，凡冲突时以 `CURRENT_PI_PIN` 为准。
 - 更早的 `56cae7823`、`ea448f454`、`edc8749d` 均为历史对照，不参与当前打分。
 - 全仓 `mvn clean verify -Dfrontend.skip=true` 于 2026-11-30 D3 切锚、B303 收口后复跑通过（JDK 25，**14/14 模块 SUCCESS**，含 4 个 dist 进程级 IT，Checkstyle 0 违规、SpotBugs 0 项）。
+- 候选新锚点 `fa1dfe54714cb1f59a5d53d2fc84cbf3d9735e00`（2026-12-13）已拉取但**未生效**；切锚设计与门禁见 [`docs/35-pi-reanchor-design.md`](../35-pi-reanchor-design.md)。在 G6 完成前 `CURRENT_PI_PIN` 不变。
 
 ## 其他文档里的 SHA 怎么读
 
@@ -63,12 +64,13 @@ bash docs/map/check-drift.sh
 
 - **R1**：pi 已删除的面，pi-java 也评估删除。
 - **R2**：只覆盖已批准的主流 Provider。
-- **R5**：codemode、durable、chord、env、pico3、micro、apps/p2、apps/p2-mac、apps/p3、apps/p4 不对齐、不进分母。
+- **R5**：`apps/*`（p2/p3/p4 及 mac/windows 变体）、durable、chord、env、pico3、micro 不对齐、不进分母。codemode 已按 B161/B177 实现能力版，仍不进对齐分母；其内部变化只做能力回归，进入 `tool_search` / `resolveSchemaRef` / MCP deferred discovery 等共享消费链时按消费方所在层重判。
 - **P13-A1**：`apps/p4` 并入 R5（由 `apps/p3` 逐字复制，`packages/` 无消费者）。
 - **P13-A2**：安装遥测按 R1 删除面处理（`/api/report-install`、`enableInstallTelemetry`、`PI_TELEMETRY` 已删除），归因恒发。
 - **P13-A3**：R2 的 26 个内置 Provider 范围不变；新增模型种类不扩 provider 面。
 - **P13-A4**：MCP `2026-07-28` 修订、`--agent-dir`、OSC 7577、settings `notices.*` 入分母；`pi-decision`、`pi-image` 及图像计价字段出分母。
-- codemode 沙箱出分母，但 `tool_search` 消费的 `resolveSchemaRef`（本地 `$ref` 跟随）属于共享主流行为，在册。
+- **P14-A1（候选锚点 `fa1dfe547`，未生效）**：Google AI Ultra 纳入 R2；G6 切锚后更新 R2 与 `docs/map/02`，见 `docs/35` §14 A06。
+- codemode 沙箱出分母（能力版已实现，做能力回归），但 `tool_search` 消费的 `resolveSchemaRef`（本地 `$ref` 跟随）属于共享主流行为，在册。
 - R5 按消费链判断，不排除 tool_search、MCP、OAuth 等共享主流行为。
 
 ## 完成条件（换锚维护规则）

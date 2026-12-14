@@ -4,6 +4,8 @@
 >
 > 读数真源：`docs/05` §1；逐行证据：`docs/map/02-ai-units.md`、`04-coding-agent-units.md`、`05-tui-web-units.md`、`07-mcp-units.md`；未结项权威表：`docs/04` §1.4–§1.8。当前锚点为 `31f506b8b`（`CURRENT_PI_PIN`）；旧锚点 `a00a5048d` 降为参照（切锚前 1,381.5/1,384＝99.8%）。范围裁决（R1/R2/R5 等）见 `docs/04` §2，本稿不复写。
 
+> 候选锚点 `fa1dfe547` 的切锚设计与执行计划见 [`docs/35-pi-reanchor-design.md`](35-pi-reanchor-design.md)；在 G6 完成前本文仍按当前锚点 `31f506b8b` 记录。
+
 ## 1. 剩余差距总览
 
 > L0 telemetry、L1 AI（B304 已闭环）、L2 agent-core、L5 coding-agent（B305 已闭环）、L7 TUI/web（B306 已闭环）、L6 会话/评测与 L8 examples 均无未对齐项。
