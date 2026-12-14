@@ -238,7 +238,9 @@ public final class ModelsJsonConfig {
             // npm 生成分片同源同 schema（provider-composer.ts:239-245）。
             PromptCacheLifetimes.fromWire(model.promptCache()),
             inputLimitsFrom(model.inputLimits()),
-            samplingParamsByThinkingLevelOf(model.samplingParamsByThinkingLevel()));
+            samplingParamsByThinkingLevelOf(model.samplingParamsByThinkingLevel()),
+            model.rank(),
+            model.label());
     }
 
     /**

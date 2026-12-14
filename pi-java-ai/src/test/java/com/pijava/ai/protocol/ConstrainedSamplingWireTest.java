@@ -70,13 +70,15 @@ class ConstrainedSamplingWireTest {
     void responsesLaneConvertsSchemaAndSendsStrict() throws Exception {
         try (var server = new RecordingHttpServer()) {
             var api = new OpenAIResponsesApi(options(server), "OPENAI_API_KEY");
-            var model = new ModelInfo(ModelId.of("openai", "gpt-5"), "GPT-5",
-                ModelInfo.minimal(ModelId.of("openai", "gpt-5")).capabilities(),
+            // gpt-6-astra 的 compat 带 supportsAdditionalTools ⇒ 工具走 CHANGES 传输、顶层表为空；
+            // strict 转换的钉子换到不含该位的 gpt-5.4-nano。
+            var model = new ModelInfo(ModelId.of("openai", "gpt-5.4-nano"), "GPT-5.4 Nano",
+                ModelInfo.minimal(ModelId.of("openai", "gpt-5.4-nano")).capabilities(),
                 128_000, 16_384, false,
                 com.pijava.ai.model.PricingInfo.UNKNOWN,
                 com.pijava.ai.thinking.ThinkingLevelMap.empty(), Map.of(), Map.of(),
                 BuiltinModelCatalogs.catalog("openai")
-                    .find(ModelId.of("openai", "gpt-5")).orElseThrow().compat());
+                    .find(ModelId.of("openai", "gpt-5.4-nano")).orElseThrow().compat());
             drain(api, request(model));
 
             var tool = MAPPER.readTree(server.body()).path("tools").get(0);

@@ -42,6 +42,7 @@ import antLing from "./vendor/catalog/providers/ant-ling.ts";
 import anthropic from "./vendor/catalog/providers/anthropic.ts";
 import deepseek from "./vendor/catalog/providers/deepseek.ts";
 import google from "./vendor/catalog/providers/google.ts";
+import googleAiUltra from "./vendor/catalog/providers/google-ai-ultra.ts";
 import minimax from "./vendor/catalog/providers/minimax.ts";
 import minimaxCn from "./vendor/catalog/providers/minimax-cn.ts";
 import mistral from "./vendor/catalog/providers/mistral.ts";
@@ -67,9 +68,9 @@ const SNAPSHOT_DIR = join(HERE, "snapshots");
 const RESOURCE_DIR = resolve(HERE, "../src/main/resources/catalog");
 const SOURCES_FILE = "SOURCES.json";
 
-/** The 23 providers pi-java registers that carry generated data. */
+/** The 24 providers pi-java registers that carry generated data. */
 const PROVIDER_IDS = [
-	"anthropic", "openai", "google", "deepseek", "mistral",
+	"anthropic", "openai", "google", "google-ai-ultra", "deepseek", "mistral",
 	"moonshotai", "moonshotai-cn", "zai", "zai-coding-cn",
 	"qwen-token-plan", "qwen-token-plan-cn",
 	"qwen-token-plan-individual", "qwen-token-plan-individual-cn",
@@ -84,7 +85,7 @@ const MODELS_DEV_PROVIDER_KEYS = [
 	"zai", "zai-coding-plan", "zhipuai-coding-plan",
 	"alibaba-token-plan", "alibaba-token-plan-cn",
 	"xiaomi", "xiaomi-token-plan-cn", "xiaomi-token-plan-ams", "xiaomi-token-plan-sgp",
-	"minimax", "minimax-cn", "xai",
+	"minimax", "minimax-cn", "bailing", "xai",
 ] as const;
 
 const OPENROUTER_MODELS_URL = "https://openrouter.ai/api/v1/models";
@@ -92,7 +93,7 @@ const OPENROUTER_IMAGES_URL = `${OPENROUTER_MODELS_URL}?output_modalities=image`
 const RADIUS_CONFIG_URL = "https://radius.pi.dev/v1/config";
 
 const PROVIDERS: readonly ProviderDefinition[] = [
-	anthropic, openai, google, deepseek, mistral,
+	anthropic, openai, google, googleAiUltra, deepseek, mistral,
 	moonshotai, moonshotaiCn, zai, zaiCodingCn,
 	qwenTokenPlan, qwenTokenPlanCn, qwenTokenPlanIndividual, qwenTokenPlanIndividualCn,
 	xiaomi, xiaomiTokenPlanCn, xiaomiTokenPlanAms, xiaomiTokenPlanSgp,
@@ -219,7 +220,9 @@ function catalogSources(inputs: GeneratorInputs): CatalogSources {
 		openRouter: inputs.openRouter,
 		aiGateway: { chat: [], classifiers: [] },
 		nvidiaModelIds: new Map(),
-		radius: inputs.radius,
+		// R5: pi-java carries no image or classifier models, so the Radius image/classifier
+		// lanes stay empty even though the vendored radius-config can produce them.
+		radius: { chat: inputs.radius, images: [], classifiers: [] },
 	};
 }
 
@@ -266,7 +269,7 @@ function attributions(generated: GeneratedCatalog): string {
 		"",
 		"The generation rules are copied verbatim from pi",
 		"https://github.com/earendil-works/pi (MIT License, Copyright (c) 2025 Mario Zechner),",
-		"at anchor a00a5048d (packages/ai/catalog/).",
+		"at anchor fa1dfe547 (packages/ai/catalog/).",
 		"See catalog-generator/VENDOR.json for per-file sha256 hashes.",
 		"",
 		"Upstream data:",

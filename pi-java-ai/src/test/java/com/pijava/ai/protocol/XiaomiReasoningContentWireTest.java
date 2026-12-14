@@ -54,12 +54,12 @@ class XiaomiReasoningContentWireTest {
         assertThat(assistant.path("reasoning_content").asText()).isEqualTo("");
     }
 
-    /** 对照：同样走内置目录的 zai/glm-4.7（pi 目录无此位）⇒ 不凭空补推理字段。 */
+    /** 对照：同样走内置目录的 zai/glm-5.3（pi 目录无此位）⇒ 不凭空补推理字段。 */
     @Test
     void otherBuiltInProvidersDoNotGetTheBackfill() throws Exception {
         var model = BuiltinModelCatalogs.catalog("zai")
-            .find(ModelId.of("zai", "glm-4.7")).orElseThrow();
-        var body = requestBody(model, "zai", "glm-4.7");
+            .find(ModelId.of("zai", "glm-5.3")).orElseThrow();
+        var body = requestBody(model, "zai", "glm-5.3");
 
         JsonNode assistant = null;
         for (var message : body.path("messages")) {

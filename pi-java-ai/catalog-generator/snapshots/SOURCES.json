@@ -1,12 +1,12 @@
 {
-  "anchor": "a00a5048d",
-  "generatedAt": "2026-11-21T11:10:24.345Z",
+  "anchor": "fa1dfe547",
+  "generatedAt": "2026-12-13T10:29:49.996Z",
   "inputs": {
     "modelsDev": {
       "url": "https://models.dev/experimental/v2.0/api.json",
-      "fetchedAt": "2026-11-21T11:10:24.345Z",
-      "upstreamBytes": 12343209,
-      "upstreamSha256": "0748ff8dedff04bd1a865e5a49513386d0467373773d702e70a93f647136ff61",
+      "fetchedAt": "2026-12-13T10:29:49.996Z",
+      "upstreamBytes": 13332841,
+      "upstreamSha256": "548e73d41e608b0fa3d898b49bf9fad4552b9b2d0c7ee4e85c68b905782a0d1b",
       "providerKeys": [
         "anthropic",
         "openai",
@@ -25,29 +25,30 @@
         "xiaomi-token-plan-sgp",
         "minimax",
         "minimax-cn",
+        "bailing",
         "xai"
       ],
       "stored": "models-dev-v2.json",
-      "storedSha256": "101992593e707f94a83b93268b2d6023db2471c7e8d6b68a746e65a58de92b60"
+      "storedSha256": "cf090e3919ed6e7daf611eef4314a61e764686b0825d315b861b6af0244a4b14"
     },
     "openrouter": {
       "url": "https://openrouter.ai/api/v1/models",
       "imageUrl": "https://openrouter.ai/api/v1/models?output_modalities=image",
-      "fetchedAt": "2026-11-21T00:33:24.438Z",
+      "fetchedAt": "2026-12-13T10:29:49.996Z",
       "stored": [
         "openrouter-models.json",
         "openrouter-images.json"
       ],
       "sha256": {
-        "openrouter-models.json": "3bc8c7ab999fcd4b028595361435e5e8af34eee60af61682cca7bb5583dbea3b",
-        "openrouter-images.json": "8dd0f4c578fdeba2ffe24484919a7301c78b377e10dd22b201f2e375e2d25b14"
+        "openrouter-models.json": "dde7b4f86633c488f39d40f3dcb3dfebae348b59531110e64a329d911e0d4172",
+        "openrouter-images.json": "1e67acfa5b95a0940e72fd572961721f98807401ff64b7f7317b7af40e5ba7e9"
       }
     },
     "radius": {
       "url": "https://radius.pi.dev/v1/config",
-      "fetchedAt": "2026-11-21T00:33:24.438Z",
+      "fetchedAt": "2026-12-13T10:29:49.996Z",
       "stored": "radius-config.json",
-      "sha256": "845882c86dac8242b8a5beb0f4e225685314d498659fa2cef76a04a15a1fddfa"
+      "sha256": "0dc068f207367d6cf1c969a0fbb8964df8a216190ff96fa42e8779510ed54848"
     }
   }
 }

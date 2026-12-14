@@ -38,10 +38,10 @@ class CompletionsMaxTokensWireTest {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    /** ★ RED-3：缺席 ⇒ 发**模型自己的上限**（{@code gpt-5} npm 1.1.0 分片 128000）。 */
+    /** ★ RED-3：缺席 ⇒ 发**模型自己的上限**（gpt-6-astra 分片 128000）。 */
     @Test
     void absentCapSendsTheModelCap() throws Exception {
-        var wire = outbound(builtIn("gpt-5"), -1);
+        var wire = outbound(builtIn("gpt-6-astra"), -1);
 
         assertThat(wire.path("max_completion_tokens").asInt()).isEqualTo(128_000);
         assertThat(wire.path("max_tokens").isMissingNode())
@@ -52,12 +52,12 @@ class CompletionsMaxTokensWireTest {
     /** 配对：调用方显式给了上限 ⇒ 它就是上限（漏斗不覆盖调用方）。 */
     @Test
     void explicitCapIsHonored() throws Exception {
-        assertThat(outbound(builtIn("gpt-5"), 512).path("max_completion_tokens").asInt())
+        assertThat(outbound(builtIn("gpt-6-astra"), 512).path("max_completion_tokens").asInt())
             .isEqualTo(512);
     }
 
     /** 配对：同一条漏斗下，另一个模型给的是**它自己的**上限（gpt-4o 分片 16384，
-     *  与 gpt-5 的 128000 不同，证明值不是常量漏下来的）。 */
+     *  与 gpt-6-astra 的 128000 不同，证明值不是常量漏下来的）。 */
     @Test
     void anotherModelSendsItsOwnCap() throws Exception {
         assertThat(outbound(builtIn("gpt-4o"), -1).path("max_completion_tokens").asInt())

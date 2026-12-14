@@ -113,6 +113,52 @@ class AnthropicOAuthWireTest {
     }
 
     @Test
+    void oauthWithClaudeCodeToolNamesFalseKeepsTopLevelToolNames() throws Exception {
+        var tools = List.of(tool("read"), tool("mcp__demo__thing"));
+
+        var captured = capture(AuthKind.OAUTH, "oat-tok",
+            ModelInfo.minimal(ANTHROPIC_MODEL), null, List.of(user("hi")), tools,
+            Map.of("claudeCodeToolNames", false));
+
+        assertThat(toolNames(captured.body())).containsExactly("read", "mcp__demo__thing");
+    }
+
+    @Test
+    void oauthWithClaudeCodeToolNamesFalseKeepsHistoricToolUseName() throws Exception {
+        var transcript = List.<Message>of(
+            assistantToolCall("toolu_1", "read"),
+            new Message.ToolResultMessage("toolu_1", "read",
+                List.of(new ContentBlock.TextContent("done")), false),
+            user("next"));
+
+        var captured = capture(AuthKind.OAUTH, "oat-tok",
+            ModelInfo.minimal(ANTHROPIC_MODEL), null, transcript, List.of(tool("read")),
+            Map.of("claudeCodeToolNames", false));
+
+        assertThat(firstToolUseName(captured.body())).isEqualTo("read");
+    }
+
+    @Test
+    void oauthWithClaudeCodeToolNamesFalseKeepsNativeToolChangeNames() throws Exception {
+        var transcript = List.<Message>of(
+            new Message.SystemMessage("base prompt", java.time.Instant.EPOCH, Map.of(),
+                List.of(tool("read")), List.of()),
+            user("before"),
+            new Message.SystemMessage("", java.time.Instant.ofEpochMilli(2), Map.of(),
+                List.of(tool("grep")), List.of(new ToolReference("read"))));
+
+        var captured = capture(AuthKind.OAUTH, "oat-tok", nativeModel(), null,
+            transcript, List.of(), Map.of("claudeCodeToolNames", false));
+
+        assertThat(toolNames(captured.body())).containsExactly("read", "__pi_deferred_placeholder__");
+        var blocks = lastContent(captured.body());
+        assertThat(blockByName(blocks, "tool_removal").path("tool").path("name").asText())
+            .isEqualTo("read");
+        assertThat(blockByName(blocks, "tool_addition").path("tool").path("definition")
+            .path("name").asText()).isEqualTo("grep");
+    }
+
+    @Test
     void oauthMapsHistoricAssistantToolUseName() throws Exception {
         var transcript = List.<Message>of(
             assistantToolCall("toolu_1", "read"),
@@ -192,10 +238,17 @@ class AnthropicOAuthWireTest {
     private static Captured capture(AuthKind kind, String key, ModelInfo model,
                                     String systemPrompt, List<Message> messages,
                                     List<ToolDefinition> tools) throws Exception {
+        return capture(kind, key, model, systemPrompt, messages, tools, Map.of());
+    }
+
+    private static Captured capture(AuthKind kind, String key, ModelInfo model,
+                                    String systemPrompt, List<Message> messages,
+                                    List<ToolDefinition> tools,
+                                    Map<String, Object> extra) throws Exception {
         try (var server = new RecordingHttpServer()) {
             var api = new AnthropicMessagesApi(
                 new ApiOptions(server.baseUrl(), key, Duration.ofSeconds(5), 0,
-                    Map.of(), kind),
+                    extra, kind),
                 "ANTHROPIC_API_KEY");
             var request = new StreamRequest(model, systemPrompt, messages, tools, -1, -1);
             try (var iter = api.streamBlocking(request, ApiOptions.defaults())) {

@@ -144,6 +144,7 @@ public final class AnthropicMessagesApi extends AbstractChatApi {
         this.openRouterModel = OpenRouterBilling.isOpenRouterModel(options);
         this.bearer = bearer;
         this.oauth = oauth;
+        this.claudeCodeToolNames = AnthropicStreamSupport.claudeCodeToolNamesOf(options);
         this.eventMapper = new AnthropicEventMapper(oauth);
         // B99 裁决③：把有效 header 的<b>名集合</b>留给 buildParams —— 显式配置
         // anthropic-beta 时自动 beta 列表整组跳过（pi getBetaFeatures :1087-1103）。
@@ -203,6 +204,9 @@ public final class AnthropicMessagesApi extends AbstractChatApi {
      * 工具名 CC 映射、身份 beta 对，入站把工具名 demap 回本仓真名。
      */
     private final boolean oauth;
+
+    /** pi 1.10 {@code claudeCodeToolNames}：false ⇒ OAuth 车道也按工具原名发送。 */
+    private final boolean claudeCodeToolNames;
 
     /** SDK 流事件映射（结构债拆分——实现逐字迁往 {@link AnthropicEventMapper}）。 */
     private final AnthropicEventMapper eventMapper;
@@ -430,7 +434,7 @@ public final class AnthropicMessagesApi extends AbstractChatApi {
             CompatResolver.anthropicCacheControl(request.model(), cacheRetention,
                 cacheRetentionEnv()),
             affinitySessionId, baseUrl, headerNames, oauth, disablePreferredStrictTools,
-            thread, messageThreads);
+            thread, messageThreads, claudeCodeToolNames);
     }
 
     /**

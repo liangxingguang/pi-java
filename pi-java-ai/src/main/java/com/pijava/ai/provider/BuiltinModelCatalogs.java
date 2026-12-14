@@ -48,9 +48,9 @@ import com.pijava.ai.provider.ModelsJsonSchema.ModelDef;
  */
 public final class BuiltinModelCatalogs {
 
-    /** 携带的 23 个分片（＝已注册主流 provider 中 pi 有生成数据者；ollama 无分片）。 */
+    /** 携带的 24 个分片（＝已注册主流 provider 中 pi 有生成数据者；ollama 无分片）。 */
     static final List<String> SHARD_IDS = List.of(
-        "anthropic", "openai", "google", "deepseek", "mistral",
+        "anthropic", "openai", "google", "google-ai-ultra", "deepseek", "mistral",
         "moonshotai", "moonshotai-cn", "zai", "zai-coding-cn",
         "qwen-token-plan", "qwen-token-plan-cn",
         "qwen-token-plan-individual", "qwen-token-plan-individual-cn",

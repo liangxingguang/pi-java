@@ -34,38 +34,39 @@ class BuiltinModelCatalogsTest {
 
     @Test
     void chatCountsPerShard() {
-        // 2026-11-21 换锚重生成（a00a5048d）的分片逐文件统计（只收 type:"chat"）。
+        // 2026-12-13 换锚重生成（fa1dfe547）的分片逐文件统计（只收 type:"chat"）。
         Map<String, Integer> expected = Map.ofEntries(
-            Map.entry("anthropic", 18),
-            Map.entry("openai", 47),
-            Map.entry("google", 26),
+            Map.entry("anthropic", 16),
+            Map.entry("openai", 39),
+            Map.entry("google", 24),
+            Map.entry("google-ai-ultra", 4),
             Map.entry("deepseek", 2),
-            Map.entry("mistral", 34),
+            Map.entry("mistral", 22),
             Map.entry("moonshotai", 6),
             Map.entry("moonshotai-cn", 6),
-            Map.entry("zai", 7),
-            Map.entry("zai-coding-cn", 4),
-            Map.entry("qwen-token-plan", 20),
-            Map.entry("qwen-token-plan-cn", 20),
+            Map.entry("zai", 3),
+            Map.entry("zai-coding-cn", 3),
+            Map.entry("qwen-token-plan", 19),
+            Map.entry("qwen-token-plan-cn", 19),
             Map.entry("qwen-token-plan-individual", 13),
             Map.entry("qwen-token-plan-individual-cn", 13),
             Map.entry("xiaomi", 3),
-            Map.entry("xiaomi-token-plan-cn", 2),
-            Map.entry("xiaomi-token-plan-ams", 2),
-            Map.entry("xiaomi-token-plan-sgp", 2),
-            Map.entry("minimax", 4),
-            Map.entry("minimax-cn", 4),
-            Map.entry("ant-ling", 3),
-            Map.entry("openrouter", 416),
+            Map.entry("xiaomi-token-plan-cn", 3),
+            Map.entry("xiaomi-token-plan-ams", 3),
+            Map.entry("xiaomi-token-plan-sgp", 3),
+            Map.entry("minimax", 5),
+            Map.entry("minimax-cn", 5),
+            Map.entry("ant-ling", 5),
+            Map.entry("openrouter", 412),
             Map.entry("xai", 4),
-            Map.entry("radius", 39));
+            Map.entry("radius", 37));
         int total = 0;
         for (var e : expected.entrySet()) {
             int actual = BuiltinModelCatalogs.catalog(e.getKey()).listModels().size();
             assertThat(actual).as("%s chat count", e.getKey()).isEqualTo(e.getValue());
             total += actual;
         }
-        assertThat(total).as("23 shards carry 695 chat models").isEqualTo(695);
+        assertThat(total).as("24 shards carry 669 chat models").isEqualTo(669);
     }
 
     @Test
@@ -85,15 +86,15 @@ class BuiltinModelCatalogsTest {
 
     @Test
     void aggregateCatalogAddsImagesAndOllama() {
-        // 695 chat（含 radius 39）+ 74 OpenRouter image models + 2 ollama
-        // + 2 OpenAI image models（gpt-image-1 / dall-e-3）= 773。
-        assertThat(ProviderCatalog.allModels().listModels()).hasSize(773);
+        // 669 chat（含 google-ai-ultra 4 / radius 37）+ 77 OpenRouter image models
+        // + 2 ollama + 2 OpenAI image models（gpt-image-1 / dall-e-3）= 750。
+        assertThat(ProviderCatalog.allModels().listModels()).hasSize(750);
     }
 
     @Test
     void fileOrderIsPreservedByTheFlatten() {
         var anthropic = BuiltinModelCatalogs.catalog("anthropic").listModels();
-        assertThat(anthropic.getFirst().id().modelName()).isEqualTo("claude-sonnet-4-6");
+        assertThat(anthropic.getFirst().id().modelName()).isEqualTo("claude-opus-4-7");
         var openrouter = BuiltinModelCatalogs.catalog("openrouter").listModels();
         // 组序 anthropic-messages 在 openai-completions 前。
         assertThat(openrouter.getFirst().id().modelName()).isEqualTo("anthropic/claude-fable-5.2");
@@ -198,8 +199,8 @@ class BuiltinModelCatalogsTest {
         var or = BuiltinModelCatalogs.catalog("openrouter").listModels();
         var anthropicLane = or.stream().filter(m -> "anthropic-messages".equals(m.api())).toList();
         var completionsLane = or.stream().filter(m -> "openai-completions".equals(m.api())).toList();
-        assertThat(anthropicLane).hasSize(20);
-        assertThat(completionsLane).hasSize(396);
+        assertThat(anthropicLane).hasSize(23);
+        assertThat(completionsLane).hasSize(389);
         assertThat(anthropicLane).allSatisfy(m -> {
             assertThat(m.api()).isEqualTo("anthropic-messages");
             assertThat(m.baseUrl()).isEqualTo("https://openrouter.ai/api");
@@ -248,7 +249,8 @@ class BuiltinModelCatalogsTest {
             .collect(java.util.stream.Collectors.toSet());
         assertThat(apis).containsExactlyInAnyOrder(
             "anthropic-messages", "openai-responses", "openai-completions",
-            "google-generative-ai", "mistral-conversations", "pi-messages");
+            "google-generative-ai", "google-interactions",
+            "mistral-conversations", "pi-messages");
     }
 
     @Test

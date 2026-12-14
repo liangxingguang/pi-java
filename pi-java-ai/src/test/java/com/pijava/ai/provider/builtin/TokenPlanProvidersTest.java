@@ -60,11 +60,11 @@ class TokenPlanProvidersTest {
     void catalogsCarryTheFilteredChatCountsAndFirstEntries() {
         // 条数由 vendor 规则（skipDeprecated ＋ Individual 白名单）决定；
         // 首条钉住当前提交快照，防止 --fetch 重排后静默换序。
-        assertShard("qwen-token-plan", 20, "deepseek-v4.1-flash-1017");
-        assertShard("qwen-token-plan-individual", 13, "deepseek-v4.1-flash-1017");
-        assertShard("qwen-token-plan-individual-cn", 13, "glm-5.2");
-        assertShard("xiaomi-token-plan-ams", 2, "mimo-v2.6-flash");
-        assertShard("xiaomi-token-plan-sgp", 2, "mimo-v2.6-flash");
+        assertShard("qwen-token-plan", 19, "qwen3.8-flash");
+        assertShard("qwen-token-plan-individual", 13, "qwen3.8-flash");
+        assertShard("qwen-token-plan-individual-cn", 13, "qwen3.8-flash");
+        assertShard("xiaomi-token-plan-ams", 3, "mimo-v2.6-pro-ultraspeed");
+        assertShard("xiaomi-token-plan-sgp", 3, "mimo-v2.6-pro-ultraspeed");
     }
 
     private static void assertConfig(ConfigurableProvider provider, String name, String displayName,

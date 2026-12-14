@@ -18,9 +18,9 @@ class ImageModelCatalogTest {
     void carriesEveryGeneratedOpenRouterImageModel() {
         var catalog = BuiltinModelCatalogs.imageCatalog("openrouter");
 
-        assertThat(catalog.listModels()).hasSize(74);
+        assertThat(catalog.listModels()).hasSize(77);
         assertThat(catalog.listModels().getFirst().id().modelName())
-            .isEqualTo("microsoft/mai-image-2.7-flash");
+            .isEqualTo("google/gemini-nano-banana-3");
         assertThat(catalog.search("flux.2-flex")).isNotEmpty();
     }
 

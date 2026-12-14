@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * B156 守卫：{@link ModelInfo} 有 16 个组件，每个「复制部分字段」的方法都必须
+ * B156 守卫：{@link ModelInfo} 有 18 个组件，每个「复制部分字段」的方法都必须
  * 逐个搬运其余组件；漏一个就会在个性化刷新时静默丢数据。
  */
 class ModelInfoCopyTest {
@@ -39,7 +39,9 @@ class ModelInfoCopyTest {
             new PromptCacheLifetimes(300, 3600),
             new InputLimits(100, new InputLimits.ImageLimits(
                 new InputLimits.ResizeOptions(2000, 2000, 4718592, 80), 10, 20)),
-            Map.of(ModelThinkingLevel.parse("low").orElseThrow(), Map.of("top_p", 0.9)));
+            Map.of(ModelThinkingLevel.parse("low").orElseThrow(), Map.of("top_p", 0.9)),
+            7,
+            "Ranked Label");
     }
 
     @Test
@@ -66,5 +68,7 @@ class ModelInfoCopyTest {
         assertThat(updated.inputLimits()).isEqualTo(original.inputLimits());
         assertThat(updated.samplingParamsByThinkingLevel())
             .isEqualTo(original.samplingParamsByThinkingLevel());
+        assertThat(updated.rank()).isEqualTo(original.rank());
+        assertThat(updated.label()).isEqualTo(original.label());
     }
 }

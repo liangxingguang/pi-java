@@ -51,7 +51,7 @@ class AnthropicThreadFingerprintTest {
     private static AnthropicRequestBuilder.BuiltParams build(
             Optional<CacheBreakpointSpec> cacheSpec, StreamRequest request) {
         return AnthropicRequestBuilder.buildParams(request, cacheSpec, null, BASE,
-            Set.of(), false, false, null, false);
+            Set.of(), false, false, null, false, true);
     }
 
     @Test

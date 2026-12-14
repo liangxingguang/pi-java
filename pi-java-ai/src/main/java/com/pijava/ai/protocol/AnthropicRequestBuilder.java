@@ -39,8 +39,8 @@ final class AnthropicRequestBuilder {
     static MessageCreateParams buildParams(StreamRequest request,
                                            Optional<CacheBreakpointSpec> cacheSpec) {
         // 直调夹具形态：无亲和头（B103 的 sessionId/baseUrl 由车道传入），无显式 beta 覆写。
-        return buildParams(request, cacheSpec, null, null, java.util.Set.of(), false, false)
-            .params();
+        return buildParams(request, cacheSpec, null, null, java.util.Set.of(), false, false,
+            null, false, true).params();
     }
 
     /**
@@ -54,7 +54,7 @@ final class AnthropicRequestBuilder {
                                            java.util.Set<String> effectiveHeaderNames,
                                            boolean oauth) {
         return buildParams(request, cacheSpec, affinitySessionId, baseUrl,
-            effectiveHeaderNames, oauth, false).params();
+            effectiveHeaderNames, oauth, false, null, false, true).params();
     }
 
     /**
@@ -66,7 +66,7 @@ final class AnthropicRequestBuilder {
                                    java.util.Set<String> effectiveHeaderNames,
                                    boolean oauth, boolean disablePreferredStrictTools) {
         return buildParams(request, cacheSpec, affinitySessionId, baseUrl, effectiveHeaderNames,
-            oauth, disablePreferredStrictTools, null);
+            oauth, disablePreferredStrictTools, null, false, true);
     }
 
     /** 线程形态：{@code null} ≙ 不发 {@code thread}；形态语义见 {@link AnthropicThreadWire}。 */
@@ -77,7 +77,7 @@ final class AnthropicRequestBuilder {
                                    boolean oauth, boolean disablePreferredStrictTools,
                                    AnthropicThreadWire.ThreadRequest thread) {
         return buildParams(request, cacheSpec, affinitySessionId, baseUrl, effectiveHeaderNames,
-            oauth, disablePreferredStrictTools, thread, thread != null);
+            oauth, disablePreferredStrictTools, thread, thread != null, true);
     }
 
     /**
@@ -93,7 +93,10 @@ final class AnthropicRequestBuilder {
                                    java.util.Set<String> effectiveHeaderNames,
                                    boolean oauth, boolean disablePreferredStrictTools,
                                    AnthropicThreadWire.ThreadRequest thread,
-                                   boolean messageThreads) {
+                                   boolean messageThreads,
+                                   boolean claudeCodeToolNames) {
+        // pi 1.10：claudeCodeToolNames=false 时 OAuth 身份/前缀照旧，只有工具名不改。
+        boolean namingOauth = oauth && claudeCodeToolNames;
         // 包 A7：车道的 compat 在这里**解析一次**（pi `getAnthropicCompat(model)` 的落点，
         // `anthropic-messages.ts:206`），其余读点全部改读它 —— 不再有第二处读 `model.compat()`。
         var compat = CompatResolver.forAnthropic(request.model(), baseUrl);
@@ -230,13 +233,13 @@ final class AnthropicRequestBuilder {
         var messageResult = AnthropicConversationWire.addMessages(
             builder, conversation, allowEmptySignature,
             nativeToolChanges, cacheControl, compat.supportsStrictTools(),
-            eagerToolInputStreaming, managed, managedProvider, activeEffort, oauth,
+            eagerToolInputStreaming, managed, managedProvider, activeEffort, namingOauth,
             disablePreferredStrictTools, continuing ? thread.prefixCount() : 0);
         // 线程 continue 不发 tools（服务端保存），pi :376-382 解构掉 tools 同式。
         boolean topLevelPreferred = !continuing
             && AnthropicToolWire.addTools(builder, transcript, initialTools,
                 nativeToolChanges, toolCacheControl, compat.supportsStrictTools(),
-                eagerToolInputStreaming, oauth, disablePreferredStrictTools);
+                eagerToolInputStreaming, namingOauth, disablePreferredStrictTools);
         boolean hasPreferredStrictTools = messageResult.hasPreferredStrictTools()
             | topLevelPreferred;
 

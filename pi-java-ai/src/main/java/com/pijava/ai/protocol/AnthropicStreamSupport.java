@@ -86,6 +86,27 @@ final class AnthropicStreamSupport {
         return !text.isEmpty() && Boolean.parseBoolean(text);
     }
 
+    /**
+     * pi 1.10 的 {@code claudeCodeToolNames}：false ⇒ OAuth 车道按工具原名发送。
+     *
+     * <p>缺省（缺席、非法值）为 true，保持 B81 既有 {@code read→Read} 行为。两种来源都认：
+     * 直接 {@link Boolean}（Java 内代码／测试）或线格字符串（models.json）；
+     * provider/settings 级值由 {@code ConfigurableProvider} 注入 extra，per-request 值由
+     * {@code ApiOptions.withExtra} 覆盖 —— 车道每请求新建，构造期读一次即等价 pi 的每次调用读一次。</p>
+     */
+    static boolean claudeCodeToolNamesOf(ApiOptions options) {
+        Map<String, Object> extra = options.extra();
+        Object raw = extra == null ? null : extra.get("claudeCodeToolNames");
+        if (raw instanceof Boolean value) {
+            return value;
+        }
+        if (raw == null) {
+            return true;
+        }
+        var text = raw.toString().trim();
+        return text.isEmpty() || !text.equalsIgnoreCase("false");
+    }
+
     /** B99 裁决③：从 ApiOptions.extra["headers"] 取名集合（无 ⇒ 空集）。 */
     static Set<String> extraHeaderNames(ApiOptions options) {
         Map<String, Object> extra = options.extra();

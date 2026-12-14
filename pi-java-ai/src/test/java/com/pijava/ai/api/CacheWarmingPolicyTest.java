@@ -28,8 +28,9 @@ import com.pijava.ai.provider.builtin.ProviderCatalog;
 class CacheWarmingPolicyTest {
 
     private static final ModelInfo ADAPTIVE = catalogFind("anthropic", "claude-opus-4-6");
-    private static final ModelInfo BUDGET = catalogFind("anthropic", "claude-sonnet-4-5");
-    private static final ModelInfo OPENAI = catalogFind("openai", "gpt-5");
+    // 2026-12-13 重抓后 sonnet-4-5 不再在册；预算制对照换到同样无 adaptive 位的 opus-4-5。
+    private static final ModelInfo BUDGET = catalogFind("anthropic", "claude-opus-4-5");
+    private static final ModelInfo OPENAI = catalogFind("openai", "gpt-6-astra");
 
     private static ModelInfo catalogFind(String provider, String modelName) {
         return ProviderCatalog.allModels().find(ModelId.of(provider, modelName)).orElseThrow();

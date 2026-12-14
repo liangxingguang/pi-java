@@ -21,7 +21,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ProviderCatalogConformanceTest {
 
     private static final String[] EXPECTED_NAMES = {
-        "anthropic", "openai", "google", "deepseek", "mistral",
+        "anthropic", "openai", "google", "google-ai-ultra", "deepseek", "mistral",
         "moonshotai-cn", "moonshotai", "zai-coding-cn", "zai",
         "qwen-token-plan", "qwen-token-plan-cn",
         "qwen-token-plan-individual", "qwen-token-plan-individual-cn",
@@ -31,7 +31,7 @@ class ProviderCatalogConformanceTest {
     };
 
     @Test
-    void catalogContainsTwentySixProviders() {
+    void catalogContainsTwentySevenProviders() {
         var names = ProviderCatalog.all().stream().map(Provider::name).toList();
         assertThat(names).containsExactly(EXPECTED_NAMES);
     }
@@ -52,7 +52,9 @@ class ProviderCatalogConformanceTest {
                 assertThat(provider.supportedProtocols()).isNotEmpty();
                 assertThat(config.supportedProtocols()).contains(config.defaultProtocol());
             }
-            if (!"ollama".equals(provider.name())) {
+            // ollama 不需要凭证；google-ai-ultra 按 pi 走逐 app 批准的 OAuth client，
+            // access token 由登录流注入 apiKey，没有可供读取的 apiKeyEnvVar。
+            if (!"ollama".equals(provider.name()) && !"google-ai-ultra".equals(provider.name())) {
                 assertThat(config.apiKeyEnvVar())
                     .as(provider.name() + " apiKeyEnvVar")
                     .isNotBlank();

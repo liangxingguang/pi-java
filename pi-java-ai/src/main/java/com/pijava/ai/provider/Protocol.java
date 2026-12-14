@@ -28,6 +28,8 @@ public enum Protocol {
     AZURE_OPENAI_RESPONSES,
     /** pi: "pi-messages" → PiMessagesApi (Phase 6) */
     PI_MESSAGES,
+    /** pi: "google-interactions" → GoogleInteractionsApi (A06，Google AI Ultra plan 车道) */
+    GOOGLE_INTERACTIONS,
     /** pi: "pi-image" → PiImageApi (B307；出分母能力面) */
     PI_IMAGE;
 

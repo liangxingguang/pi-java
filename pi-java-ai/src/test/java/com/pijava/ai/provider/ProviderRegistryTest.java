@@ -9,10 +9,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 class ProviderRegistryTest {
 
     @Test
-    void loadBuiltinProvidersRegistersTwentySix() {
+    void loadBuiltinProvidersRegistersTwentySeven() {
         var registry = ProviderRegistry.create();
-        assertThat(registry.loadBuiltinProviders()).isEqualTo(26);
-        assertThat(registry.listAll()).hasSize(26);
+        assertThat(registry.loadBuiltinProviders()).isEqualTo(27);
+        assertThat(registry.listAll()).hasSize(27);
+        assertThat(registry.get("google-ai-ultra")).isPresent();
         assertThat(registry.get("minimax-cn")).isPresent();
         assertThat(registry.get("ollama")).isPresent();
         assertThat(registry.get("openrouter")).isPresent();

@@ -241,12 +241,12 @@ class GrammarToolsWireTest {
     }
 
     private static ModelInfo gateOpenModel() {
-        return new ModelInfo(ModelId.of("openai", "gpt-5"), "GPT-5",
+        return new ModelInfo(ModelId.of("openai", "gpt-6-astra"), "GPT-6 Astra",
             java.util.Set.of(com.pijava.ai.model.ModelCapability.TEXT),
             128_000, 16_384, false, PricingInfo.UNKNOWN, ThinkingLevelMap.empty(),
             Map.of(), Map.of(),
             BuiltinModelCatalogs.catalog("openai")
-                .find(ModelId.of("openai", "gpt-5")).orElseThrow().compat());
+                .find(ModelId.of("openai", "gpt-6-astra")).orElseThrow().compat());
     }
 
     private static ModelInfo gateClosedModel() {

@@ -190,14 +190,16 @@ class ResponsesGrammarToolsTest {
     }
 
     private static ModelInfo gateOpenModel() {
-        return new ModelInfo(ModelId.of("openai", "gpt-5"), "GPT-5",
+        // gpt-6-astra 的 compat 带 supportsAdditionalTools ⇒ 顶层工具表为空；grammar 钉子
+        // 换到 supportsOpenAIGrammarTools=true 且不含该位的 gpt-5.4-nano。
+        return new ModelInfo(ModelId.of("openai", "gpt-5.4-nano"), "GPT-5.4 Nano",
             java.util.Set.of(com.pijava.ai.model.ModelCapability.TEXT),
             128_000, 16_384, false,
             com.pijava.ai.model.PricingInfo.UNKNOWN,
             com.pijava.ai.thinking.ThinkingLevelMap.empty(),
             Map.of(), Map.of(),
             BuiltinModelCatalogs.catalog("openai")
-                .find(ModelId.of("openai", "gpt-5")).orElseThrow().compat());
+                .find(ModelId.of("openai", "gpt-5.4-nano")).orElseThrow().compat());
     }
 
     private static ModelInfo gateClosedModel() {

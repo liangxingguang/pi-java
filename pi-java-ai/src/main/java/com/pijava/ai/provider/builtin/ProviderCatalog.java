@@ -8,6 +8,7 @@ import com.pijava.ai.catalog.ModelCatalog;
 import com.pijava.ai.catalog.ModelInfo;
 import com.pijava.ai.provider.AnthropicProvider;
 import com.pijava.ai.provider.DeepSeekProvider;
+import com.pijava.ai.provider.GoogleAiUltraProvider;
 import com.pijava.ai.provider.GoogleProvider;
 import com.pijava.ai.provider.MistralProvider;
 import com.pijava.ai.provider.OpenAIProvider;
@@ -18,7 +19,7 @@ import com.pijava.ai.provider.Provider;
  * Built-in Provider catalog — the 5 Phase 1 providers, the 11
  * Phase 6 China-focused additions, the OpenRouter images provider,
  * the OpenRouter chat provider (包 A-02), plus the xai provider
- * (包 44；批 31 加 Radius；docs/11 加 5 个 Token Plan provider；26 total).
+ * (包 44；批 31 加 Radius；docs/11 加 5 个 Token Plan provider；A06 加 google-ai-ultra；27 total).
  */
 public final class ProviderCatalog {
 
@@ -30,6 +31,7 @@ public final class ProviderCatalog {
         providers.add(new AnthropicProvider());
         providers.add(new OpenAIProvider());
         providers.add(new GoogleProvider());
+        providers.add(new GoogleAiUltraProvider());
         providers.add(new DeepSeekProvider());
         providers.add(new MistralProvider());
         providers.add(new MoonshotAiCnProvider());

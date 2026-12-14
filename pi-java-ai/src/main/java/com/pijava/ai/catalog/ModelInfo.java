@@ -40,6 +40,8 @@ import com.pijava.ai.thinking.ThinkingLevelMap;
  * @param inputLimits       pi {@code Model.inputLimits}：请求字节/图片张数/缩放参数（批 3a，#90）；{@code null} 缺席
  * @param samplingParamsByThinkingLevel pi {@code Model.samplingParamsByThinkingLevel}：按思考档叠加的
  *                          采样参数表（批 3a，#91）；请求期经 clamp 后取档、三源合并
+ * @param rank                  pi-agent {@code Model.rank}：模型列表的次级排序键，小者靠前；{@code null} 排后
+ * @param label                 pi-agent {@code Model.label}：展示标签，优先于 {@code displayName}
  */
 public record ModelInfo(
     ModelId<?> id,
@@ -57,7 +59,9 @@ public record ModelInfo(
     String baseUrl,
     PromptCacheLifetimes promptCache,
     InputLimits inputLimits,
-    Map<ModelThinkingLevel, Map<String, Object>> samplingParamsByThinkingLevel
+    Map<ModelThinkingLevel, Map<String, Object>> samplingParamsByThinkingLevel,
+    Integer rank,
+    String label
 ) {
     /** Compact constructor that defensively copies capabilities and defaults a null thinking map. */
     public ModelInfo {
@@ -89,6 +93,33 @@ public record ModelInfo(
             }
         });
         return Map.copyOf(copy);
+    }
+
+    /**
+     * 十六参便捷构造（A04 加 rank/label 之前的规范构造）：两字段缺席 ≙ {@code null}/{@code null}。
+     * 旧调用点**零改签**（同 A-01/A-09/A-10 手法）。
+     */
+    public ModelInfo(
+        ModelId<?> id,
+        String displayName,
+        Set<ModelCapability> capabilities,
+        int maxInputTokens,
+        int maxOutputTokens,
+        boolean deprecated,
+        PricingInfo pricing,
+        ThinkingLevelMap thinkingLevelMap,
+        Map<String, String> headers,
+        Map<String, Object> samplingParams,
+        ModelCompat compat,
+        String api,
+        String baseUrl,
+        PromptCacheLifetimes promptCache,
+        InputLimits inputLimits,
+        Map<ModelThinkingLevel, Map<String, Object>> samplingParamsByThinkingLevel
+    ) {
+        this(id, displayName, capabilities, maxInputTokens, maxOutputTokens, deprecated,
+             pricing, thinkingLevelMap, headers, samplingParams, compat, api, baseUrl,
+             promptCache, inputLimits, samplingParamsByThinkingLevel, null, null);
     }
 
     /**
@@ -242,7 +273,7 @@ public record ModelInfo(
     }
 
     /**
-     * 只替换限额与价格，其余 13 个组件原样搬运（#16 OpenRouter 个性化用）。
+     * 只替换限额与价格，其余 15 个组件原样搬运（#16 OpenRouter 个性化用）。
      *
      * <p>⚠️ B156：组件数必须与规范构造器同步；新增组件时把这里也补上，
      * 否则个性化刷新会静默丢掉新字段。{@code ModelInfoCopyTest} 是全字段守卫。</p>
@@ -251,7 +282,8 @@ public record ModelInfo(
                                           PricingInfo pricing) {
         return new ModelInfo(id, displayName, capabilities, maxInputTokens, maxOutputTokens,
             deprecated, pricing, thinkingLevelMap, headers, samplingParams, compat,
-            api, baseUrl, promptCache, inputLimits, samplingParamsByThinkingLevel);
+            api, baseUrl, promptCache, inputLimits, samplingParamsByThinkingLevel,
+            rank, label);
     }
 
     /**

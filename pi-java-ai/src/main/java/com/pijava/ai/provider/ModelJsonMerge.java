@@ -168,7 +168,9 @@ public final class ModelJsonMerge {
 
         return rebuild(m, m.id(), displayName, capabilities, contextWindow, maxTokens,
             pricing, levelMap, headers, samplingParams, compat, m.api(), m.baseUrl(),
-            promptCache, inputLimits, levelParams);
+            promptCache, inputLimits, levelParams,
+            o.rank() != null ? o.rank() : m.rank(),
+            o.label() != null ? o.label() : m.label());
     }
 
     /**
@@ -294,7 +296,8 @@ public final class ModelJsonMerge {
             headers, m.samplingParams(), compat, api, baseUrl,
             // 批 3a：阶段重建只换 api/baseUrl/headers/compat，三新字段原样透传，
             // 否则 Phase A/B/C 每过一道就把 promptCache/inputLimits/sptl 丢成缺席。
-            m.promptCache(), m.inputLimits(), m.samplingParamsByThinkingLevel());
+            m.promptCache(), m.inputLimits(), m.samplingParamsByThinkingLevel(),
+            m.rank(), m.label());
     }
 
 
@@ -308,10 +311,12 @@ public final class ModelJsonMerge {
                                      String api, String baseUrl,
                                      PromptCacheLifetimes promptCache,
                                      InputLimits inputLimits,
-                                     Map<ModelThinkingLevel, Map<String, Object>> levelParams) {
+                                     Map<ModelThinkingLevel, Map<String, Object>> levelParams,
+                                     Integer rank,
+                                     String label) {
         return new ModelInfo(id, displayName, capabilities, contextWindow, maxTokens,
             m.deprecated(), pricing, levelMap, headers, samplingParams, compat, api, baseUrl,
-            promptCache, inputLimits, levelParams);
+            promptCache, inputLimits, levelParams, rank, label);
     }
 
     private static Map<String, String> mergeStringMaps(Map<String, String> base,

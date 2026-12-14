@@ -75,6 +75,9 @@ public final class CompatResolver {
         var isCerebras = provider.equals("cerebras") || url.contains("cerebras.ai");
         var isDeepSeek = provider.equals("deepseek")
             || url.toLowerCase(Locale.ROOT).contains("deepseek.com");
+        // A09（pi catalog/providers/groq.ts:13-15）—— Groq 只约束 response_format，
+        // strict tools 会把省略可选参数的调用变成 400；provider 名与官方端点都识别。
+        var isGroq = provider.equals("groq") || url.contains("api.groq.com");
 
         var isNonStandard = isNvidia || isCerebras || provider.equals("xai")
             || url.contains("api.x.ai") || isTogether || url.contains("chutes.ai")
@@ -83,8 +86,10 @@ public final class CompatResolver {
             || isAntLing;
         var useMaxTokens = url.contains("chutes.ai") || isDeepSeek || isMoonshot
             || isCloudflareAiGateway || isTogether || isNvidia || isAntLing || isZai;
-        // pi detectCompat:1664 —— completions strict 门的五否定缺省（explicit 在 resolved pick）。
-        var detectedStrictMode = !isMoonshot && !isTogether && !isCloudflareAiGateway
+        // pi detectCompat:1664 —— completions strict 门的否定缺省（explicit 在 resolved pick）。
+        // 六否定：原五谓词 + A09 的 Groq（pi 侧由 provider 级 compat 关闭，Java 无内置 Groq
+        // shard，所以在探测面补同一行为，覆盖 models.json 自定义端点）。
+        var detectedStrictMode = !isGroq && !isMoonshot && !isTogether && !isCloudflareAiGateway
             && !isNvidia && !isCerebras;
         // detectCompat:1630（v1.6.0 #10741）—— developer 角色是 OpenAI 自己的；其他主机
         // 的聊天模板常拒绝它，而所有主机都接受 system，故只有 OpenAI 自家 API 默认 developer。

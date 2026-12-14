@@ -1,5 +1,5 @@
 {
-  "anchor": "a00a5048d",
+  "anchor": "fa1dfe547",
   "files": [
     {
       "path": "vendor/catalog/README.md",
@@ -9,17 +9,17 @@
     {
       "path": "vendor/catalog/build.ts",
       "source": "packages/ai/catalog/build.ts",
-      "sha256": "b26671f56a7774541c48847e30afe5bded49535c5d1e8e91882434b41b78de48"
+      "sha256": "0f8e37c070576a6b3ef605ebae0392adc2d86f3bf0264d619744a4576016dd50"
     },
     {
       "path": "vendor/catalog/define.ts",
       "source": "packages/ai/catalog/define.ts",
-      "sha256": "966c757cc898028c9eef1971516011928eaa5d5f4d21451a574be69b90bc5a31"
+      "sha256": "577ec4434d2876e9165b243d5420da0848909aca87176e148c2ec7d10e4932d2"
     },
     {
       "path": "vendor/catalog/families/anthropic.ts",
       "source": "packages/ai/catalog/families/anthropic.ts",
-      "sha256": "2814d3dec7cfff9fcd37297c3a2a470779a5fc97f295fadb563285c765165a67"
+      "sha256": "0a9057f7e2daded7e9df71eec265dc22140e9596af7d1899edcd8d28809eddc8"
     },
     {
       "path": "vendor/catalog/families/deepseek.ts",
@@ -39,27 +39,27 @@
     {
       "path": "vendor/catalog/families/openai.ts",
       "source": "packages/ai/catalog/families/openai.ts",
-      "sha256": "f9ae0d49509194ec939bfb2ef1a39c4574cd6dc46b05cdbdcad842a7968fb9ac"
+      "sha256": "036667d785950a1081247c41882266ec1485e6e727340184f129553cc45ba871"
     },
     {
       "path": "vendor/catalog/providers/ant-ling.ts",
       "source": "packages/ai/catalog/providers/ant-ling.ts",
-      "sha256": "7b0b20d4407c2260b3eae5568cd19266820ec6185082fc84abcc7330ad5d1f22"
+      "sha256": "8f2ee21e39255c161b4653a451b48c6de9d7e7c457e01056c8caa1cb94a8262c"
     },
     {
       "path": "vendor/catalog/providers/anthropic.ts",
       "source": "packages/ai/catalog/providers/anthropic.ts",
-      "sha256": "b4e09f431218c6fcf5a7643cb79cc82e93e0cd77db7a1a497c3c4178666bb665"
+      "sha256": "2969cb4ee860f2aff61c688f58abf2db2a2cb94991dbca5ff8f6392ad0e7f6b2"
     },
     {
       "path": "vendor/catalog/providers/deepseek.ts",
       "source": "packages/ai/catalog/providers/deepseek.ts",
-      "sha256": "352a20775266b2ca0eeaea75b5b62ee80df44c4781ed2915b19d9b2f3ea81a63"
+      "sha256": "d8ec8e62e921ac4bc9cca02b2a2b6d36de205fc33d1c797c6275009de70dd966"
     },
     {
       "path": "vendor/catalog/providers/google.ts",
       "source": "packages/ai/catalog/providers/google.ts",
-      "sha256": "9b576fc54123e3264c60dcfd681e31de2476df734c4c1262ca99df658a6f0527"
+      "sha256": "c0ae0c9676861f7e792250af4c8399acd76d50a4878ca85e9bb80e078f836453"
     },
     {
       "path": "vendor/catalog/providers/minimax-cn.ts",
@@ -74,7 +74,7 @@
     {
       "path": "vendor/catalog/providers/mistral.ts",
       "source": "packages/ai/catalog/providers/mistral.ts",
-      "sha256": "f5669adb9d9facfb244e8a252f4df812cd4022bd48941d18252ad9273ae2a07d"
+      "sha256": "4fece7995ed0c8be45379d3ea8d11aa7fbef2bc6d8ae9135ff43e7590e93978b"
     },
     {
       "path": "vendor/catalog/providers/moonshotai-cn.ts",
@@ -89,7 +89,7 @@
     {
       "path": "vendor/catalog/providers/openai.ts",
       "source": "packages/ai/catalog/providers/openai.ts",
-      "sha256": "0a29404dc7a5b9067299a9c59bddb336fbc2738e8f7c812993404619c18e1f03"
+      "sha256": "0a2e7d2d94e75c72a5f8fffef9c0570613f2ed31cad974e78e75d876f824b899"
     },
     {
       "path": "vendor/catalog/providers/openrouter.ts",
@@ -104,12 +104,12 @@
     {
       "path": "vendor/catalog/providers/qwen-token-plan.ts",
       "source": "packages/ai/catalog/providers/qwen-token-plan.ts",
-      "sha256": "83ab7caab42b3e6a1c0443ff04f770b2b8922af0ead62a6c22f6d13e6b1a32da"
+      "sha256": "c1d8fe15a277892900b1b156ae4fec182e0fae2e76d826ffa9ff1b804ff1c3af"
     },
     {
       "path": "vendor/catalog/providers/qwen-token-plan-individual.ts",
       "source": "packages/ai/catalog/providers/qwen-token-plan-individual.ts",
-      "sha256": "dec3c7bad705601a7bd4c7b6777f02f726072ae8ee3e9ddbdca28fcf97e33dd7"
+      "sha256": "92db3be1a58edc92e1c933ef2c95c69301bf67ab65e76e38d3aebaadd9da22f9"
     },
     {
       "path": "vendor/catalog/providers/qwen-token-plan-individual-cn.ts",
@@ -119,7 +119,7 @@
     {
       "path": "vendor/catalog/providers/radius.ts",
       "source": "packages/ai/catalog/providers/radius.ts",
-      "sha256": "0ee6db47ce94d1ff0f592dcdafc9f8e5c4cfb60f31a3cd8fb5b137e3826ddc91"
+      "sha256": "36b61ae938afb18e516a11b1e9c52ce3000add2a8b178e04393f27e784232bbd"
     },
     {
       "path": "vendor/catalog/providers/xai.ts",
@@ -154,7 +154,7 @@
     {
       "path": "vendor/catalog/providers/zai.ts",
       "source": "packages/ai/catalog/providers/zai.ts",
-      "sha256": "b3bcf82f684d96cfb95d20cad9ff6a7d8889edcce3cb7b22e87ecd320380b76e"
+      "sha256": "e4697beb63f0ba64be4d939410efe5f2917c09639727bfa86893e4de0440443a"
     },
     {
       "path": "vendor/catalog/reasoning.ts",
@@ -164,17 +164,17 @@
     {
       "path": "vendor/catalog/sources/index.ts",
       "source": "packages/ai/catalog/sources/index.ts",
-      "sha256": "c5f52cbbcdcde8c1561577eaa37af978578ed25e5f4cda1134af17ea43b16400"
+      "sha256": "dd9d1b4e82ce006b3efaa8ae3e459156a06e9f305411567e9cd069faf1eb02f8"
     },
     {
       "path": "vendor/catalog/sources/models-dev.ts",
       "source": "packages/ai/catalog/sources/models-dev.ts",
-      "sha256": "1158bf23507bfdd23a07c8d47230a63efaad0a0bd408feef04722715f86fe3f0"
+      "sha256": "46ba5b32221d727a27e37f40aaccee61be366f1c829ba79d064a9ba58fb82666"
     },
     {
       "path": "vendor/catalog/sources/openrouter.ts",
       "source": "packages/ai/catalog/sources/openrouter.ts",
-      "sha256": "76384062de99774492a916a267591cfb8775f3a36a590a4423cdd11a65bc67cc"
+      "sha256": "458dbe076aad2b73da0e6808e233336d7364da366dadbd001978eaf86ae8ff2b"
     },
     {
       "path": "vendor/catalog/sources/vercel-ai-gateway.ts",
@@ -189,22 +189,27 @@
     {
       "path": "vendor/src/providers/openrouter-api.ts",
       "source": "packages/ai/src/providers/openrouter-api.ts",
-      "sha256": "1aec6dae5c9e86acec42441e9927e49e68666a7983035ab6a2833979d1c3774f"
+      "sha256": "3fe37fc0cb29d70ea38eac5ec47d1ab89721874d30cdb3c10fe4d07278142639"
     },
     {
       "path": "vendor/src/providers/radius-config.ts",
       "source": "packages/ai/src/providers/radius-config.ts",
-      "sha256": "0e8c55d29039d760ba4cb8a763e61ea742ac13b3acdf42891c82486a610ab4f4"
+      "sha256": "57c177cabd244191ae1cf18b610809ee2370929fbb8129e13fa5b6d33ec9cc4e"
     },
     {
       "path": "vendor/src/types.ts",
       "source": "packages/ai/src/types.ts",
-      "sha256": "8f6b4b9f443708c567dea650d40d247c547e5f3a36481d86acbee545cd038f22"
+      "sha256": "c5b8184d7665c75fc10b499377df3ae997f159670caa75bd88565fd1264e2aac"
     },
     {
       "path": "vendor/src/utils/text.ts",
       "source": "packages/ai/src/utils/text.ts",
       "sha256": "afd14685bef440b184b32c2ddb8bc5c751c542e5114d4384b66befbc6af0cec3"
+    },
+    {
+      "path": "vendor/catalog/providers/google-ai-ultra.ts",
+      "source": "packages/ai/catalog/providers/google-ai-ultra.ts",
+      "sha256": "4730ba2d4f9c8087997189808ca2b6ec6a40f0850f16d8d6afd091bc82607f11"
     }
   ]
 }

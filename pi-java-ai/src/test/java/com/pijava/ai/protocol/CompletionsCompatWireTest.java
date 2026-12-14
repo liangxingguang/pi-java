@@ -61,7 +61,7 @@ class CompletionsCompatWireTest {
     @Test
     void openAiKeepstheCompletionTokensField() {
         // 配对：同一个 maxTokens 在标准端点上仍走 OpenAI 自己的字段名。
-        var model = builtIn(BuiltinModelCatalogs.catalog("openai"), "openai", "gpt-5");
+        var model = builtIn(BuiltinModelCatalogs.catalog("openai"), "openai", "gpt-6-astra");
 
         var params = build(model, "https://api.openai.com/v1");
 
@@ -90,7 +90,7 @@ class CompletionsCompatWireTest {
     @Test
     void storeIsOmittedForNonStandardEndpointsAndExplicitlyFalseForStandardOnes() {
         var deepseek = builtIn(BuiltinModelCatalogs.catalog("deepseek"), "deepseek", "deepseek-v4-pro");
-        var openai = builtIn(BuiltinModelCatalogs.catalog("openai"), "openai", "gpt-5");
+        var openai = builtIn(BuiltinModelCatalogs.catalog("openai"), "openai", "gpt-6-astra");
 
         assertThat(build(deepseek, "https://api.deepseek.com").store()).isEmpty();
         // pi :832-834 —— 支持就发 `store: false`（显式退出服务端留存）。
@@ -99,9 +99,9 @@ class CompletionsCompatWireTest {
 
     @Test
     void theInstructionRoleFollowsTheModelAndTheEndpoint() {
-        var reasoning = builtIn(BuiltinModelCatalogs.catalog("openai"), "openai", "gpt-5");
-        // 换锚后 deepseek-flash 已是推理模型 ⇒ 非推理对照换到 ant-ling 的 Ling-2.6-flash。
-        var chat = builtIn(BuiltinModelCatalogs.catalog("ant-ling"), "ant-ling", "Ling-2.6-flash");
+        var reasoning = builtIn(BuiltinModelCatalogs.catalog("openai"), "openai", "gpt-6-astra");
+        // 2026-12-13 重抓快照后 ant-ling 全系已是推理模型 ⇒ 非推理对照换回 openai 的 gpt-4o。
+        var chat = builtIn(BuiltinModelCatalogs.catalog("openai"), "openai", "gpt-4o");
 
         // pi :1225 —— 推理模型 ＋ 标准端点 ⇒ developer 角色。
         assertThat(instructionIsDeveloper(build(reasoning, "https://api.openai.com/v1"))).isTrue();

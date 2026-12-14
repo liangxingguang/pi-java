@@ -28,7 +28,9 @@ public record CatalogModel(
     boolean deprecated,
     double inputPrice,
     double outputPrice,
-    Map<String, String> thinkingLevelMap
+    Map<String, String> thinkingLevelMap,
+    Integer rank,
+    String label
 ) {
     /**
      * 九参便捷构造（包H5 之前的老形状）—— {@code thinkingLevelMap} 缺席 ≙ 空表。
@@ -45,7 +47,7 @@ public record CatalogModel(
         double outputPrice
     ) {
         this(provider, model, displayName, capabilities, maxInputTokens, maxOutputTokens,
-            deprecated, inputPrice, outputPrice, null);
+            deprecated, inputPrice, outputPrice, null, null, null);
     }
 
     /** 转换为 {@link ModelInfo}（thinkingLevelMap 缺席 ≙ 空表）。 */
@@ -59,7 +61,8 @@ public record CatalogModel(
             displayName == null ? model : displayName,
             caps, maxInputTokens, maxOutputTokens, deprecated,
             new PricingInfo(inputPrice, outputPrice),
-            thinkingLevelMapOf());
+            thinkingLevelMapOf(), Map.of(), Map.of(), ModelCompat.NONE,
+            null, null, null, null, Map.of(), rank, label);
     }
 
     /**
@@ -93,7 +96,9 @@ public record CatalogModel(
             info.deprecated(),
             info.pricing().inputPrice(),
             info.pricing().outputPrice(),
-            fromThinkingLevelMap(info.thinkingLevelMap()));
+            fromThinkingLevelMap(info.thinkingLevelMap()),
+            info.rank(),
+            info.label());
     }
 
     /** {@link ThinkingLevelMap} ⇒ 目录 wire 形状（空值写成 JSON {@code null}）。 */

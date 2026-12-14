@@ -57,8 +57,24 @@ public final class ModelsJsonSchema {
         // 批 3a（provider-composer.ts applyModelOverride:190-204）：
         @JsonProperty("inputLimits") InputLimitsDef inputLimits,
         @JsonProperty("samplingParamsByThinkingLevel")
-            Map<String, Map<String, Object>> samplingParamsByThinkingLevel
-    ) {}
+            Map<String, Map<String, Object>> samplingParamsByThinkingLevel,
+        @JsonProperty("rank") Integer rank,
+        @JsonProperty("label") String label
+    ) {
+        /** Pre-A04 shape: rank/label absent. */
+        public ModelOverrideDef(String name, Boolean reasoning,
+                                Map<String, String> thinkingLevelMap, List<String> input,
+                                Cost cost, Map<String, Double> promptCache,
+                                Integer contextWindow, Integer maxTokens,
+                                Map<String, Object> samplingParams,
+                                Map<String, String> headers, CompatDef compat,
+                                InputLimitsDef inputLimits,
+                                Map<String, Map<String, Object>> samplingParamsByThinkingLevel) {
+            this(name, reasoning, thinkingLevelMap, input, cost, promptCache,
+                contextWindow, maxTokens, samplingParams, headers, compat,
+                inputLimits, samplingParamsByThinkingLevel, null, null);
+        }
+    }
 
     /** One model definition. */
     @JsonIgnoreProperties(ignoreUnknown = true)
@@ -80,8 +96,23 @@ public final class ModelsJsonSchema {
         @JsonProperty("promptCache") Map<String, Double> promptCache,
         @JsonProperty("inputLimits") InputLimitsDef inputLimits,
         @JsonProperty("samplingParamsByThinkingLevel")
-            Map<String, Map<String, Object>> samplingParamsByThinkingLevel
-    ) {}
+            Map<String, Map<String, Object>> samplingParamsByThinkingLevel,
+        @JsonProperty("rank") Integer rank,
+        @JsonProperty("label") String label
+    ) {
+        /** Pre-A04 shape: rank/label absent. */
+        public ModelDef(String id, String name, String api, String baseUrl,
+                        Boolean reasoning, List<String> input, Cost cost,
+                        Integer contextWindow, Integer maxTokens,
+                        Map<String, String> headers, Map<String, Object> samplingParams,
+                        CompatDef compat, Map<String, String> thinkingLevelMap,
+                        Map<String, Double> promptCache, InputLimitsDef inputLimits,
+                        Map<String, Map<String, Object>> samplingParamsByThinkingLevel) {
+            this(id, name, api, baseUrl, reasoning, input, cost, contextWindow, maxTokens,
+                headers, samplingParams, compat, thinkingLevelMap, promptCache,
+                inputLimits, samplingParamsByThinkingLevel, null, null);
+        }
+    }
 
     /**
      * Per-model provider compatibility flags (pi {@code Model.compat}).
