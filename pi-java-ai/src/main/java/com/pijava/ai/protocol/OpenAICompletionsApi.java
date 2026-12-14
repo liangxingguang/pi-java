@@ -329,7 +329,8 @@ public class OpenAICompletionsApi extends AbstractChatApi {
                         for (var jsonValue : detailsField.asArray().orElseThrow()) {
                             JsonNode detailNode =
                                 ObjectMappers.jsonMapper().convertValue(jsonValue, JsonNode.class);
-                            if (!CompletionReasoningDetails.isDetail(detailNode)) {
+                            JsonNode parsedDetail = CompletionReasoningDetails.parseStreamed(detailNode);
+                            if (parsedDetail == null) {
                                 continue;
                             }
                             if (!thinkingStarted) {
@@ -340,7 +341,7 @@ public class OpenAICompletionsApi extends AbstractChatApi {
                             if (streamedDetails == null) {
                                 streamedDetails = new ArrayList<>();
                             }
-                            CompletionReasoningDetails.append(streamedDetails, detailNode);
+                            CompletionReasoningDetails.append(streamedDetails, parsedDetail);
                         }
                     }
                     // Text content（pi :621-629，reasoning_details 之后）。
