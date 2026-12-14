@@ -37,16 +37,24 @@ public final class ModelSelectorScreen implements ScreenOverlay {
         this.session = session;
         var models = new ArrayList<ModelRow>();
         for (var model : ModelsJsonConfig.allModels().listModels()) {
-            models.add(new ModelRow(model.id(), model.displayName()));
+            models.add(new ModelRow(model.id(), model.displayName(),
+                model.rank(), model.label()));
         }
-        models.sort(Comparator.comparing(ModelRow::fullId));
+        models.sort(Comparator.comparing(ModelRow::fullId)
+            .thenComparing(ModelRow::rank, Comparator.nullsLast(Integer::compareTo)));
         this.list = new SelectList<>(models, ModelRow::label, MAX_VISIBLE);
     }
 
-    /** 行文案（pi {@code :331-334}）：{@code provider/model} + 去重别名。 */
+    /** 旧签名：无 model label 时走原 displayName 去重逻辑。 */
     static String label(String modelName, String provider, String displayName) {
+        return label(modelName, provider, displayName, null);
+    }
+
+    /** 行文案（pi-agent L7）：{@code label} 优先于 displayName；缺席走原去重逻辑。 */
+    static String label(String modelName, String provider, String displayName, String label) {
         var id = provider + "/" + modelName;
-        var name = ModelLabels.distinctName(modelName, displayName);
+        var name = ModelLabels.distinctName(modelName,
+            label != null && !label.isBlank() ? label : displayName);
         return name == null ? id : id + " (" + name + ")";
     }
 
@@ -70,13 +78,13 @@ public final class ModelSelectorScreen implements ScreenOverlay {
         return list.render();
     }
 
-    private record ModelRow(ModelId id, String displayName) {
-        String fullId() {
+    public record ModelRow(ModelId id, String displayName, Integer rank, String label) {
+        public String fullId() {
             return id.provider() + "/" + id.modelName();
         }
 
-        String label() {
-            return ModelSelectorScreen.label(id.modelName(), id.provider(), displayName);
+        public String label() {
+            return ModelSelectorScreen.label(id.modelName(), id.provider(), displayName, label);
         }
     }
 }

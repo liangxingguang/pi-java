@@ -20,4 +20,15 @@ class ModelSelectorScreenTest {
         assertThat(ModelSelectorScreen.label("mistral-small-2603", "mistral", "Mistral Small 4"))
             .isEqualTo("mistral/mistral-small-2603 (Mistral Small 4)");
     }
+
+    @Test
+    void rankAndLabelTakePrecedenceInTheRow() {
+        var row = new ModelSelectorScreen.ModelRow(
+            com.pijava.ai.model.ModelId.of("mistral", "mistral-small-2603"),
+            "Mistral Small 4", 2, "Label From Model");
+
+        assertThat(row.label())
+            .isEqualTo("mistral/mistral-small-2603 (Label From Model)");
+        assertThat(row.rank()).isEqualTo(2);
+    }
 }
