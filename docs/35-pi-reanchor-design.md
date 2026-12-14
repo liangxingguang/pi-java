@@ -670,11 +670,11 @@ packages/telemetry/package.json | 2 +-
 
 `src/` 零 diff；T18–T20 仍按 R5 出分母，现有 17 计分单元无候选变化。结论：L0 读数维持 `17/17＝100%`（加权 `36/36`），`docs/map/01-infra.md` 已补候选锚点证据。G6 切锚前不发布新锚点读数。
 
-### 15.2 L1 AI — 首批已完成（A01–A06）及 A09 兼容修复
+### 15.2 L1 AI — 首批已完成（A01–A06）及 A09/A10 兼容修复
 
-> 包级设计稿：`docs/36-g1-l1-ai-first-batch-reanchor-design.md`（事后补档，覆盖 A01–A06）；A09 设计稿：`docs/37-a09-compat-reanchor-design.md`（按 `docs/00` 先审后写）。
+> 包级设计稿：`docs/36-g1-l1-ai-first-batch-reanchor-design.md`（事后补档，覆盖 A01–A06）；A09 设计稿：`docs/37-a09-compat-reanchor-design.md`；A10 设计稿：`docs/38-a10-reasoning-details-reanchor-design.md`（均按 `docs/00` 先审后写）。
 
-按 §14.2 的 A01–A13 逐行重测；首批已完成 A01/A02/A05/A03/A04/A06，A07/A08/A12 沿用既有出分母裁决；A09 已按独立设计稿完成 RED → GREEN 收口。
+按 §14.2 的 A01–A13 逐行重测；首批已完成 A01/A02/A05/A03/A04/A06，A07/A08/A12 沿用既有出分母裁决；A09、A10 已按各自独立设计稿完成 RED → GREEN 收口。
 
 当前进展：
 
@@ -684,5 +684,7 @@ packages/telemetry/package.json | 2 +-
 - **A06 Google AI Ultra 已实施**：vendor `catalog/providers/google-ai-ultra.ts` 入 `VENDOR.json`（42 个 vendor 文件哈希全部匹配 `fa1dfe547`），生成器注册 24 车并产出 `google-ai-ultra.json` 四个 chat 模型（`gemini-4-hydrogen`/`neon`/`carbon`、`gemini-3.5-flash-lite`，均走 `google-interactions`）。Java 侧新增 `Protocol.GOOGLE_INTERACTIONS`、`GoogleInteractionsApi`/`Body`/`Events`/`Errors` 与 `GoogleAiUltraProvider`，注册进 `ProviderCatalog`/`BuiltinModelCatalogs`。线格钉子覆盖无状态请求体（`store:false`、typed steps、tools、thinking_level）、SSE step → pi 事件、usage 与终态映射、`:createPerUserQuota` 的 429 三分类（每分钟重试 / 月度配额终态 / plan 外模型换模型提示）。当前目录合计 24 shard 669 chat / 77 image；pi 未把该 provider 放进 `builtinProviders()`（逐 app 批准 OAuth client），Java 按 §14.4 的用户裁决纳入内置，凭证经 `apiKey` 注入 access token，故无 `apiKeyEnvVar`。
 - **A06 范围边界**：本轮只收 provider + `google-interactions` 车道（§14.2 A06 原文），pi 的逐 app OAuth/DPoP 登录流与 `loadGoogleAiUltraOAuth` 不在本单元；缺少凭证时车道显式报 `No credentials for provider: google-ai-ultra`，不静默降级。
 - **A09 已完成**：`A09CompatReanchorTest` 钉住 DeepSeek Flash 的 `supportsMidConvoSystemMessages=true` 与 V4 Pro 的 `null`；RED 阶段 `customGroqEndpointDisablesStrictMode` 报 `Expecting value to be false but was true`，修复后 `CompatResolver` 把 `provider="groq"` / `api.groq.com` 加入 completions strict 否定判据，显式 `supportsStrictMode=true` 仍优先。未新增 provider/shard，未改 vendor/snapshot/生成目录。
-- A09 收口后复核：定向测试 RED → GREEN；全量 `pi-java-ai` 2337 tests / 0 failures / 0 errors / 4 skipped，`pi-java-coding-agent` 2139 / 0 / 0，`pi-java-tui` 1056 / 0 / 0 / 1 skipped；catalog `--verify-vendor` 与 `--check` 通过；`git diff --check` exit 0（仅 LF/CRLF 提示）。未提交、未推送。
+- A09 收口后复核：定向测试 RED → GREEN；全量 `pi-java-ai` 2337 tests / 0 failures / 0 errors / 4 skipped，`pi-java-coding-agent` 2139 / 0 / 0，`pi-java-tui` 1056 / 0 / 0 / 1 skipped；catalog `--verify-vendor` 与 `--check` 通过；`git diff --check` exit 0（仅 LF/CRLF 提示）。A09 已提交并推送到 `origin/main`。
+- **A10 已完成**：`A10ReasoningDetailsReanchorTest` 6 个用例先红后绿（RED 为 6 tests / 5 failures）；`CompletionReasoningDetails` 新增流式 `parseStreamed`，把只有 signature 的 `reasoning.text` 归一化为 `text:""`；`append` 改为按 `index` 数值等价合并，text/summary 不同 `index` 保持离散；签名只在源非空且目标为空时补入，`id`/`index` 按 `??=` 补齐。`OpenAICompletionsApi` 采集点改调 `parseStreamed`，`CompletionsReasoningWire` 存储值严格校验不变。未改 vendor/snapshot/生成目录。
+- A10 收口后复核：全量 `pi-java-ai` 2343 tests / 0 failures / 0 errors / 4 skipped，`pi-java-coding-agent` 2139 / 0 / 0，`pi-java-tui` 1056 / 0 / 0 / 1 skipped；catalog `--verify-vendor` 与 `--check` 通过；`git diff --check` exit 0（仅 LF/CRLF 提示）。A10 当前未提交、未推送。
 - 测试预期随新目录更新：`gpt-5`/`gpt-5-chat-latest`/`glm-4.7` 等模型已被上游移除，wire/目录/RPC 夹具改用 `gpt-6-astra`/`gpt-5.4-nano`/`glm-5.3`/`opus-4-5` 等；provider 数 26→27、分片 23→24、chat 665→669、聚合模型 746→750；radius 基线（39→37）、openrouter 双车道（23/389）与 image 首条同步；responses 车道 grammar/strict 钉子因新 compat 的 `supportsAdditionalTools`（CHANGES 传输使顶层 tools 表为空）换到不含该位的模型。
